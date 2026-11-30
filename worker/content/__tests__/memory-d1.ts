@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- a test double for D1's untyped rows. */
 // Enough of D1 for the content store's tests, over Node's built-in SQLite, with the
-// content tables made by the real migrations.
+// content tables made by the real migrations. Other tests pass the migrations they need.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -12,10 +12,10 @@ const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { Data
 
 const MIGRATIONS = ['0003_content.sql', '0004_content_overrides.sql', '0006_game_data.sql'];
 
-export function memoryD1(): D1Database & { sql: Sync } {
+export function memoryD1(migrations: string[] = MIGRATIONS): D1Database & { sql: Sync } {
   const sql = new DatabaseSync(':memory:');
   const dir = fileURLToPath(new URL('../../../migrations/', import.meta.url));
-  for (const file of MIGRATIONS) sql.exec(fs.readFileSync(path.join(dir, file), 'utf8'));
+  for (const file of migrations) sql.exec(fs.readFileSync(path.join(dir, file), 'utf8'));
 
   const statement = (query: string, params: unknown[] = []): any => ({
     bind: (...values: unknown[]) => statement(query, values),

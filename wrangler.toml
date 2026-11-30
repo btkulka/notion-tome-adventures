@@ -1,6 +1,7 @@
 # One Worker serves the built app, the API and the live-table WebSockets.
 #   npm run build && npx wrangler deploy
-# Secrets (wrangler secret put …): DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET. For
+# Secrets (wrangler secret put …): DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, and for
+# Quilzen Quest DISCORD_PUBLIC_KEY and DISCORD_BOT_TOKEN. For
 # local dev put them in .dev.vars. NOTION_API_KEY lives only in .dev.vars, for
 # scripts/notion-import; the Worker no longer reads Notion.
 name = "tome-dm-suite"
@@ -23,9 +24,18 @@ migrations_dir = "migrations"
 name = "TABLE"
 class_name = "TableRoom"
 
+# A room per quest: one change at a time, and the alarm that keeps its deadlines.
+[[durable_objects.bindings]]
+name = "QUEST"
+class_name = "QuestRoom"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["TableRoom"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["QuestRoom"]
 
 # Uploaded files: the jukebox's sounds now, generated art and thumbnails later.
 # `wrangler dev` keeps a local bucket under .wrangler/. Before the first deploy,

@@ -40,5 +40,12 @@ jobs has already forced a reboot (2026-11-11).
   TRELLIS: the `tome-models` skill (.claude/skills/tome-models/SKILL.md).
 - The sky, sun, moon and day/night light: src/features/maps/render/sky.ts (the
   maths, unit-tested) and SkyRig.tsx (lights and the painted backdrop).
+- Quilzen Quest (asynchronous D&D played over Discord, built a step at a time):
+  **read docs/quilzen-quest-plan.md first.** It holds Ben's decisions, what is built,
+  what comes next and what is still his to decide; keep its "Where the build stands"
+  section true as you build. The code is worker/discord (the route Discord calls),
+  worker/quest (a quest's rules and its room) and src/features/quest (the pure
+  rules). `npm run quest:check` plays it end to end on a scratch database with
+  stand-ins for Discord and D&D Beyond.
 - Other Claude sessions edit this repo at the same time. Use Edit on files you've
   read; don't rewrite whole files from a stale copy.

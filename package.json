@@ -24,6 +24,8 @@
     "notion:files": "vite-node scripts/notion-import/files.ts --",
     "notion:apply:local": "wrangler d1 execute tome --local --file .notion-export/import.sql",
     "notion:apply:remote": "wrangler d1 execute tome --remote --file .notion-export/import.sql",
+    "discord:register": "vite-node scripts/discord/register.ts --",
+    "quest:check": "node scripts/quest/check-spine.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "fix:alignments": "node scripts/debug/debug-fix-alignments.js",

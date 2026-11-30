@@ -2,6 +2,8 @@
 export interface Env {
   DB: D1Database;
   TABLE: DurableObjectNamespace;
+  /** A room per quest (worker/quest/room.ts). */
+  QUEST: DurableObjectNamespace;
   ASSETS: Fetcher;
   /** Uploaded files (jukebox sounds). Optional so a deploy without the bucket still serves everything else. */
   FILES?: R2Bucket;
@@ -10,6 +12,14 @@ export interface Env {
   PUBLIC_ORIGIN?: string;
   DISCORD_CLIENT_ID?: string;
   DISCORD_CLIENT_SECRET?: string;
+  /** The application's Public Key: checks that an interaction came from Discord (worker/discord/verify.ts). */
+  DISCORD_PUBLIC_KEY?: string;
+  /** The bot's token: posts and edits in the quest channel (worker/discord/rest.ts). */
+  DISCORD_BOT_TOKEN?: string;
+  /** Where to reach Discord instead of discord.com, for scripts/quest/check-spine.mjs. Never set in production. */
+  DISCORD_API_BASE?: string;
+  /** Where to read character sheets instead of D&D Beyond, for the same script. Never set in production. */
+  DDB_API_BASE?: string;
   /** "1" turns on the local sign-in that skips Discord (worker/auth.ts). .dev.vars only. */
   DEV_LOGIN?: string;
 

@@ -2,6 +2,9 @@
 PUBLIC_ORIGIN=http://localhost:1974
 DISCORD_CLIENT_ID=
 DISCORD_CLIENT_SECRET=
+# Quilzen Quest: the application's Public Key and the bot's token (Discord developer portal).
+DISCORD_PUBLIC_KEY=
+DISCORD_BOT_TOKEN=
 NOTION_API_KEY=
 MONSTERS_DATABASE_ID=
 ENVIRONMENTS_DATABASE_ID=

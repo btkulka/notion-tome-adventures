@@ -65,11 +65,36 @@ function devLoginEnabled(c: Context<AppEnv>): boolean {
   return c.env.DEV_LOGIN === '1' && (host === 'localhost' || host === '127.0.0.1');
 }
 
-interface DiscordUser {
+export interface DiscordUser {
   id: string;
   username: string;
   global_name: string | null;
   avatar: string | null;
+}
+
+/**
+ * Adds or refreshes the Tome user behind a Discord account and returns their id.
+ * Sign-in calls it, and so does the interactions route (worker/discord/routes.ts),
+ * where Discord itself vouches for who pressed.
+ */
+export async function saveDiscordUser(db: D1Database, me: DiscordUser): Promise<string> {
+  const avatar = me.avatar ? `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png?size=128` : null;
+  const user = await db
+    .prepare(
+      `INSERT INTO users (id, discord_id, username, display_name, avatar_url) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (discord_id) DO UPDATE SET username = excluded.username, display_name = excluded.display_name,
+         avatar_url = excluded.avatar_url, updated_at = unixepoch()
+       RETURNING id`
+    )
+    .bind(crypto.randomUUID(), me.id, me.username, me.global_name ?? null, avatar)
+    .first<{ id: string }>();
+  // A DM allowlisted by username is pinned to this Discord account the first time it is seen,
+  // unless the account is already pinned to another row (it was renamed and re-added).
+  await db
+    .prepare('UPDATE dm_allowlist SET discord_id = ? WHERE discord_id IS NULL AND lower(username) = lower(?) AND NOT EXISTS (SELECT 1 FROM dm_allowlist WHERE discord_id = ?)')
+    .bind(me.id, me.username, me.id)
+    .run();
+  return user!.id;
 }
 
 export const authRoutes = new Hono<AppEnv>()
@@ -113,24 +138,11 @@ export const authRoutes = new Hono<AppEnv>()
     if (!meRes.ok) return c.redirect(`/login?error=${encodeURIComponent('Could not read your Discord profile.')}`);
     const me = (await meRes.json()) as DiscordUser;
 
-    const avatar = me.avatar ? `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png?size=128` : null;
-    const user = await c.env.DB.prepare(
-      `INSERT INTO users (id, discord_id, username, display_name, avatar_url) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT (discord_id) DO UPDATE SET username = excluded.username, display_name = excluded.display_name,
-         avatar_url = excluded.avatar_url, updated_at = unixepoch()
-       RETURNING id`
-    )
-      .bind(crypto.randomUUID(), me.id, me.username, me.global_name, avatar)
-      .first<{ id: string }>();
+    const userId = await saveDiscordUser(c.env.DB, me);
 
     const token = randomToken();
     await c.env.DB.batch([
-      // A DM allowlisted by username is pinned to this Discord account on first sign-in,
-      // unless the account is already pinned to another row (it was renamed and re-added).
-      c.env.DB.prepare(
-        'UPDATE dm_allowlist SET discord_id = ? WHERE discord_id IS NULL AND lower(username) = lower(?) AND NOT EXISTS (SELECT 1 FROM dm_allowlist WHERE discord_id = ?)'
-      ).bind(me.id, me.username, me.id),
-      c.env.DB.prepare('INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, unixepoch() + ?)').bind(await sha256(token), user!.id, SESSION_SECONDS),
+      c.env.DB.prepare('INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, unixepoch() + ?)').bind(await sha256(token), userId, SESSION_SECONDS),
       c.env.DB.prepare('DELETE FROM sessions WHERE expires_at < unixepoch()'),
     ]);
     setCookie(c, SESSION_COOKIE, token, cookieOptions(c, SESSION_SECONDS));

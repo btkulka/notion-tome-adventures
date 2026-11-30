@@ -7,6 +7,7 @@ import { characterRoutes } from './api/characters';
 import { contentRoutes } from './api/content';
 import { mapRoutes } from './api/maps';
 import { authRoutes, loadUser } from './auth';
+import { discordRoutes } from './discord/routes';
 import { notionRoutes } from './notion/routes';
 import { settingsRoutes } from './api/settings';
 import { soundRoutes } from './api/sounds';
@@ -29,6 +30,7 @@ app.get('/api/me', (c) => {
 });
 
 app.route('/api/notion', notionRoutes);
+app.route('/api/discord', discordRoutes);
 app.route('/api', campaignRoutes);
 app.route('/api', characterRoutes);
 app.route('/api', mapRoutes);
@@ -41,3 +43,4 @@ app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw));
 
 export default app;
 export { TableRoom } from './table';
+export { QuestRoom } from './quest/room';

@@ -74,11 +74,14 @@ async function requireEditor(c: Context<AppEnv>, row: CharacterRow): Promise<{ u
   return member;
 }
 
-/** Reads a public sheet. Private and missing sheets are the caller's to fix, so they come back as 400s. */
-async function fetchDdbSheet(ddbId: string): Promise<DdbSheet> {
+/**
+ * Reads a public sheet. Private and missing sheets are the caller's to fix, so they come back as 400s.
+ * `serviceUrl` is where to read it instead of D&D Beyond; only scripts/quest/check-spine.mjs passes one.
+ */
+export async function fetchDdbSheet(ddbId: string, serviceUrl: (id: string) => string = ddbServiceUrl): Promise<DdbSheet> {
   let res: Response;
   try {
-    res = await fetch(ddbServiceUrl(ddbId), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10_000) });
+    res = await fetch(serviceUrl(ddbId), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10_000) });
   } catch {
     throw new HttpError(502, "D&D Beyond didn't answer. Try again in a moment.");
   }
