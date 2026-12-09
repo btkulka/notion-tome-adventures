@@ -8,6 +8,10 @@ import { BringCharacter } from '@/features/characters/BringCharacter';
 import { charactersApi, classAndLevel, initials, tierFor, type Character } from '@/features/characters/api';
 import { api } from '@/lib/api';
 import { mapsApi } from '@/features/maps/api';
+import { canMoveToken, tokenCells } from '@/features/maps/battle/tokens';
+import { useBattleFog, type Sighted } from '@/features/maps/useBattleFog';
+
+const NO_HEROES: Sighted[] = [];
 import { MapView } from '@/features/maps/render/MapView';
 import { GraphicsMenu } from '@/features/maps/GraphicsSettings';
 import type { CameraApi } from '@/features/maps/render/CameraRig';
@@ -164,7 +168,15 @@ function PlayerTable({ campaignId }: { campaignId: string }) {
   const party = useMemo<TilePoint | null>(() => (partyX === null || partyY === null ? null : [partyX, partyY]), [partyX, partyY]);
   const minutes = live?.worldMinutes ?? 480;
   const weather = live?.weather ?? 'clear';
-  const { fade } = useFog(doc?.terrain ?? null, explored, party, minutes, weather, doc?.scale);
+  const { fade: regionFade } = useFog(doc?.terrain ?? null, doc?.kind === 'local' ? null : explored, party, minutes, weather, doc?.scale);
+  // On a battle map, the heroes' own sight: foes out of it aren't drawn, even when the DM has shown them.
+  const battleFog = useBattleFog(doc?.kind === 'local' ? doc.terrain : null, objects, explored, characters ?? NO_HEROES, minutes, weather);
+  const fade = doc?.kind === 'local' ? battleFog.fade : regionFade;
+  const shownObjects = useMemo(() => {
+    const seen = battleFog.visible;
+    if (!doc || doc.kind !== 'local' || !seen) return objects;
+    return objects.filter((o) => !(o.type === 'token' && o.data.side === 'foe' && !tokenCells(doc.terrain, o).some((c) => seen[c])));
+  }, [objects, doc, battleFog.visible]);
 
   const pins = useMemo(() => objects.filter((o): o is PinObject => o.type === 'pin'), [objects]);
   const pinHere = party ? pins.find((p) => Math.floor(p.x) === party[0] && Math.floor(p.y) === party[1]) : undefined;
@@ -237,7 +249,7 @@ function PlayerTable({ campaignId }: { campaignId: string }) {
         <MapView
           terrain={doc.terrain}
           seed={doc.seed}
-          objects={objects}
+          objects={shownObjects}
           fade={fade}
           fogMode="player"
           party={party}
@@ -254,6 +266,11 @@ function PlayerTable({ campaignId }: { campaignId: string }) {
             setMarking(false);
           }}
           onPinSelect={(pin) => showPin(pin, pin.id === pinHere?.id)}
+          canDragToken={(t) => canMoveToken('player', myCharacterId, t)}
+          onTokenDrop={(token, [x, y]) => {
+            setObjects((prev) => prev.map((o) => (o.id === token.id ? { ...token, x, y } : o)));
+            mapsApi.moveToken(doc.id, token.id, x, y).catch(() => setObjects((prev) => prev.map((o) => (o.id === token.id ? token : o))));
+          }}
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center p-6">

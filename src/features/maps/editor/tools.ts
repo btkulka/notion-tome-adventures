@@ -3,7 +3,7 @@ import { Biome, BIOMES, type BiomeId } from '../terrain/biomes';
 import type { HeightMode } from '../editing';
 import type { PinType } from '../types';
 
-export type Tool = 'select' | 'height' | 'biome' | 'road' | 'river' | 'pin' | 'fog' | 'party' | 'measure';
+export type Tool = 'select' | 'height' | 'biome' | 'road' | 'river' | 'pin' | 'fog' | 'party' | 'measure' | 'prop' | 'pave';
 
 /** Road and river tools: route or flow on their own, draw by hand, or erase. */
 export type PathMode = 'auto' | 'draw' | 'erase';
@@ -30,7 +30,20 @@ export const TOOLS: ToolDef[] = [
   { key: 'measure', label: 'Measure distance', short: 'Measure', icon: 'M3 17 17 3l4 4L7 21z M7 13l2 2 M10 10l2 2 M13 7l2 2', hotkey: '9' },
 ];
 
-export const BRUSH_TOOLS: ReadonlySet<Tool> = new Set(['height', 'biome', 'fog']);
+/** A battle map's tools: the ground, what stands on it, paving, and measuring in feet. Their number keys run in this order. */
+const LOCAL_TOOLS: ToolDef[] = ([
+  TOOLS[0],
+  TOOLS[1],
+  TOOLS[2],
+  { key: 'prop', label: 'Place trees, rocks and ruins', short: 'Props', icon: 'M12 3 6 13h4l-3 6h10l-3-6h4z M12 19v2', hotkey: '' },
+  { key: 'pave', label: 'Pave a track or cobbles', short: 'Pave', icon: 'M3 9h18 M3 15h18 M8 9v6 M16 9v6 M12 3v6 M12 15v6', hotkey: '' },
+  TOOLS[8],
+] as ToolDef[]).map((t, n) => ({ ...t, hotkey: String(n + 1) }));
+
+/** The tools for a map of this kind. */
+export const toolsFor = (kind: 'overworld' | 'local'): ToolDef[] => (kind === 'local' ? LOCAL_TOOLS : TOOLS);
+
+export const BRUSH_TOOLS: ReadonlySet<Tool> = new Set(['height', 'biome', 'fog', 'pave']);
 
 export const MAX_BRUSH = 8;
 
@@ -69,6 +82,7 @@ export function brushColor(tool: Tool, opts: { heightMode: HeightMode; biome: Bi
   }
   if (tool === 'biome') return BIOMES[opts.biome].top;
   if (tool === 'fog') return (opts.fogMode === 'reveal') !== opts.shift ? COLORS.reveal : COLORS.hide;
+  if (tool === 'pave') return opts.shift ? COLORS.erase : COLORS.road;
   return COLORS.giltHi;
 }
 

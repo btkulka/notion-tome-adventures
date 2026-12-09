@@ -1,0 +1,740 @@
+[
+ {
+  "id": "barbarian",
+  "monster": "barbarian",
+  "group": "class",
+  "matches": [
+   {
+    "name": "D&D Heroes (2003) - Ice Barbarian",
+    "url": "https://sketchfab.com/3d-models/none-c8d28de21b3b4d71937e39e869a9a760",
+    "author": "ziggertron",
+    "license": "CC Attribution",
+    "faces": 962,
+    "likes": 3,
+    "confidence": "close",
+    "rank": 5.8061799739838875
+   },
+   {
+    "name": "Warforged Wild Soul Barbarian Figure",
+    "url": "https://sketchfab.com/3d-models/none-99ff7320eb3343c0920fbc8091dd8477",
+    "author": "firegodjr",
+    "license": "CC Attribution",
+    "faces": 8126,
+    "likes": 1,
+    "confidence": "close",
+    "rank": 4.903089986991944
+   },
+   {
+    "name": "female barbarian kobolt warrior with sword",
+    "url": "https://sketchfab.com/3d-models/none-4a6ae27dfd0245f997480f02fcf68e5c",
+    "author": "pietercreator",
+    "license": "CC Attribution",
+    "faces": 120000,
+    "likes": 2,
+    "confidence": "close",
+    "rank": 1.4313637641589874
+   }
+  ]
+ },
+ {
+  "id": "bard",
+  "monster": "bard",
+  "group": "class",
+  "matches": [
+   {
+    "name": "Soul Stealer Bard fan art",
+    "url": "https://sketchfab.com/3d-models/none-63d7bfb5e56a44a2a9cdc855137ba16c",
+    "author": "lucak",
+    "license": "CC Attribution",
+    "faces": 1396,
+    "likes": 309,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Nerifin - Genasi Bard",
+    "url": "https://sketchfab.com/3d-models/none-e20fd84f8e074b649fa0c5f2b803adf5",
+    "author": "JakkiK",
+    "license": "CC Attribution",
+    "faces": 17972,
+    "likes": 52,
+    "confidence": "close",
+    "rank": 9.172827608802368
+   },
+   {
+    "name": "Bard's Arrow Feather (Genshin Impact Artifact)",
+    "url": "https://sketchfab.com/3d-models/none-63948de4dc534e81b7159dbf3dfc9d5a",
+    "author": "dramera_cg",
+    "license": "CC Attribution",
+    "faces": 19256,
+    "likes": 31,
+    "confidence": "close",
+    "rank": 8.515449934959719
+   }
+  ]
+ },
+ {
+  "id": "cleric",
+  "monster": "cleric",
+  "group": "class",
+  "matches": [
+   {
+    "name": "Cleric",
+    "url": "https://sketchfab.com/3d-models/none-36778b9292d344cd9c70ba6e1e172c23",
+    "author": "eduardoamorim091gamer",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 24346,
+    "likes": 10,
+    "confidence": "exact",
+    "rank": 15.124178055474674
+   },
+   {
+    "name": "Divine Cleric",
+    "url": "https://sketchfab.com/3d-models/none-1943e2cf89bc450c8e8e4e4c1371d231",
+    "author": "noobozkurt",
+    "license": "CC0 Public Domain",
+    "faces": 29629,
+    "likes": 1,
+    "confidence": "close",
+    "rank": 14.903089986991944
+   },
+   {
+    "name": "Grammaton Cleric Gun",
+    "url": "https://sketchfab.com/3d-models/none-d8b5853d82b74de2abf4e751205610f5",
+    "author": "henryviii",
+    "license": "CC Attribution",
+    "faces": 3616,
+    "likes": 111,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "druid",
+  "monster": "druid",
+  "group": "class",
+  "matches": [
+   {
+    "name": "Androgynous Elf Druid",
+    "url": "https://sketchfab.com/3d-models/none-fdc8b336eea04384a9b6c5162ee3bd99",
+    "author": "noobozkurt",
+    "license": "CC0 Public Domain",
+    "faces": 29588,
+    "likes": 2,
+    "confidence": "close",
+    "rank": 15.431363764158988
+   },
+   {
+    "name": "DnD Miniature- Kobold Druid",
+    "url": "https://sketchfab.com/3d-models/none-2499dfb8268c46aea5aecc58698b95b6",
+    "author": "radarhead",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 2017,
+    "likes": 16,
+    "confidence": "close",
+    "rank": 7.691346764134821
+   },
+   {
+    "name": "Low Poly Forest Druid",
+    "url": "https://sketchfab.com/3d-models/none-ac5839a6868c44bd8a04c3d1108f325a",
+    "author": "chaykalegion50",
+    "license": "CC Attribution",
+    "faces": 1564,
+    "likes": 8,
+    "confidence": "close",
+    "rank": 6.862727528317975
+   }
+  ]
+ },
+ {
+  "id": "fighter",
+  "monster": "fighter",
+  "group": "class",
+  "matches": [
+   {
+    "name": "Space Fighter",
+    "url": "https://sketchfab.com/3d-models/none-e766136d4871441289d37d44a4bbcd3b",
+    "author": "comrade1280",
+    "license": "CC Attribution",
+    "faces": 17746,
+    "likes": 956,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "3D T.I.E Fighter - Star Wars model",
+    "url": "https://sketchfab.com/3d-models/none-5375de94c2484ab0b2a2bd75aa63c2b4",
+    "author": "boittemike1",
+    "license": "CC Attribution",
+    "faces": 10028,
+    "likes": 1174,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Space Fighter",
+    "url": "https://sketchfab.com/3d-models/none-7862be0a14a4455cb51e78db16c13ba7",
+    "author": "pirate8888",
+    "license": "CC Attribution",
+    "faces": 17616,
+    "likes": 164,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "monk",
+  "monster": "monk",
+  "group": "class",
+  "matches": [
+   {
+    "name": "Monk Character",
+    "url": "https://sketchfab.com/3d-models/none-8cacbd85a5b84f59a8c9000d7a6dcca2",
+    "author": "Inuciian",
+    "license": "CC Attribution",
+    "faces": 964,
+    "likes": 375,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Dark Fantasy Monk | PSX Style Low-Poly",
+    "url": "https://sketchfab.com/3d-models/none-37019a9217804568b6f244968cd999f3",
+    "author": "JimWing",
+    "license": "CC Attribution",
+    "faces": 692,
+    "likes": 187,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Monk Rigged 3D Model",
+    "url": "https://sketchfab.com/3d-models/none-999aac12a3354a10862ae87f1eaee31c",
+    "author": "CG-Moon",
+    "license": "CC Attribution",
+    "faces": 1167,
+    "likes": 130,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "paladin",
+  "monster": "paladin",
+  "group": "class",
+  "matches": [
+   {
+    "name": "Radiant Paladin",
+    "url": "https://sketchfab.com/3d-models/none-bb9d9f0e380a4926b3d5860d050f443f",
+    "author": "noobozkurt",
+    "license": "CC0 Public Domain",
+    "faces": 29369,
+    "likes": 1,
+    "confidence": "close",
+    "rank": 14.903089986991944
+   },
+   {
+    "name": "Paladin Mace [Free Download]",
+    "url": "https://sketchfab.com/3d-models/none-a25cbe5724aa493bb16ec352f4e6fd6a",
+    "author": "Efarys",
+    "license": "CC Attribution",
+    "faces": 3164,
+    "likes": 146,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Darien the Paladin, MOBA Character",
+    "url": "https://sketchfab.com/3d-models/none-4df86b289f6a412d93678488ee0ed598",
+    "author": "JamesRooneyBarker",
+    "license": "CC Attribution-NonCommercial-NoDerivs",
+    "faces": 11625,
+    "likes": 30,
+    "confidence": "close",
+    "rank": 8.474085081502817
+   }
+  ]
+ },
+ {
+  "id": "ranger",
+  "monster": "ranger",
+  "group": "class",
+  "matches": [
+   {
+    "name": "NCR veteran ranger bobblehead",
+    "url": "https://sketchfab.com/3d-models/none-1b47d75b4e5a4548b5cb41aae45f8dcd",
+    "author": "cotman_sam",
+    "license": "CC Attribution",
+    "faces": 9568,
+    "likes": 803,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "2019 Ford Ranger Raptor POLICE (Cities Skylines)",
+    "url": "https://sketchfab.com/3d-models/none-47ce3eac47524efc85363cca7513751a",
+    "author": "TSB3DMODELS",
+    "license": "CC Attribution",
+    "faces": 3723,
+    "likes": 278,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "2019 Ford Ranger Raptor CIVIL (Cities Skylines)",
+    "url": "https://sketchfab.com/3d-models/none-c2d4113e6acd401cb1999f81bb318325",
+    "author": "TSB3DMODELS",
+    "license": "CC Attribution",
+    "faces": 3655,
+    "likes": 261,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "rogue",
+  "monster": "rogue",
+  "group": "class",
+  "matches": [
+   {
+    "name": "Toad The Frog Rogue",
+    "url": "https://sketchfab.com/3d-models/none-79a32154dba445bf8c7df46dd2a1a315",
+    "author": "sch0i",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 4331,
+    "likes": 159,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Toad The Frog Rogue_T-pose",
+    "url": "https://sketchfab.com/3d-models/none-1efa73c1646c49ce95b311e8c7f2d845",
+    "author": "sch0i",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 4331,
+    "likes": 196,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Animated Stylized Character - Rogue Warrior",
+    "url": "https://sketchfab.com/3d-models/none-e49c999cc7ce4668a7fdeff328ad0b93",
+    "author": "Karthiknaidu97",
+    "license": "CC Attribution",
+    "faces": 38450,
+    "likes": 82,
+    "confidence": "close",
+    "rank": 5.757234277128222
+   }
+  ]
+ },
+ {
+  "id": "sorcerer",
+  "monster": "sorcerer",
+  "group": "class",
+  "matches": [
+   {
+    "name": "Sorcerer Posed",
+    "url": "https://sketchfab.com/3d-models/none-e555c518d7704c3ba3a929162fe7aec0",
+    "author": "2iemniak",
+    "license": "CC Attribution",
+    "faces": 21236,
+    "likes": 92,
+    "confidence": "close",
+    "rank": 9.905448845661805
+   },
+   {
+    "name": "Sorcerer's sword",
+    "url": "https://sketchfab.com/3d-models/none-b7b82930d09e45349378da77525165d2",
+    "author": "azalanel",
+    "license": "CC Attribution",
+    "faces": 8488,
+    "likes": 9,
+    "confidence": "close",
+    "rank": 7
+   },
+   {
+    "name": "Undead Skeleton Mage | Dark Sorcerer Character",
+    "url": "https://sketchfab.com/3d-models/none-8cb0627bfc904fd0bfc1c90c15b3fa41",
+    "author": "akkzabrat",
+    "license": "CC Attribution",
+    "faces": 10000,
+    "likes": 8,
+    "confidence": "close",
+    "rank": 6.862727528317975
+   }
+  ]
+ },
+ {
+  "id": "warlock",
+  "monster": "warlock",
+  "group": "class",
+  "matches": [
+   {
+    "name": "Warlock",
+    "url": "https://sketchfab.com/3d-models/none-b208e576cb8b4fd2badeb8ddf41b640f",
+    "author": "Mustrik",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 6694,
+    "likes": 20,
+    "confidence": "exact",
+    "rank": 15.966657884201759
+   },
+   {
+    "name": "Rafaj the Mulberry Warlock",
+    "url": "https://sketchfab.com/3d-models/none-13fd93cd06164e4c892478e57306a24c",
+    "author": "Spinnee",
+    "license": "CC Attribution",
+    "faces": 5988,
+    "likes": 199,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Tactical Warlock [FlippedNormals Challenge]",
+    "url": "https://sketchfab.com/3d-models/none-e330e4b7931b4aed95648a791df45be8",
+    "author": "saros",
+    "license": "CC Attribution",
+    "faces": 41738,
+    "likes": 48,
+    "confidence": "close",
+    "rank": 5.070588240085541
+   }
+  ]
+ },
+ {
+  "id": "wizard",
+  "monster": "wizard",
+  "group": "class",
+  "matches": [
+   {
+    "name": "Elf Wizard",
+    "url": "https://sketchfab.com/3d-models/none-ca5564a738174feca82c9d89610c017d",
+    "author": "muru",
+    "license": "CC Attribution",
+    "faces": 26522,
+    "likes": 186,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Wizard asset fot 'Tower of the Wizard' scene",
+    "url": "https://sketchfab.com/3d-models/none-2bee14d9fbf649d28ba20aad3e0c6790",
+    "author": "VitSh",
+    "license": "CC Attribution",
+    "faces": 548,
+    "likes": 164,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Wizard Fox",
+    "url": "https://sketchfab.com/3d-models/none-f5466d5aef0f4c50951789de3aaa66be",
+    "author": "kosmosovich",
+    "license": "CC Attribution",
+    "faces": 3262,
+    "likes": 102,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "elf",
+  "monster": "elf",
+  "group": "race",
+  "matches": [
+   {
+    "name": "Elf Night Blade",
+    "url": "https://sketchfab.com/3d-models/none-bf58703917b24a20bc091e6c1c14565c",
+    "author": "Andrewlxlxl99",
+    "license": "CC Attribution",
+    "faces": 26463,
+    "likes": 70,
+    "confidence": "close",
+    "rank": 9.553775046157226
+   },
+   {
+    "name": "Lange - Half-Elf Knight",
+    "url": "https://sketchfab.com/3d-models/none-3c22b831b66c4de88043f57fabca406b",
+    "author": "phucpham1076",
+    "license": "CC Attribution",
+    "faces": 21758,
+    "likes": 49,
+    "confidence": "close",
+    "rank": 9.096910013008056
+   },
+   {
+    "name": "sleepy elf",
+    "url": "https://sketchfab.com/3d-models/none-c7060dd916ba4b8a8a5b1067f3389f0b",
+    "author": "SuperOni",
+    "license": "CC Attribution",
+    "faces": 933,
+    "likes": 6,
+    "confidence": "close",
+    "rank": 6.535294120042771
+   }
+  ]
+ },
+ {
+  "id": "dwarf",
+  "monster": "dwarf",
+  "group": "race",
+  "matches": [
+   {
+    "name": "Dwarf",
+    "url": "https://sketchfab.com/3d-models/none-f2b135ab5ad64c5baceb6bbad198b7cf",
+    "author": "szilla.mini",
+    "license": "CC Attribution",
+    "faces": 12486,
+    "likes": 38,
+    "confidence": "exact",
+    "rank": 16.773193821079495
+   },
+   {
+    "name": "Dwarf",
+    "url": "https://sketchfab.com/3d-models/none-5324a209e0c04515b19f8e842ba0be41",
+    "author": "Mehrus",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 6350,
+    "likes": 32,
+    "confidence": "exact",
+    "rank": 16.55554181963366
+   },
+   {
+    "name": "Dwarf",
+    "url": "https://sketchfab.com/3d-models/none-7d00c04283a44e04b076335a23a0e33c",
+    "author": "muru",
+    "license": "CC Attribution",
+    "faces": 44874,
+    "likes": 108,
+    "confidence": "exact",
+    "rank": 14
+   }
+  ]
+ },
+ {
+  "id": "halfling",
+  "monster": "halfling",
+  "group": "race",
+  "matches": [
+   {
+    "name": "Halfling Monk",
+    "url": "https://sketchfab.com/3d-models/none-a370df6ebb69483884f69c23729044dc",
+    "author": "andreja-ck",
+    "license": "CC Attribution",
+    "faces": 21666,
+    "likes": 103,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "gnome",
+  "monster": "gnome",
+  "group": "race",
+  "matches": [
+   {
+    "name": "King of Gnomes",
+    "url": "https://sketchfab.com/3d-models/none-35b20c59a87e4de5a25f95d6f413b847",
+    "author": "Grasser",
+    "license": "CC Attribution",
+    "faces": 2346,
+    "likes": 1,
+    "confidence": "close",
+    "rank": 4.903089986991944
+   },
+   {
+    "name": "Gnome Miner",
+    "url": "https://sketchfab.com/3d-models/none-5fb31bee7e464653aba5b8b28f35d19e",
+    "author": "Grasser",
+    "license": "CC Attribution",
+    "faces": 2542,
+    "likes": 0,
+    "confidence": "close",
+    "rank": 4
+   },
+   {
+    "name": "Gnome Scientist",
+    "url": "https://sketchfab.com/3d-models/none-3d8aed718c484fa28182503c9e668260",
+    "author": "Grasser",
+    "license": "CC Attribution",
+    "faces": 2370,
+    "likes": 0,
+    "confidence": "close",
+    "rank": 4
+   }
+  ]
+ },
+ {
+  "id": "half orc",
+  "monster": "half orc",
+  "group": "race",
+  "matches": [
+   {
+    "name": "Muscular Half Orc Demon",
+    "url": "https://sketchfab.com/3d-models/none-ed3492026dce4e7e92fc47a419f063ec",
+    "author": "nikjetchev",
+    "license": "CC Attribution",
+    "faces": 20908,
+    "likes": 0,
+    "confidence": "close",
+    "rank": 4
+   }
+  ]
+ },
+ {
+  "id": "tiefling",
+  "monster": "tiefling",
+  "group": "race",
+  "matches": [
+   {
+    "name": "Tiefling",
+    "url": "https://sketchfab.com/3d-models/none-453d5fed8ede4039a0f9046f561b4c25",
+    "author": "DmitriiSokovnin",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 124098,
+    "likes": 8,
+    "confidence": "exact",
+    "rank": 10.862727528317976
+   },
+   {
+    "name": "Emma, the tiefling",
+    "url": "https://sketchfab.com/3d-models/none-5717ecef34aa48a2bfe01bcacf0714fd",
+    "author": "typhen",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 16540,
+    "likes": 173,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "The Tiefling Blood- Warlock-female",
+    "url": "https://sketchfab.com/3d-models/none-a51286c91fc24bb290d069fd68a0992d",
+    "author": "milakpro",
+    "license": "CC Attribution",
+    "faces": 50000,
+    "likes": 16,
+    "confidence": "close",
+    "rank": 3.6913467641348214
+   }
+  ]
+ },
+ {
+  "id": "dragonborn",
+  "monster": "dragonborn",
+  "group": "race",
+  "matches": [
+   {
+    "name": "LowPoly DragonBorn paladin",
+    "url": "https://sketchfab.com/3d-models/none-7f0169b9e8aa4b9981ed1f1bb7273ac1",
+    "author": "S1Priv",
+    "license": "CC Attribution",
+    "faces": 13083,
+    "likes": 10,
+    "confidence": "close",
+    "rank": 7.124178055474674
+   },
+   {
+    "name": "The Dragonborn Pyromancer",
+    "url": "https://sketchfab.com/3d-models/none-b789270bd4e54ddf86ffdc9eed75ae99",
+    "author": "milakpro",
+    "license": "CC Attribution",
+    "faces": 50000,
+    "likes": 15,
+    "confidence": "close",
+    "rank": 3.612359947967774
+   },
+   {
+    "name": "The Dragonborn Pyromancer-female",
+    "url": "https://sketchfab.com/3d-models/none-aca2c3524fd046b0a6732ad326acc609",
+    "author": "milakpro",
+    "license": "CC Attribution",
+    "faces": 50000,
+    "likes": 9,
+    "confidence": "close",
+    "rank": 3
+   }
+  ]
+ },
+ {
+  "id": "human adventurer",
+  "monster": "human adventurer",
+  "group": "race",
+  "matches": []
+ },
+ {
+  "id": "half elf",
+  "monster": "half elf",
+  "group": "race",
+  "matches": [
+   {
+    "name": "Half-Elf Archer",
+    "url": "https://sketchfab.com/3d-models/none-fdd5e654b992488aaa9096a0ea24a195",
+    "author": "noobozkurt",
+    "license": "CC0 Public Domain",
+    "faces": 29470,
+    "likes": 1,
+    "confidence": "close",
+    "rank": 14.903089986991944
+   },
+   {
+    "name": "Lange - Half-Elf Knight",
+    "url": "https://sketchfab.com/3d-models/none-3c22b831b66c4de88043f57fabca406b",
+    "author": "phucpham1076",
+    "license": "CC Attribution",
+    "faces": 21758,
+    "likes": 49,
+    "confidence": "close",
+    "rank": 9.096910013008056
+   }
+  ]
+ },
+ {
+  "id": "tabaxi",
+  "monster": "tabaxi",
+  "group": "race",
+  "matches": []
+ },
+ {
+  "id": "goliath",
+  "monster": "goliath",
+  "group": "race",
+  "matches": []
+ },
+ {
+  "id": "aasimar",
+  "monster": "aasimar",
+  "group": "race",
+  "matches": []
+ },
+ {
+  "id": "genasi",
+  "monster": "genasi",
+  "group": "race",
+  "matches": []
+ },
+ {
+  "id": "firbolg",
+  "monster": "firbolg",
+  "group": "race",
+  "matches": []
+ },
+ {
+  "id": "kenku",
+  "monster": "kenku",
+  "group": "race",
+  "matches": []
+ },
+ {
+  "id": "warforged",
+  "monster": "warforged",
+  "group": "race",
+  "matches": []
+ }
+]

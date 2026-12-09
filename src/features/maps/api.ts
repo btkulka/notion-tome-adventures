@@ -1,9 +1,11 @@
 // Client for the Worker's map routes (worker/api/maps.ts).
 import { api } from '@/lib/api';
-import { MILES_PER_CELL } from './constants';
+import { FEET_PER_CELL, MILES_PER_CELL } from './constants';
+import type { GeneratedBattlemap } from './gen/battlemap';
 import type { GeneratedOverworld } from './gen/overworld';
 import { decodeTerrain, encodeTerrain } from './terrain/codec';
 import type {
+  BattleGenParams,
   EncounterRules,
   LiveSession,
   MapDoc,
@@ -32,7 +34,7 @@ interface MapWire extends Omit<MapDoc, 'terrain' | 'settings'> {
 
 const fromWire = (m: MapWire): MapDoc => ({
   ...m,
-  terrain: decodeTerrain(m.terrain, m.width, m.height),
+  terrain: decodeTerrain(m.terrain, m.width, m.height, m.kind === 'local'),
   settings: { ...emptySettings(), ...m.settings, encounters: { ...DEFAULT_ENCOUNTER_RULES, ...m.settings?.encounters } },
 });
 
@@ -68,6 +70,35 @@ export const mapsApi = {
     return id;
   },
 
+  /**
+   * A new battle map from a generated field: the ground, and every tree and rock as a prop of its own.
+   * `site` hangs it under a region map, at one of its pins.
+   */
+  createBattlemap: async (
+    campaignId: string,
+    name: string,
+    params: BattleGenParams,
+    battle: GeneratedBattlemap,
+    site?: { parentMapId: string; parentPinId: string | null },
+    tokens: Omit<MapObject, 'id' | 'mapId'>[] = []
+  ) => {
+    const objects: Omit<MapObject, 'id' | 'mapId'>[] = [
+      ...battle.props.map((p) => ({
+        type: 'prop' as const, x: p.x, y: p.y, z: 0, rot: p.rot, hidden: false, data: { model: p.model, scale: p.scale },
+      })),
+      ...tokens,
+    ];
+    const { id } = await api<{ id: string }>(`${campaign(campaignId)}/maps`, {
+      method: 'POST',
+      body: {
+        name, kind: 'local', width: battle.terrain.width, height: battle.terrain.height, scale: FEET_PER_CELL, seed: params.seed,
+        genParams: params, terrain: encodeTerrain(battle.terrain), settings: { ...emptySettings(), battle: { zones: battle.zones } },
+        parentMapId: site?.parentMapId ?? null, parentPinId: site?.parentPinId ?? null, objects,
+      },
+    });
+    return id;
+  },
+
   /** Saves changed fields; fails with 409 if someone saved in between. Returns the new version. */
   save: async (doc: Pick<MapDoc, 'id' | 'version'>, fields: Partial<Pick<MapDoc, 'name' | 'terrain' | 'settings' | 'genParams'>>) => {
     const body: Record<string, unknown> = { version: doc.version };
@@ -84,6 +115,10 @@ export const mapsApi = {
 
   saveObjects: async (mapId: string, objects: (Partial<MapObject> & Pick<MapObject, 'type'>)[]) =>
     (await api<{ objects: MapObject[] }>(`${map(mapId)}/objects`, { method: 'PUT', body: { objects } })).objects,
+
+  /** Moves a token to a square: the DM any token, a player the hero they play. */
+  moveToken: async (mapId: string, objectId: string, x: number, y: number) =>
+    (await api<{ object: MapObject }>(`${map(mapId)}/tokens/${encodeURIComponent(objectId)}`, { method: 'PUT', body: { x, y } })).object,
 
   removeObject: (mapId: string, objectId: string) => api(`${map(mapId)}/objects/${encodeURIComponent(objectId)}`, { method: 'DELETE' }),
 

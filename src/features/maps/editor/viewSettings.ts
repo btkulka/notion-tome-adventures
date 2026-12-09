@@ -15,6 +15,10 @@ export interface ViewSettings {
   scenery: boolean;
   tooltips: boolean;
   minimap: boolean;
+  /** Battle maps: wash cover and rough ground onto the squares. */
+  cover: boolean;
+  /** Battle maps: outline where each side starts. */
+  zones: boolean;
 }
 
 const KEY = 'tome.mapView';
@@ -29,6 +33,8 @@ const DEFAULTS: ViewSettings = {
   scenery: true,
   tooltips: true,
   minimap: true,
+  cover: true,
+  zones: true,
 };
 
 function load(): ViewSettings {

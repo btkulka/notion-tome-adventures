@@ -95,6 +95,35 @@ road) are built and tested. Nothing is committed or deployed.**
   `npm run quest:check` plays the flow through the real Worker runtime on a scratch
   database, with a stand-in for Discord.
 
+**Battle maps (the first half of step 3), built 2026-12-08 for the table, not yet for quests.**
+Ben asked for battle map generation in Tome; he chose 3D maps in the region renderer (not
+painted images) and maps with tokens first. Nothing is committed.
+
+- A battle map is a `local` map at 5 ft a square, 24, 32 or 48 squares a side, hung under a
+  region's pin (`parent_map_id`, `parent_pin_id`, and the pin's `childMapId`). No migration.
+- `src/features/maps/gen/battlemap.ts`: seeded layouts `open` (hills, rocky outcrops),
+  `clearing`, `road`, `ford`, `ridge` (a 10 ft cliff, ramps, the foes on top) and `ruin`
+  (cobbled court, 5 ft dais, broken walls), each with starting ground for both sides and a
+  route between them guaranteed. `battleContextAt` picks the layout from a region tile
+  (road, river, falling high ground, woods, a ruin pin).
+- Height is 2.5 ft a step: one step a square walks, two is difficult, three or more (7½ ft)
+  is a climb and blocks movement.
+- Props are stored `map_objects` of type `prop` (the region's models scaled up, sized in
+  `battle/kit.ts`). `battle/tactical.ts` works out cover, difficult terrain, blocked squares
+  and ledges from the terrain and props every time; it is never stored.
+- Tokens are `token` objects on whole squares (`battle/tokens.ts`); foes start hidden. The DM
+  moves any, a player only the hero they play: `PUT /api/maps/:id/tokens/:objectId` checks it.
+- Made from the Atlas, a pin's inspector, or "Lay out the battle" after "Halt and fight" at
+  the table. The table's Battle tab places the party and bestiary foes, shows and hides them,
+  and sends the map to players. The editor has Props and Pave tools and measures in feet.
+- Fog and line of sight (`vision/battle.ts`, `useBattleFog.ts`): the heroes' tokens see over the ground
+  and past what stands on it (trees, great rocks and walls block by their height; a ridge hides what
+  is behind it); at night as far as darkvision or a carried light, less in fog or storm. The DM's
+  table remembers what they have seen in `map_fog`; players never see a foe out of sight.
+- Still to come for step 3: turn groups and deadlines, the chart image for Discord, the top-down
+  toggle for phones, and a quest site opening its battle map.
+  Walls and interiors need a new model kit.
+
 **What the road does not do yet,** and the order to build it in:
 
 1. **What a site holds.** The party's levels are known now, so next: the creatures of
@@ -476,7 +505,7 @@ Each step ends with something the group can play.
 | 0. Ground | Deploy Tome; give the Discord app its bot and public key; invite it to the server | the bot answers `/quest` |
 | 1. Spine (built) | Interactions route, channel link, gathering a party, vote posts with buttons, `QuestRoom` with deadlines and reminders | the party votes in Discord and it resolves itself |
 | 2. The run (half built) | Built: heroes from D&D Beyond, contracts, the road and its sites, each settled by a DM. To come: what each site holds (creatures, treasure, wares, happenings), the region map, the quest page | a whole run, with a DM ruling the fights by hand |
-| 3. Battlemaps | 5 ft maps with height, site generator, tokens, movement, turn groups and deadlines, the chart image; damage entered by hand | asynchronous fights with a human referee |
+| 3. Battlemaps (half built) | Built: 5 ft maps with height, site generator, tokens, movement. To come: turn groups and deadlines, the chart image; damage entered by hand | asynchronous fights with a human referee |
 | 4. Combat core | Layer 1 for weapons: the turn, attacks, damage, hit points, death saves, opportunity attacks. Combat sheets and the check page. Stat blocks from the open rules, and basic monster play. The Hall of Heroes | fights between martial heroes and monsters run themselves |
 | 5. Full rules | The rest of layer 1 (conditions, advantage, cover, hiding, surprise, reactions, concentration) and the effects vocabulary. Chance to hit, the turn rail and the log on the page | every rule of the combat chapter holds |
 | 6. Spells and features | The party's own spells, class features and items first, then outward; the coverage list; rulings for whatever is left | casters play in full |

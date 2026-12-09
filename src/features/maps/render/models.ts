@@ -204,20 +204,28 @@ export function useTierGeometry(): Record<keyof typeof MODEL_URLS, (name: string
 /**
  * At the 'minis' model detail, every prop that has a miniature by name,
  * fitted to its prop (fitMini). Null at the other details, which load
- * nothing extra.
+ * nothing extra. `only` (model names joined by commas) keeps it to the models
+ * a map stands: a battle map has no cities to fetch miniatures for.
  */
-export function usePropMinis(geometry: (name: string) => THREE.BufferGeometry | undefined): Map<string, PropMini> | null {
+export function usePropMinis(geometry: (name: string) => THREE.BufferGeometry | undefined, only?: string): Map<string, PropMini> | null {
   const [detail] = useModelDetail();
-  const on = detail === 'minis' && MINIS.length > 0;
-  const loaded = useGLTF(on ? MINIS.map((m) => m.url) : NO_MINIS, DRACO_PATH) as unknown as { scene: THREE.Object3D }[];
+  const wanted = useMemo(() => {
+    if (detail !== 'minis') return [];
+    if (only === undefined) return MINIS;
+    const names = new Set(only.split(','));
+    return MINIS.filter((m) => names.has(m.name));
+  }, [detail, only]);
+  const on = wanted.length > 0;
+  const urls = useMemo(() => (on ? wanted.map((m) => m.url) : NO_MINIS), [on, wanted]);
+  const loaded = useGLTF(urls, DRACO_PATH) as unknown as { scene: THREE.Object3D }[];
   return useMemo(() => {
     if (!on) return null;
     const minis = new Map<string, PropMini>();
     loaded.forEach((gltf, n) => {
-      const hi = geometry(MINIS[n].name);
+      const hi = geometry(wanted[n].name);
       const mini = hi && fitMini(gltf.scene, hi);
-      if (mini) minis.set(MINIS[n].name, mini);
+      if (mini) minis.set(wanted[n].name, mini);
     });
     return minis;
-  }, [on, loaded, geometry]);
+  }, [on, wanted, loaded, geometry]);
 }

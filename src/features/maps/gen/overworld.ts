@@ -484,12 +484,13 @@ function pickedBiome(
  * in mountains and snow), so most of the land reads as slopes and only real
  * high ground keeps cliffs. Works on the fine elevation, lowest ground first
  * (each tile's cap comes from neighbours already settled), then rounds the
- * steps from it. Water never moves.
+ * steps from it. Water never moves. `allowed` gives another rule: the fine
+ * elevation a tile may stand above its neighbours.
  */
-function limitSlopes(terrain: TerrainGrid, isWaterTile: (i: number) => boolean): void {
+export function limitSlopes(terrain: TerrainGrid, isWaterTile: (i: number) => boolean, allowed?: (i: number) => number): void {
   const { width: W, height: H, heights, biomes } = terrain;
   const fine = terrain.elevation!;
-  const allowed = (i: number) => (biomes[i] === Biome.Mountain || biomes[i] === Biome.Snow ? 2 : 1) * ELEVATION_PER_STEP;
+  allowed ??= (i: number) => (biomes[i] === Biome.Mountain || biomes[i] === Biome.Snow ? 2 : 1) * ELEVATION_PER_STEP;
   const heap = new MinHeap();
   const done = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) heap.push(i, fine[i]);
@@ -635,7 +636,7 @@ function spanningTree(points: { x: number; y: number }[]): [number, number][] {
 }
 
 /** Breadth-first distance (in tiles) to the nearest tile matching `isSource`, capped at `cap`. */
-function distanceField(W: number, H: number, isSource: (i: number) => boolean, cap: number): Uint8Array {
+export function distanceField(W: number, H: number, isSource: (i: number) => boolean, cap: number): Uint8Array {
   const dist = new Uint8Array(W * H).fill(cap);
   const queue: number[] = [];
   for (let i = 0; i < W * H; i++) {
@@ -689,7 +690,7 @@ function applyLandShape(e: number, x: number, y: number, W: number, H: number, s
   }
 }
 
-function fbm(noise: NoiseFunction2D, x: number, y: number, octaves: number): number {
+export function fbm(noise: NoiseFunction2D, x: number, y: number, octaves: number): number {
   let sum = 0;
   let amp = 1;
   let freq = 1;
@@ -703,7 +704,7 @@ function fbm(noise: NoiseFunction2D, x: number, y: number, octaves: number): num
   return sum / norm;
 }
 
-function smoothstep(edge0: number, edge1: number, x: number): number {
+export function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
   return t * t * (3 - 2 * t);
 }

@@ -14,7 +14,7 @@ import { MapTooltip } from './editor/MapTooltip';
 import { Navigator } from './editor/Navigator';
 import { cutPaths, flowRiver, routeRoad } from './editor/paths';
 import { ToolOptions } from './editor/ToolOptions';
-import { BRUSH_TOOLS, brushColor, COLORS, CURSORS, invertHeight, MAX_BRUSH, PIN_DRAG_TYPE, PIN_TYPES, TOOLS, type PathMode, type Tool } from './editor/tools';
+import { BRUSH_TOOLS, brushColor, COLORS, CURSORS, invertHeight, MAX_BRUSH, PIN_DRAG_TYPE, PIN_TYPES, TOOLS, toolsFor, type PathMode, type Tool } from './editor/tools';
 import { ShortcutsMenu, ViewMenu } from './editor/ViewMenu';
 import { useViewSettings } from './editor/viewSettings';
 import { pinName, regionName, riverName, roadName } from './gen/names';
@@ -24,6 +24,15 @@ import { describeTile, pathsThrough, pinsAt, regionNameIndex, sameTile, type Fog
 import { MapSettingsPanel } from './MapSettingsPanel';
 import { SkySettingsPanel } from './SkySettingsPanel';
 import { PinInspector } from './PinInspector';
+import { applyPaving, newProp, PALETTE, propsAt, type PaveMode } from './battle/editing';
+import { battleStepCost, tacticalOf } from './battle/tactical';
+import { aStar } from './gen/pathfind';
+import { FEET_PER_CELL } from './constants';
+import type { PropMode } from './editor/ToolOptions';
+import { EntityBrowser } from './EntityBrowser';
+import { ENTITY_DRAG_TYPE, readEntityDrop } from './battle/entities';
+import { BattleDialog } from './BattleDialog';
+import { battleContextAt } from './gen/battlemap';
 import type { CameraApi } from './render/CameraRig';
 import { MapView, type TileEventInfo, type TileMark } from './render/MapView';
 import type { PathTrace } from './render/Overlays';
@@ -33,7 +42,9 @@ import { labelRegions, labelSpot, regionTiles } from './terrain/regions';
 import { connectionMasks } from './terrain/roads';
 import { formatDuration, MINUTES_PER_DAY, planRoute } from './travel/travel';
 import { exploredBits, useFog } from './useFog';
-import type { LabelObject, LiveSession, MapDoc, MapObject, PathObject, PinObject, PinType, TerrainGrid, TilePoint } from './types';
+import type { BattleGenParams, LabelObject, LiveSession, MapDoc, MapObject, PathObject, PinObject, PinType, PropObject, TerrainGrid, TilePoint, TokenObject } from './types';
+import { dressingSummary, runDresser } from './dress/run';
+import { useLibrary } from './render/library';
 
 type Selection = { kind: 'pin' | 'path' | 'label'; id: string } | { kind: 'tile'; tile: TilePoint } | null;
 
@@ -103,6 +114,14 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
   const [fogMode, setFogMode] = useState<'reveal' | 'hide'>('reveal');
   const [pathMode, setPathMode] = useState<PathMode>('auto');
   const [pinType, setPinType] = useState<PinType>('village');
+  const [propGroup, setPropGroup] = useState('oak');
+  const [propMode, setPropMode] = useState<PropMode>('place');
+  const [carrying, setCarrying] = useState<PropObject | null>(null);
+  const [paveMode, setPaveMode] = useState<PaveMode>('track');
+  const [propBrowser, setPropBrowser] = useState(true);
+  /** The entity browser takes the inspector's pane while the Props tool is placing. */
+  const browsingProps = doc?.kind === 'local' && tool === 'prop' && propMode === 'place' && propBrowser;
+  const placedCount = useRef(0);
   const [viewAs, setViewAs] = useState<'dm' | 'player'>('dm');
   const [view, setView] = useViewSettings();
   const [hover, setHover] = useState<TilePoint | null>(null);
@@ -110,6 +129,8 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [measure, setMeasure] = useState<TilePoint[]>([]);
   const [selection, setSelection] = useState<Selection>(null);
+  /** The pin a battle map is being generated for. */
+  const [battleAt, setBattleAt] = useState<PinObject | null>(null);
   const [panel, setPanel] = useState<'inspect' | 'settings' | 'sky'>('inspect');
   const [stroking, setStroking] = useState(false);
   const [panning, setPanning] = useState(false);
@@ -278,7 +299,8 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
       }
     }
     if (tiles.length === 0) return;
-    if (tool === 'height') editTerrain((t) => applyHeight(t, tiles, invertHeight(heightMode, info.shift), s.flattenTo));
+    if (tool === 'pave') editTerrain((t) => applyPaving(t, tiles, info.shift ? 'clear' : paveMode));
+    else if (tool === 'height') editTerrain((t) => applyHeight(t, tiles, invertHeight(heightMode, info.shift), s.flattenTo));
     else if (tool === 'biome') editTerrain((t) => applyBiome(t, tiles, paintBiome));
     else if (tool === 'fog' && exploredRef.current) {
       const reveal = (fogMode === 'reveal') !== info.shift;
@@ -297,6 +319,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
   const pins = useMemo(() => objects.filter((o): o is PinObject => o.type === 'pin'), [objects]);
   const paths = useMemo(() => objects.filter((o): o is PathObject => o.type === 'path'), [objects]);
   const labels = useMemo(() => objects.filter((o): o is LabelObject => o.type === 'label'), [objects]);
+  const props = useMemo(() => objects.filter((o): o is PropObject => o.type === 'prop'), [objects]);
   const terrain = doc?.terrain ?? null;
   const regions = useMemo(() => (terrain ? labelRegions(terrain) : null), [terrain]);
   const regionNames = useMemo(() => (regions ? regionNameIndex(regions, labels) : new Map<number, LabelObject>()), [regions, labels]);
@@ -308,7 +331,8 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
 
   const realParty: TilePoint | null = live && live.partyMapId === mapId ? [Math.round(live.partyX), Math.round(live.partyY)] : null;
   const party = partyMoving ?? realParty;
-  const { fade, visible } = useFog(terrain, explored, realParty, live?.worldMinutes ?? 480, live?.weather ?? 'clear', doc?.scale);
+  // A battle map has no fog yet: sight is reckoned in miles (vision/overworld.ts).
+  const { fade, visible } = useFog(terrain, doc?.kind === 'local' ? null : explored, realParty, live?.worldMinutes ?? 480, live?.weather ?? 'clear', doc?.scale);
   const fogState = useCallback((i: number): FogState => (visible?.[i] ? 'visible' : explored && getBit(explored, i) ? 'remembered' : 'unknown'), [visible, explored]);
 
   const selectedPin = selection?.kind === 'pin' ? pins.find((p) => p.id === selection.id) ?? null : null;
@@ -322,8 +346,50 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
   const strokeTool = BRUSH_TOOLS.has(tool) || ((tool === 'road' || tool === 'river') && pathMode !== 'auto');
   const hoverPaths = useMemo(() => (hover && !draft ? pathsThrough(paths, hover) : []), [hover, paths, draft]);
 
+  // A battle map's tools, cover and measuring in feet.
+  const tools = toolsFor(doc?.kind ?? 'overworld');
+  const tactical = useMemo(
+    () => (doc?.kind === 'local' ? tacticalOf(doc.terrain, props.map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale }))) : null),
+    [doc, props]
+  );
+  // The scene dresser: a model walks the map scene by scene placing library props; one Undo takes them all back.
+  const library = useLibrary();
+  const [dressing, setDressing] = useState<string | null>(null);
+  // With a request (the Ask Haiku box), one pass over the whole map doing what was asked, which may take props away too.
+  const runDress = async (request?: string) => {
+    if (doc?.kind !== 'local' || !library || dressing) return;
+    const gen = doc.genParams as BattleGenParams | null;
+    setDressing(request ? 'Haiku is on it…' : 'Starting…');
+    try {
+      const result = await runDresser(
+        {
+          mapId, terrain: doc.terrain, zones: doc.settings.battle?.zones ?? { party: [], foes: [] },
+          biome: gen?.biome ?? doc.terrain.biomes[0], layout: gen?.layout ?? 'open', density: gen?.density ?? 0.5, seed: doc.seed,
+          props, tokens: objects.filter((o): o is TokenObject => o.type === 'token'), request,
+        },
+        (n, total, scene) => !request && setDressing(`Dressing ${scene} (${Math.min(n + 1, total)} of ${total})…`)
+      );
+      const made = result.objects.map((o) => ({ ...o, id: newId() })) as MapObject[];
+      const gone = props.filter((p) => result.removed.includes(p.id));
+      if (made.length || gone.length) commit(request ? `Haiku: ${request}` : `Dress the map (${made.length} props)`, gone, made);
+      setStatus(dressingSummary(result, request));
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : 'Could not dress the map');
+    } finally {
+      setDressing(null);
+    }
+  };
+  const measuredFeet = useMemo(() => {
+    if (!tactical || measure.length !== 2) return null;
+    const found = aStar({ width: tactical.width, height: tactical.height, start: measure[0], goal: measure[1], stepCost: battleStepCost(tactical), minStepCost: 1 });
+    const straight = Math.max(Math.abs(measure[0][0] - measure[1][0]), Math.abs(measure[0][1] - measure[1][1])) * FEET_PER_CELL;
+    return found
+      ? { path: found.path, text: `${straight} ft away · ${Math.round(found.cost) * FEET_PER_CELL} ft of movement around what's in the way` }
+      : { path: null, text: `${straight} ft away · no way there on foot` };
+  }, [tactical, measure]);
+
   const measured = useMemo(() => {
-    if (!doc || measure.length !== 2) return null;
+    if (!doc || measure.length !== 2 || doc.kind === 'local') return null;
     const roads = paths.filter((o) => o.data.kind === 'road').map((o) => o.data.points);
     return planRoute({ terrain: doc.terrain, milesPerTile: doc.scale, roadEdges: collectEdges(roads, doc.terrain.width), pace: 'normal' }, measure[0], measure[1]);
   }, [doc, measure, paths]);
@@ -342,6 +408,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
 
   const setTool = (t: Tool) => {
     setToolState(t);
+    setCarrying(null);
     setDraft(null);
     setMeasure([]);
     setErasing([]);
@@ -450,6 +517,26 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
     commit('Name a region', [], [label]);
   };
 
+  // --- Battle map props ---------------------------------------------------------
+
+
+  /** The prop tool's click: place, pick up and set down, or clear. */
+  const propAt = (tile: TilePoint) => {
+    const here = propsAt(props, tile);
+    if (propMode === 'place') {
+      const prop: PropObject = { ...newProp(propGroup, tile, mapId, ++placedCount.current), id: newId() };
+      commit(`Place ${PALETTE.find((o) => o.group === propGroup)?.label.toLowerCase() ?? 'a prop'}`, [], [prop]);
+    } else if (propMode === 'remove') {
+      if (!here.length) return setStatus('Nothing stands there');
+      commit(here.length > 1 ? `Clear ${here.length} props` : 'Clear a prop', here, []);
+    } else if (carrying) {
+      const moved = { ...carrying, x: tile[0] + (carrying.x % 1), y: tile[1] + (carrying.y % 1) };
+      commit('Move a prop', [carrying], [moved]);
+      setCarrying(null);
+    } else if (here.length) setCarrying(here[here.length - 1]);
+    else setStatus('Nothing stands there to move');
+  };
+
   // --- Map events ------------------------------------------------------------
 
   const onTileDown = (tile: TilePoint, info: TileEventInfo) => {
@@ -460,7 +547,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
       return;
     }
     if (BRUSH_TOOLS.has(tool) || ((tool === 'road' || tool === 'river') && pathMode === 'erase')) {
-      const label = tool === 'height' ? STROKE_LABEL[invertHeight(heightMode, info.shift)] : tool === 'biome' ? 'Paint biome' : tool === 'fog' ? 'Fog' : 'Erase';
+      const label = tool === 'height' ? STROKE_LABEL[invertHeight(heightMode, info.shift)] : tool === 'biome' ? 'Paint biome' : tool === 'fog' ? 'Fog' : tool === 'pave' ? 'Pave' : 'Erase';
       stroke.current = { before: d.terrain, touched: new Set(), flattenTo: d.terrain.heights[tile[1] * d.terrain.width + tile[0]], last: tile, label, erased: new Set() };
       setStroking(true);
       brushTo(tile, info);
@@ -509,6 +596,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
       if (river) createPath('river', river);
       else setStatus('Water can’t run from there');
     } else if (tool === 'pin') createPin(pinType, tile);
+    else if (tool === 'prop') propAt(tile);
     else if (tool === 'party') moveParty(tile);
     else if (tool === 'measure') setMeasure((m) => (m.length >= 2 ? [tile] : [...m, tile]));
   };
@@ -526,7 +614,8 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
       return;
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const toolKey = TOOLS.find((d) => d.hotkey === e.key);
+    if (key === 'escape') setCarrying(null);
+    const toolKey = tools.find((d) => d.hotkey === e.key);
     if (toolKey) setTool(toolKey.key);
     else if (e.key === '[') setBrush((b) => Math.max(1, b - 1));
     else if (e.key === ']') setBrush((b) => Math.min(MAX_BRUSH, b + 1));
@@ -607,7 +696,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
   }, [tool, pathMode, hoverPaths, selectedPath]);
 
   const route = tool === 'measure'
-    ? measured?.path ?? null
+    ? measuredFeet?.path ?? measured?.path ?? null
     : draft
       ? [...draft.points, ...(preview ? preview.slice(1) : [])]
       : preview;
@@ -622,8 +711,8 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
   })();
 
   const inspectCtx = useMemo(
-    () => (terrain && regions ? { terrain, scale: doc?.scale ?? 1, regions, regionNames, pins, paths, fog: fogState, forPlayers: viewAs === 'player' } : null),
-    [terrain, doc?.scale, regions, regionNames, pins, paths, fogState, viewAs]
+    () => (terrain && regions ? { terrain, scale: doc?.scale ?? 1, regions, regionNames, pins, paths, fog: fogState, forPlayers: viewAs === 'player', tactical } : null),
+    [terrain, doc?.scale, regions, regionNames, pins, paths, fogState, viewAs, tactical]
   );
   const tooltip = useMemo(
     () => (view.tooltips && hover && inspectCtx && !stroking && !panning && !moving && !partyMoving && !dropTile ? describeTile(inspectCtx, hover) : null),
@@ -682,7 +771,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
 
       <div className="flex flex-1 min-h-0">
         <div role="toolbar" aria-label="Map tools" aria-orientation="vertical" className="w-[68px] shrink-0 flex flex-col items-center gap-1 py-3 border-r border-rule bg-ink-1">
-          {TOOLS.map((t, n) => (
+          {tools.map((t, n) => (
             <button
               key={t.key}
               type="button"
@@ -722,6 +811,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
             selectedPinId={selectedPin?.id ?? null}
             selectedLabelId={selectedLabel?.id ?? null}
             marks={marks}
+            battle={doc.kind === 'local' ? { zones: doc.settings.battle?.zones, cover: view.cover, showZones: view.zones } : undefined}
             traces={traces}
             grid={view.grid ? view.gridOpacity : 0}
             showProps={view.scenery}
@@ -761,9 +851,16 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
                 setPartyMoving(null);
               },
             } : undefined}
-            onDragOverTile={(tile, e) => setDropTile(tile && e.dataTransfer.types.includes(PIN_DRAG_TYPE) ? tile : null)}
+            onDragOverTile={(tile, e) => setDropTile(tile && (e.dataTransfer.types.includes(PIN_DRAG_TYPE) || (doc.kind === 'local' && e.dataTransfer.types.includes(ENTITY_DRAG_TYPE))) ? tile : null)}
             onDropTile={(tile, e) => {
               setDropTile(null);
+              // A prop dragged from the entity browser.
+              const entity = doc.kind === 'local' ? readEntityDrop(e) : null;
+              if (entity?.kind === 'prop') {
+                const prop: PropObject = { ...newProp(entity.group, tile, mapId, ++placedCount.current), id: newId() };
+                commit(`Place ${PALETTE.find((o) => o.group === entity.group)?.label.toLowerCase() ?? 'a prop'}`, [], [prop]);
+                return;
+              }
               const type = e.dataTransfer.getData(PIN_DRAG_TYPE) as PinType;
               if (PIN_TYPES.includes(type)) createPin(type, tile);
             }}
@@ -791,11 +888,25 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
             onUndoLeg={undoLeg}
             pinType={pinType}
             setPinType={setPinType}
-            measured={measured ? `${measured.miles.toFixed(1)} miles · ${formatDuration(measured.minutes)} at a normal pace` : null}
+            measured={measuredFeet?.text ?? (measured ? `${measured.miles.toFixed(1)} miles · ${formatDuration(measured.minutes)} at a normal pace` : null)}
             hasParty={Boolean(realParty)}
+            propGroup={propGroup}
+            setPropGroup={setPropGroup}
+            propMode={propMode}
+            setPropMode={(m) => {
+              setPropMode(m);
+              setCarrying(null);
+            }}
+            carrying={carrying ? PALETTE.find((o) => carrying.data.model.startsWith(o.group))?.label.toLowerCase() ?? 'prop' : null}
+            paveMode={paveMode}
+            setPaveMode={setPaveMode}
+            onBrowse={() => setPropBrowser(true)}
+            onDress={doc?.kind === 'local' && library ? () => runDress() : undefined}
+            onAsk={doc?.kind === 'local' && library ? (text) => runDress(text) : undefined}
+            dressing={dressing}
           />
 
-          {view.minimap && (
+          {view.minimap && doc.kind !== 'local' && (
             <div className="t-hud absolute left-4 bottom-4 z-10">
               <Navigator terrain={doc.terrain} fade={viewAs === 'player' ? fade : null} pins={viewAs === 'player' ? pins.filter((p) => !p.hidden && (!fade || fade[Math.floor(p.y) * doc.terrain.width + Math.floor(p.x)] < 0.75)) : pins} party={party} camera={camera} />
             </div>
@@ -807,12 +918,13 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
         </div>
 
         <aside aria-label="Inspector" className="t-panel w-[340px] shrink-0 border-y-0 border-r-0 flex flex-col overflow-y-auto">
-          <div role="tablist" className="t-tabs border-b border-rule">
+          {browsingProps && <EntityBrowser tabs={['props', 'library']} armed={propGroup} onPickProp={setPropGroup} onClose={() => setPropBrowser(false)} />}
+          <div role="tablist" className={`t-tabs border-b border-rule ${browsingProps ? 'hidden' : ''}`}>
             <button type="button" role="tab" aria-selected={panel === 'inspect'} className="t-tab flex-1 justify-center" onClick={() => setPanel('inspect')}>Inspect</button>
             <button type="button" role="tab" aria-selected={panel === 'settings'} className="t-tab flex-1 justify-center" onClick={() => setPanel('settings')}>Encounters</button>
             <button type="button" role="tab" aria-selected={panel === 'sky'} className="t-tab flex-1 justify-center" onClick={() => setPanel('sky')}>Sky</button>
           </div>
-          <div className="p-5">
+          <div className={`p-5 ${browsingProps ? 'hidden' : ''}`}>
             {panel === 'sky' ? (
               <SkySettingsPanel
                 settings={doc.settings}
@@ -840,6 +952,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
                   await commit(`Remove ${selectedPin.data.name}`, [selectedPin], []);
                   setSelection(null);
                 }}
+                onBattle={doc.kind === 'overworld' ? () => setBattleAt(selectedPin) : undefined}
               />
             ) : selectedPath ? (
               <PathInspector
@@ -883,6 +996,20 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
           </div>
         </aside>
       </div>
+      {battleAt && (
+        <BattleDialog
+          open
+          onOpenChange={(open) => !open && setBattleAt(null)}
+          campaignId={campaign.id}
+          site={{ parentMapId: doc.id, parentPinId: battleAt.id }}
+          start={battleContextAt(doc.terrain, paths.map((p) => p.data), [Math.floor(battleAt.x), Math.floor(battleAt.y)], battleAt.data.pinType)}
+          onCreated={async (id) => {
+            await commit(`Lay out a battle at ${battleAt.data.name}`, [battleAt], [{ ...battleAt, data: { ...battleAt.data, childMapId: id } }]);
+            setBattleAt(null);
+            navigate(`/maps/${id}`);
+          }}
+        />
+      )}
     </div>
   );
 }

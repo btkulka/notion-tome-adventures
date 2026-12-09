@@ -1,0 +1,3524 @@
+[
+ {
+  "id": "altar",
+  "monster": "altar",
+  "group": "prop",
+  "matches": []
+ },
+ {
+  "id": "sarcophagus",
+  "monster": "sarcophagus",
+  "group": "prop",
+  "matches": []
+ },
+ {
+  "id": "coffin",
+  "monster": "coffin",
+  "group": "prop",
+  "matches": []
+ },
+ {
+  "id": "cauldron",
+  "monster": "cauldron",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Cauldron",
+    "url": "https://sketchfab.com/3d-models/none-969634fbc14f40feb263409aa3c3ed5d",
+    "author": "DarrenMcnerney3D",
+    "license": "CC Attribution",
+    "faces": 8896,
+    "likes": 241,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Cauldron",
+    "url": "https://sketchfab.com/3d-models/none-ef2481301c5345ea99d276cac6b66de0",
+    "author": "StuartWhittaker",
+    "license": "CC Attribution",
+    "faces": 2112,
+    "likes": 51,
+    "confidence": "exact",
+    "rank": 17.148010030904395
+   },
+   {
+    "name": "Cauldron",
+    "url": "https://sketchfab.com/3d-models/none-6a7432eef5864d3bafa1911efb6b2c86",
+    "author": "kaine027",
+    "license": "CC Attribution",
+    "faces": 480,
+    "likes": 47,
+    "confidence": "exact",
+    "rank": 17.043723712126763
+   }
+  ]
+ },
+ {
+  "id": "throne",
+  "monster": "throne",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Throne (Трон)",
+    "url": "https://sketchfab.com/3d-models/none-caa2be2e201f4ea3aaa06c1bf44e4d0c",
+    "author": "oyfo",
+    "license": "CC Attribution",
+    "faces": 2442,
+    "likes": 33,
+    "confidence": "exact",
+    "rank": 16.594436751126764
+   },
+   {
+    "name": "Erebor throne",
+    "url": "https://sketchfab.com/3d-models/none-7c2674c8db7946818c5634c95b5b1df1",
+    "author": "wotrin",
+    "license": "CC Attribution",
+    "faces": 1112,
+    "likes": 110,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "crystal throne",
+    "url": "https://sketchfab.com/3d-models/none-89fe55971ecc4ae1892c38270f034bcc",
+    "author": "p1xfx",
+    "license": "CC Attribution",
+    "faces": 4785,
+    "likes": 80,
+    "confidence": "close",
+    "rank": 9.72545505663595
+   }
+  ]
+ },
+ {
+  "id": "weapon rack",
+  "monster": "weapon rack",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Weapon Rack",
+    "url": "https://sketchfab.com/3d-models/none-0921f267541c4dbe971f33c122101d48",
+    "author": "Big2XG",
+    "license": "CC Attribution",
+    "faces": 680,
+    "likes": 52,
+    "confidence": "exact",
+    "rank": 17.17282760880237
+   },
+   {
+    "name": "Weapon Rack",
+    "url": "https://sketchfab.com/3d-models/none-1bb4020280ab425da5f62b416bcc9d72",
+    "author": "moonie",
+    "license": "CC Attribution",
+    "faces": 870,
+    "likes": 1,
+    "confidence": "exact",
+    "rank": 12.903089986991944
+   },
+   {
+    "name": "Weapon Rack #01 - Blacksmith's workshop assets",
+    "url": "https://sketchfab.com/3d-models/none-8628b79ede1f4a75abf41d0955ee46b6",
+    "author": "kyan0s",
+    "license": "CC Attribution",
+    "faces": 240,
+    "likes": 16,
+    "confidence": "close",
+    "rank": 7.691346764134821
+   }
+  ]
+ },
+ {
+  "id": "cage",
+  "monster": "cage",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Cage",
+    "url": "https://sketchfab.com/3d-models/none-d5330c4de06641f0b2ed50f25a805af6",
+    "author": "drobluda",
+    "license": "CC Attribution",
+    "faces": 3900,
+    "likes": 245,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Cage",
+    "url": "https://sketchfab.com/3d-models/none-2004b06be3f84be18ffd0b876f3b9077",
+    "author": "mdohr07",
+    "license": "CC Attribution",
+    "faces": 3856,
+    "likes": 23,
+    "confidence": "exact",
+    "rank": 16.14063372513482
+   },
+   {
+    "name": "Cage",
+    "url": "https://sketchfab.com/3d-models/none-aa1b900029df45b0bcbffeef5245f49f",
+    "author": "Wooff",
+    "license": "CC Attribution",
+    "faces": 928,
+    "likes": 9,
+    "confidence": "exact",
+    "rank": 15
+   }
+  ]
+ },
+ {
+  "id": "well",
+  "monster": "well",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Low Poly Well",
+    "url": "https://sketchfab.com/3d-models/none-8420dd12c2b74f50b0b04cd7614774e2",
+    "author": "abdullahyeahyea",
+    "license": "CC Attribution",
+    "faces": 10997,
+    "likes": 108,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Good Ol' Well",
+    "url": "https://sketchfab.com/3d-models/none-9eadcb31e4b445c8978e791fcce548fe",
+    "author": "mikelkel2",
+    "license": "CC Attribution",
+    "faces": 27074,
+    "likes": 260,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Stone Well Stylized",
+    "url": "https://sketchfab.com/3d-models/none-afcddfb8ad324492a634be9d2769062f",
+    "author": "edmund3d",
+    "license": "CC Attribution",
+    "faces": 5296,
+    "likes": 143,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "fountain",
+  "monster": "fountain",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Fountain",
+    "url": "https://sketchfab.com/3d-models/none-8580500134194ba5be3f6df7593049f2",
+    "author": "yorre.detavernier",
+    "license": "CC Attribution",
+    "faces": 2984,
+    "likes": 192,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Fountain",
+    "url": "https://sketchfab.com/3d-models/none-62806d0bafb84e808ab341bcef528465",
+    "author": "robbiegordon12345",
+    "license": "CC Attribution",
+    "faces": 2592,
+    "likes": 11,
+    "confidence": "exact",
+    "rank": 15.237543738142875
+   },
+   {
+    "name": "Fountain",
+    "url": "https://sketchfab.com/3d-models/none-78befdccb806496e83ddd0871517b6d7",
+    "author": "JuanCarlo115",
+    "license": "CC Attribution",
+    "faces": 1148,
+    "likes": 6,
+    "confidence": "exact",
+    "rank": 14.53529412004277
+   }
+  ]
+ },
+ {
+  "id": "campfire",
+  "monster": "campfire",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Campfire",
+    "url": "https://sketchfab.com/3d-models/none-a77f7cc689d04b05842ffa86fff3056f",
+    "author": "CBehrendt",
+    "license": "CC Attribution",
+    "faces": 4860,
+    "likes": 29,
+    "confidence": "exact",
+    "rank": 16.431363764158988
+   },
+   {
+    "name": "Campfire",
+    "url": "https://sketchfab.com/3d-models/none-30814252c0714caeab8cfdf581967d87",
+    "author": "shikunowenemy",
+    "license": "CC Attribution",
+    "faces": 1574,
+    "likes": 22,
+    "confidence": "exact",
+    "rank": 16.08518350805278
+   },
+   {
+    "name": "Campfire",
+    "url": "https://sketchfab.com/3d-models/none-12c9f814b91347c18964b8bc05b5f4d2",
+    "author": "raptor3",
+    "license": "CC Attribution",
+    "faces": 2832,
+    "likes": 17,
+    "confidence": "exact",
+    "rank": 15.765817515309918
+   }
+  ]
+ },
+ {
+  "id": "tent",
+  "monster": "tent",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Stylized Tent",
+    "url": "https://sketchfab.com/3d-models/none-e5a32b9c07a941f78411bd1145f85fdf",
+    "author": "taczi.csaba",
+    "license": "CC Attribution",
+    "faces": 5190,
+    "likes": 368,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Tent Canopy - rectangular",
+    "url": "https://sketchfab.com/3d-models/none-256b7c9e92d54a49af295be120b5ec59",
+    "author": "mozillareality",
+    "license": "CC Attribution",
+    "faces": 1976,
+    "likes": 267,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "WWII Medical Tent",
+    "url": "https://sketchfab.com/3d-models/none-36d7107c4a5f4799bac06808aff146b2",
+    "author": "creationwasteland",
+    "license": "CC Attribution",
+    "faces": 7014,
+    "likes": 192,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "wagon",
+  "monster": "wagon",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Wagon",
+    "url": "https://sketchfab.com/3d-models/none-ff1c458022734dbda358ab2f73a62fa2",
+    "author": "alok.aks50",
+    "license": "CC Attribution",
+    "faces": 2794,
+    "likes": 35,
+    "confidence": "exact",
+    "rank": 16.668907502301863
+   },
+   {
+    "name": "Stylized wagon",
+    "url": "https://sketchfab.com/3d-models/none-f0647d381ae647a5a5e5f819a152955a",
+    "author": "irinakostina",
+    "license": "CC Attribution",
+    "faces": 5277,
+    "likes": 370,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Train Wagon",
+    "url": "https://sketchfab.com/3d-models/none-b82896c35202456599d65190770789ea",
+    "author": "nathan.d1563",
+    "license": "CC Attribution",
+    "faces": 28990,
+    "likes": 130,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "cart",
+  "monster": "cart",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Low Poly: Wooden Cart",
+    "url": "https://sketchfab.com/3d-models/none-3c867252612d4fd9a5d862066de8a925",
+    "author": "clintonabbott.art",
+    "license": "CC Attribution",
+    "faces": 16520,
+    "likes": 135,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Hand Truck Cart",
+    "url": "https://sketchfab.com/3d-models/none-4ca4915c16e64a5c8f46fe03ac8777bf",
+    "author": "louir-muir",
+    "license": "CC Attribution",
+    "faces": 2176,
+    "likes": 450,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Low poly bánh mì cart",
+    "url": "https://sketchfab.com/3d-models/none-e451f91d7d10403c98205cfa1abd3f71",
+    "author": "ericdavis",
+    "license": "CC Attribution",
+    "faces": 3666,
+    "likes": 121,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "statue",
+  "monster": "statue",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Statue",
+    "url": "https://sketchfab.com/3d-models/none-ecd586875a8845cebb74aa9ea11756ed",
+    "author": "bumstrum",
+    "license": "CC Attribution",
+    "faces": 1496,
+    "likes": 537,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Statue",
+    "url": "https://sketchfab.com/3d-models/none-a77d9a22ca964a71ab23519cab124ff6",
+    "author": "alok.aks50",
+    "license": "CC Attribution",
+    "faces": 618,
+    "likes": 56,
+    "confidence": "exact",
+    "rank": 17.267624567017474
+   },
+   {
+    "name": "Gaurdian statue",
+    "url": "https://sketchfab.com/3d-models/none-f2656927d6994722bd5a84d364928eb2",
+    "author": "bumstrum",
+    "license": "CC Attribution",
+    "faces": 6670,
+    "likes": 288,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "brazier",
+  "monster": "brazier",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Brazier",
+    "url": "https://sketchfab.com/3d-models/none-d3193d4449554ceb99a6e77994255810",
+    "author": "florevgenia",
+    "license": "CC Attribution",
+    "faces": 4614,
+    "likes": 4,
+    "confidence": "exact",
+    "rank": 14.096910013008056
+   },
+   {
+    "name": "Castle Brazier - Low Poly Medieval, CC0",
+    "url": "https://sketchfab.com/3d-models/none-4efc54738e9e4d89a68a5b71d83e3038",
+    "author": "Avramania",
+    "license": "CC0 Public Domain",
+    "faces": 688,
+    "likes": 0,
+    "confidence": "close",
+    "rank": 14
+   },
+   {
+    "name": "Brazier",
+    "url": "https://sketchfab.com/3d-models/none-8721f45090dc4acf9b97ef091d1931e3",
+    "author": "Tellos",
+    "license": "CC Attribution",
+    "faces": 776,
+    "likes": 1,
+    "confidence": "exact",
+    "rank": 12.903089986991944
+   }
+  ]
+ },
+ {
+  "id": "portcullis",
+  "monster": "portcullis",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Portcullis",
+    "url": "https://sketchfab.com/3d-models/none-976a3f158bcb4f4ea90f18d1fa78ca0c",
+    "author": "danywalters98",
+    "license": "CC Attribution",
+    "faces": 300,
+    "likes": 8,
+    "confidence": "exact",
+    "rank": 14.862727528317976
+   },
+   {
+    "name": "Castle Portcullis - Low Poly Medieval, CC0",
+    "url": "https://sketchfab.com/3d-models/none-58a31251b3cf4929899d73a61054d046",
+    "author": "Avramania",
+    "license": "CC0 Public Domain",
+    "faces": 870,
+    "likes": 0,
+    "confidence": "close",
+    "rank": 14
+   },
+   {
+    "name": "Medieval Labyrinth - Portcullis",
+    "url": "https://sketchfab.com/3d-models/none-35d7115d4f804160945f02129f2b2f93",
+    "author": "phil_xg",
+    "license": "CC Attribution",
+    "faces": 164,
+    "likes": 34,
+    "confidence": "close",
+    "rank": 8.632204133050827
+   }
+  ]
+ },
+ {
+  "id": "spike trap",
+  "monster": "spike trap",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Spike Trap",
+    "url": "https://sketchfab.com/3d-models/none-26602c98bc424d079af7793edc4c0418",
+    "author": "helyxsilveira",
+    "license": "CC Attribution",
+    "faces": 658,
+    "likes": 101,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "spike trap",
+    "url": "https://sketchfab.com/3d-models/none-25d629aac8644f6ab0b46a2b59f83102",
+    "author": "jackmckee",
+    "license": "CC Attribution",
+    "faces": 10208,
+    "likes": 37,
+    "confidence": "exact",
+    "rank": 16.73935078985043
+   },
+   {
+    "name": "Spike Trap",
+    "url": "https://sketchfab.com/3d-models/none-7336f9e6bb944ec68145639703524b22",
+    "author": "alemagnific6",
+    "license": "CC Attribution",
+    "faces": 830,
+    "likes": 1,
+    "confidence": "exact",
+    "rank": 12.903089986991944
+   }
+  ]
+ },
+ {
+  "id": "stalagmite",
+  "monster": "stalagmite",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Stalagmite",
+    "url": "https://sketchfab.com/3d-models/none-976ebf9b96ea4fdaa83746eed3272513",
+    "author": "danieve",
+    "license": "CC Attribution",
+    "faces": 4300,
+    "likes": 5,
+    "confidence": "exact",
+    "rank": 14.334453751150932
+   },
+   {
+    "name": "Stalagmite",
+    "url": "https://sketchfab.com/3d-models/none-bf1121f324c24ffe885679e205d70a02",
+    "author": "Sukhbir",
+    "license": "CC Attribution",
+    "faces": 496,
+    "likes": 2,
+    "confidence": "exact",
+    "rank": 13.431363764158988
+   },
+   {
+    "name": "Stalagmites, Collums and Stalacites",
+    "url": "https://sketchfab.com/3d-models/none-3e06d8e13be64faf85d6ba6a1049b769",
+    "author": "RBG_illustrations",
+    "license": "CC Attribution",
+    "faces": 4060,
+    "likes": 375,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "crystal cluster",
+  "monster": "crystal cluster",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Stylized Crystal Cluster",
+    "url": "https://sketchfab.com/3d-models/none-ddc43ec5b4c84b529a502f8e8397eb2e",
+    "author": "VertexHub",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 546,
+    "likes": 51,
+    "confidence": "close",
+    "rank": 9.148010030904397
+   },
+   {
+    "name": "Low Poly Purple Crystal Cluster",
+    "url": "https://sketchfab.com/3d-models/none-6747200d4b844367a04a75b5c5665775",
+    "author": "shinypeach69",
+    "license": "CC Attribution",
+    "faces": 288,
+    "likes": 15,
+    "confidence": "close",
+    "rank": 7.612359947967774
+   },
+   {
+    "name": "Stylized crystal cluster",
+    "url": "https://sketchfab.com/3d-models/none-75a3745005f04fc29c109bcb22f70037",
+    "author": "vidhijain156723",
+    "license": "CC Attribution",
+    "faces": 2420,
+    "likes": 1,
+    "confidence": "close",
+    "rank": 4.903089986991944
+   }
+  ]
+ },
+ {
+  "id": "wooden bridge",
+  "monster": "wooden bridge",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Wooden bridge",
+    "url": "https://sketchfab.com/3d-models/none-a60bd27011e04eb786caf55dab3bd2ac",
+    "author": "askei",
+    "license": "CC Attribution",
+    "faces": 6344,
+    "likes": 89,
+    "confidence": "exact",
+    "rank": 17.862727528317976
+   },
+   {
+    "name": "Wooden Bridge",
+    "url": "https://sketchfab.com/3d-models/none-20735dd130034e9bb0e14d789f81b27d",
+    "author": "BenjiToddArtist",
+    "license": "CC Attribution",
+    "faces": 918,
+    "likes": 47,
+    "confidence": "exact",
+    "rank": 17.043723712126763
+   },
+   {
+    "name": "Wooden bridge",
+    "url": "https://sketchfab.com/3d-models/none-bfb820c2aa4f4a3487d931945f6497aa",
+    "author": "renaudlapierre",
+    "license": "CC Attribution",
+    "faces": 1536,
+    "likes": 18,
+    "confidence": "exact",
+    "rank": 15.836260802858487
+   }
+  ]
+ },
+ {
+  "id": "rope bridge",
+  "monster": "rope bridge",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Rope bridge",
+    "url": "https://sketchfab.com/3d-models/none-80e930f984174748bd8ef78a084b7686",
+    "author": "QwertModels",
+    "license": "CC Attribution",
+    "faces": 6824,
+    "likes": 333,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Rope Bridge",
+    "url": "https://sketchfab.com/3d-models/none-28755a015f3e4389ba0866cfa86819e4",
+    "author": "ehcawen",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 28866,
+    "likes": 48,
+    "confidence": "exact",
+    "rank": 17.07058824008554
+   },
+   {
+    "name": "Rope Bridge",
+    "url": "https://sketchfab.com/3d-models/none-b609bfe1a3dd4444b44c3cefbc19fd05",
+    "author": "djinghis",
+    "license": "CC Attribution",
+    "faces": 19600,
+    "likes": 36,
+    "confidence": "exact",
+    "rank": 16.704605172200985
+   }
+  ]
+ },
+ {
+  "id": "ladder",
+  "monster": "ladder",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Medieval_Wooden-Ladder",
+    "url": "https://sketchfab.com/3d-models/none-07e0e9c82e8b4768ab634cbf4f24626a",
+    "author": "Artyoptrix",
+    "license": "CC Attribution-NonCommercial-NoDerivs",
+    "faces": 528,
+    "likes": 243,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Mig-31 Boarding Ladder",
+    "url": "https://sketchfab.com/3d-models/none-666a25c52ff9422988a0385fcc251259",
+    "author": "guifly",
+    "license": "CC Attribution",
+    "faces": 29172,
+    "likes": 88,
+    "confidence": "close",
+    "rank": 9.848170019934738
+   },
+   {
+    "name": "Ladder & Storage",
+    "url": "https://sketchfab.com/3d-models/none-206f37bcef4348f69b205898c12e0073",
+    "author": "sapizon",
+    "license": "CC Attribution",
+    "faces": 4766,
+    "likes": 68,
+    "confidence": "close",
+    "rank": 9.516547272211765
+   }
+  ]
+ },
+ {
+  "id": "gravestone",
+  "monster": "gravestone",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "PS1 Gravestone",
+    "url": "https://sketchfab.com/3d-models/none-aa8e252b05324b1ca220fbe684e8be53",
+    "author": "ab0mination",
+    "license": "CC Attribution",
+    "faces": 76,
+    "likes": 108,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Stylised Gravestones",
+    "url": "https://sketchfab.com/3d-models/none-191a60b9574440a18229f35f0c8357c0",
+    "author": "strawberrycheetah",
+    "license": "CC Attribution",
+    "faces": 1620,
+    "likes": 86,
+    "confidence": "close",
+    "rank": 9.818557757855856
+   },
+   {
+    "name": "PS1/Lowpoly Gravestone",
+    "url": "https://sketchfab.com/3d-models/none-acab7d41a2254cf9bde83bdff2f74890",
+    "author": "drolavellan",
+    "license": "CC Attribution",
+    "faces": 76,
+    "likes": 69,
+    "confidence": "close",
+    "rank": 9.53529412004277
+   }
+  ]
+ },
+ {
+  "id": "tombstone",
+  "monster": "tombstone",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Tombstone",
+    "url": "https://sketchfab.com/3d-models/none-6ff9cc405b3748f18d4c55803d242c15",
+    "author": "Huanart",
+    "license": "CC Attribution",
+    "faces": 974,
+    "likes": 45,
+    "confidence": "exact",
+    "rank": 16.988273495044723
+   },
+   {
+    "name": "Tombstone",
+    "url": "https://sketchfab.com/3d-models/none-ca7cf29ead5c474580d42b69b5b20af2",
+    "author": "mpalk",
+    "license": "CC Attribution",
+    "faces": 774,
+    "likes": 32,
+    "confidence": "exact",
+    "rank": 16.55554181963366
+   },
+   {
+    "name": "Tombstone",
+    "url": "https://sketchfab.com/3d-models/none-3fae7528d42d4295bc79db1d29b5b94d",
+    "author": "Neo_gambit",
+    "license": "CC Attribution",
+    "faces": 270,
+    "likes": 23,
+    "confidence": "exact",
+    "rank": 16.14063372513482
+   }
+  ]
+ },
+ {
+  "id": "cobweb",
+  "monster": "cobweb",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Cobwebs",
+    "url": "https://sketchfab.com/3d-models/none-941c92fcf27b44caafbf6d690ba9593f",
+    "author": "bumstrum",
+    "license": "CC Attribution",
+    "faces": 163,
+    "likes": 1928,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Free Pack - Cobwebs",
+    "url": "https://sketchfab.com/3d-models/none-7092699196a94b4b9953225caadc23ca",
+    "author": "polyone",
+    "license": "CC Attribution",
+    "faces": 372,
+    "likes": 1149,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Cobwebs - Blender Asset Library",
+    "url": "https://sketchfab.com/3d-models/none-d9a67c34c6fe4e988d7c6ed3635888b0",
+    "author": "kaniksu",
+    "license": "CC Attribution",
+    "faces": 163,
+    "likes": 146,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "bone pile",
+  "monster": "bone pile",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Bone Pile",
+    "url": "https://sketchfab.com/3d-models/none-1b624083cb604782a0a0dfdb8d17a6c6",
+    "author": "Kalciumm",
+    "license": "CC Attribution",
+    "faces": 3568,
+    "likes": 2,
+    "confidence": "exact",
+    "rank": 13.431363764158988
+   },
+   {
+    "name": "Low Poly Bone Pile (Downloadable)",
+    "url": "https://sketchfab.com/3d-models/none-5ec580b41a934cea86d4297980d1378f",
+    "author": "3dsauce",
+    "license": "CC Attribution",
+    "faces": 560,
+    "likes": 92,
+    "confidence": "close",
+    "rank": 9.905448845661805
+   },
+   {
+    "name": "UMP-45 | Bone Pile [Perfect World Edition]",
+    "url": "https://sketchfab.com/3d-models/none-37cd8d9cf1154052b15b15acf602abcc",
+    "author": "Flygoow",
+    "license": "CC Attribution",
+    "faces": 5842,
+    "likes": 3,
+    "confidence": "close",
+    "rank": 5.8061799739838875
+   }
+  ]
+ },
+ {
+  "id": "portal",
+  "monster": "portal",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Portal",
+    "url": "https://sketchfab.com/3d-models/none-390cbae7b9e54b0f854d52c9b2562ca3",
+    "author": "evolver55555",
+    "license": "CC Attribution",
+    "faces": 24038,
+    "likes": 476,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Portal",
+    "url": "https://sketchfab.com/3d-models/none-3279b8d99fe244059c40a66e8aa39590",
+    "author": "bumstrum",
+    "license": "CC Attribution",
+    "faces": 1356,
+    "likes": 1327,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "portal",
+    "url": "https://sketchfab.com/3d-models/none-a98bdbfc895e4b73b282c846ce5947e6",
+    "author": "iwannachillll",
+    "license": "CC Attribution",
+    "faces": 15012,
+    "likes": 79,
+    "confidence": "exact",
+    "rank": 17.70926996097583
+   }
+  ]
+ },
+ {
+  "id": "anvil",
+  "monster": "anvil",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Anvil",
+    "url": "https://sketchfab.com/3d-models/none-8912df1dacf44e1792abb40142fd0123",
+    "author": "malovsky",
+    "license": "CC Attribution",
+    "faces": 1123,
+    "likes": 67,
+    "confidence": "exact",
+    "rank": 17.497526738118708
+   },
+   {
+    "name": "Anvil",
+    "url": "https://sketchfab.com/3d-models/none-28f56ecb67af4e04bec57a9dd92e90ad",
+    "author": "Sawthis",
+    "license": "CC Attribution",
+    "faces": 1422,
+    "likes": 36,
+    "confidence": "exact",
+    "rank": 16.704605172200985
+   },
+   {
+    "name": "Anvil",
+    "url": "https://sketchfab.com/3d-models/none-0b20cffb0c8541cab7d4179c5840f35b",
+    "author": "Smrcek101",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 504,
+    "likes": 7,
+    "confidence": "exact",
+    "rank": 14.709269960975831
+   }
+  ]
+ },
+ {
+  "id": "forge",
+  "monster": "forge",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Old Forged Fire Cauldron",
+    "url": "https://sketchfab.com/3d-models/none-1ecacae62f8e47a887c324a542ef6dbe",
+    "author": "incg5764",
+    "license": "CC Attribution",
+    "faces": 4316,
+    "likes": 370,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Forge Tongs for Thermist",
+    "url": "https://sketchfab.com/3d-models/none-265c7bd24f03491894f66ffad3688657",
+    "author": "incg5764",
+    "license": "CC Attribution",
+    "faces": 1120,
+    "likes": 116,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Surtr's Forge (FREE DOWNLOAD)",
+    "url": "https://sketchfab.com/3d-models/none-8cddbabe5a3d4f02bab6a76d345b60fb",
+    "author": "NZFawkes",
+    "license": "CC Attribution",
+    "faces": 612,
+    "likes": 95,
+    "confidence": "close",
+    "rank": 9.946813699118705
+   }
+  ]
+ },
+ {
+  "id": "bookshelf",
+  "monster": "bookshelf",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Bookshelf",
+    "url": "https://sketchfab.com/3d-models/none-e271b784fb9449b78771e21518368ba0",
+    "author": "fractalspace",
+    "license": "CC Attribution",
+    "faces": 1622,
+    "likes": 156,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Bookshelf",
+    "url": "https://sketchfab.com/3d-models/none-b8f46cf7daca419a87ac8d131bad056f",
+    "author": "billyjackman3d",
+    "license": "CC Attribution",
+    "faces": 132,
+    "likes": 90,
+    "confidence": "exact",
+    "rank": 17.87712417696328
+   },
+   {
+    "name": "Bookshelf",
+    "url": "https://sketchfab.com/3d-models/none-eae19856cb164b0cb2abddcc2e3ae3e9",
+    "author": "remymccabrey",
+    "license": "CC Attribution",
+    "faces": 484,
+    "likes": 27,
+    "confidence": "exact",
+    "rank": 16.34147409402666
+   }
+  ]
+ },
+ {
+  "id": "lever",
+  "monster": "lever",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "low poly lever action rifle",
+    "url": "https://sketchfab.com/3d-models/none-c5c041224768497b870f6e7b7755a2d7",
+    "author": "fozieus",
+    "license": "CC Attribution",
+    "faces": 7143,
+    "likes": 77,
+    "confidence": "close",
+    "rank": 9.67628380807144
+   },
+   {
+    "name": "Lever Action Bolter",
+    "url": "https://sketchfab.com/3d-models/none-301bac8731d44118813e809591379df6",
+    "author": "wtksmb",
+    "license": "CC Attribution",
+    "faces": 5844,
+    "likes": 61,
+    "confidence": "close",
+    "rank": 9.377175068494761
+   },
+   {
+    "name": "Stylized Lever",
+    "url": "https://sketchfab.com/3d-models/none-baa842a1deb44ae2813a30dbe2f9db3f",
+    "author": "Fromgf",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 3762,
+    "likes": 47,
+    "confidence": "close",
+    "rank": 9.043723712126761
+   }
+  ]
+ },
+ {
+  "id": "treasure pile",
+  "monster": "treasure pile",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Free Low Poly Coin Pile – Treasure",
+    "url": "https://sketchfab.com/3d-models/none-678f7e720d5e4852965225000c49f03a",
+    "author": "wErTT",
+    "license": "CC Attribution",
+    "faces": 5544,
+    "likes": 3,
+    "confidence": "close",
+    "rank": 5.8061799739838875
+   },
+   {
+    "name": "Gold Coin Pile / Treasure Loot - Low Poly",
+    "url": "https://sketchfab.com/3d-models/none-08339009c87642abbcbbcb282a7153a5",
+    "author": "wallstreetgoat",
+    "license": "CC Attribution",
+    "faces": 2818,
+    "likes": 0,
+    "confidence": "close",
+    "rank": 4
+   }
+  ]
+ },
+ {
+  "id": "mine cart",
+  "monster": "mine cart",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Basic Mine Cart",
+    "url": "https://sketchfab.com/3d-models/none-dc081b6e60544218baf91027b0251485",
+    "author": "Blender3D",
+    "license": "CC Attribution",
+    "faces": 4208,
+    "likes": 132,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Mine Cart low-poly asset",
+    "url": "https://sketchfab.com/3d-models/none-ea352243ad4f4ddda8f0b455390bc14f",
+    "author": "crazyyuan",
+    "license": "CC Attribution",
+    "faces": 9776,
+    "likes": 23,
+    "confidence": "close",
+    "rank": 8.140633725134817
+   },
+   {
+    "name": "Industrial Mine Cart –  Low Poly Asset TP3",
+    "url": "https://sketchfab.com/3d-models/none-3545e4d5e0b446e9a405245512c94da3",
+    "author": "Aldayr_Antury",
+    "license": "CC Attribution",
+    "faces": 39690,
+    "likes": 5,
+    "confidence": "close",
+    "rank": 2.3344537511509307
+   }
+  ]
+ },
+ {
+  "id": "pit",
+  "monster": "pit",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "low-poly TTI JW4 Pit Viper 2011",
+    "url": "https://sketchfab.com/3d-models/none-2daaf7fe78604ee7941a4ad5fd4d0153",
+    "author": "DU1701",
+    "license": "CC Attribution",
+    "faces": 14169,
+    "likes": 83,
+    "confidence": "close",
+    "rank": 9.772837858185644
+   },
+   {
+    "name": "Fire Pit",
+    "url": "https://sketchfab.com/3d-models/none-9c77a4e8e6204a838402bcf5eb0721c0",
+    "author": "ehcawen",
+    "license": "CC Attribution",
+    "faces": 5584,
+    "likes": 21,
+    "confidence": "close",
+    "rank": 8.027268042466618
+   },
+   {
+    "name": "Low poly Fire Pit",
+    "url": "https://sketchfab.com/3d-models/none-eff207417d074afba7227d3c97232cd5",
+    "author": "kellythekraken",
+    "license": "CC Attribution",
+    "faces": 1448,
+    "likes": 18,
+    "confidence": "close",
+    "rank": 7.836260802858487
+   }
+  ]
+ },
+ {
+  "id": "trapdoor",
+  "monster": "trapdoor",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Trapdoor",
+    "url": "https://sketchfab.com/3d-models/none-b4fa40f782e346efa191a06483b2f16d",
+    "author": "Mak_Sketchfab",
+    "license": "CC Attribution",
+    "faces": 2198,
+    "likes": 1,
+    "confidence": "exact",
+    "rank": 12.903089986991944
+   },
+   {
+    "name": "Low Poly TrapDoor",
+    "url": "https://sketchfab.com/3d-models/none-d44de31812374eb5a748be596d8d04ab",
+    "author": "Developer_KW",
+    "license": "CC Attribution",
+    "faces": 408,
+    "likes": 7,
+    "confidence": "close",
+    "rank": 6.70926996097583
+   },
+   {
+    "name": "Ravine Trapdoor Spider",
+    "url": "https://sketchfab.com/3d-models/none-300ba1548ad14182a93c48a670b0b809",
+    "author": "gentryhsEAST",
+    "license": "CC Attribution",
+    "faces": 52528,
+    "likes": 4,
+    "confidence": "close",
+    "rank": 2.0969100130080567
+   }
+  ]
+ },
+ {
+  "id": "dungeon door",
+  "monster": "dungeon door",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Dungeon Door",
+    "url": "https://sketchfab.com/3d-models/none-0507ef6c98664c4a8bc4eeb0f3c68fd9",
+    "author": "bumstrum",
+    "license": "CC Attribution",
+    "faces": 2291,
+    "likes": 173,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Dungeon door",
+    "url": "https://sketchfab.com/3d-models/none-3861f3473eca4d7fa21f72dbe6a92319",
+    "author": "East203",
+    "license": "CC Attribution",
+    "faces": 230,
+    "likes": 10,
+    "confidence": "exact",
+    "rank": 15.124178055474674
+   },
+   {
+    "name": "Dungeon Door Cell - Low Poly Medieval, CC0",
+    "url": "https://sketchfab.com/3d-models/none-e4a0551d122d49d99301eb225a5adf88",
+    "author": "Avramania",
+    "license": "CC0 Public Domain",
+    "faces": 380,
+    "likes": 0,
+    "confidence": "close",
+    "rank": 14
+   }
+  ]
+ },
+ {
+  "id": "iron door",
+  "monster": "iron door",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Iron Door",
+    "url": "https://sketchfab.com/3d-models/none-e8d18cc2db694241b16a083e6632c8ba",
+    "author": "olkaad",
+    "license": "CC Attribution",
+    "faces": 20000,
+    "likes": 60,
+    "confidence": "exact",
+    "rank": 17.3559895050323
+   },
+   {
+    "name": "Massive Iron Doors",
+    "url": "https://sketchfab.com/3d-models/none-0d3e2c0bf86f43d397316910af646161",
+    "author": "mareoncz",
+    "license": "CC Attribution",
+    "faces": 11480,
+    "likes": 13,
+    "confidence": "close",
+    "rank": 7.438384107034714
+   },
+   {
+    "name": "Security Iron Door",
+    "url": "https://sketchfab.com/3d-models/none-ab744f42a19446a99ff5576e28fa17c2",
+    "author": "mpdevteam",
+    "license": "CC Attribution",
+    "faces": 449,
+    "likes": 7,
+    "confidence": "close",
+    "rank": 6.70926996097583
+   }
+  ]
+ },
+ {
+  "id": "chandelier",
+  "monster": "chandelier",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Chandelier",
+    "url": "https://sketchfab.com/3d-models/none-7058eec02b434b9e8f3ffe3ec0f93083",
+    "author": "MikhailKadilnikov",
+    "license": "CC Attribution",
+    "faces": 5056,
+    "likes": 426,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "chandelier",
+    "url": "https://sketchfab.com/3d-models/none-2e928a9701494cef9f66c8ae7754a56c",
+    "author": "LBruene",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 10720,
+    "likes": 52,
+    "confidence": "exact",
+    "rank": 17.17282760880237
+   },
+   {
+    "name": "Chandelier",
+    "url": "https://sketchfab.com/3d-models/none-59171352681843e6a9ebdb057347b8fd",
+    "author": "kowalo",
+    "license": "CC Attribution",
+    "faces": 1600,
+    "likes": 12,
+    "confidence": "exact",
+    "rank": 15.34183005692051
+   }
+  ]
+ },
+ {
+  "id": "fireplace",
+  "monster": "fireplace",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Fireplace",
+    "url": "https://sketchfab.com/3d-models/none-42fe768d71e04bf38e1848d70942e194",
+    "author": "missMien",
+    "license": "CC Attribution",
+    "faces": 8915,
+    "likes": 62,
+    "confidence": "exact",
+    "rank": 17.398021648360746
+   },
+   {
+    "name": "Fireplace",
+    "url": "https://sketchfab.com/3d-models/none-375a0c902b484789b8bd847f5109a39e",
+    "author": "smuggler",
+    "license": "CC Attribution",
+    "faces": 4232,
+    "likes": 15,
+    "confidence": "exact",
+    "rank": 15.612359947967775
+   },
+   {
+    "name": "Fireplace",
+    "url": "https://sketchfab.com/3d-models/none-ca4e57efa518421bb2e0efcaaceba2ae",
+    "author": "fafi622",
+    "license": "CC Attribution",
+    "faces": 323,
+    "likes": 14,
+    "confidence": "exact",
+    "rank": 15.528273777167044
+   }
+  ]
+ },
+ {
+  "id": "bar counter",
+  "monster": "bar counter",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Bar counter LowPoly",
+    "url": "https://sketchfab.com/3d-models/none-44d33dd5bd4a4299bde6fb90a4bc25bb",
+    "author": "Opifex_3d",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 1070,
+    "likes": 30,
+    "confidence": "close",
+    "rank": 8.474085081502817
+   },
+   {
+    "name": "Modern Bar Counter - Low Poly 3D Model",
+    "url": "https://sketchfab.com/3d-models/none-687c1a0973a44703b8eb5db517c30133",
+    "author": "marcosasturia",
+    "license": "CC Attribution",
+    "faces": 40,
+    "likes": 3,
+    "confidence": "close",
+    "rank": 5.8061799739838875
+   },
+   {
+    "name": "sci_fi_bar_counter",
+    "url": "https://sketchfab.com/3d-models/none-5eb9f73a4b194e5ebebabe44f643ed6d",
+    "author": "AlexVitaen",
+    "license": "CC Attribution",
+    "faces": 4172,
+    "likes": 1,
+    "confidence": "close",
+    "rank": 4.903089986991944
+   }
+  ]
+ },
+ {
+  "id": "tavern sign",
+  "monster": "tavern sign",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Tavern sign",
+    "url": "https://sketchfab.com/3d-models/none-93e6b7836de0402db8256f0c222064fb",
+    "author": "bishop020",
+    "license": "CC Attribution",
+    "faces": 6952,
+    "likes": 1,
+    "confidence": "exact",
+    "rank": 12.903089986991944
+   },
+   {
+    "name": "Tavern Hanging Sign",
+    "url": "https://sketchfab.com/3d-models/none-6b45303474154c2da9af477e63009f73",
+    "author": "HPrendering",
+    "license": "CC Attribution",
+    "faces": 1000,
+    "likes": 74,
+    "confidence": "close",
+    "rank": 9.6251837901751
+   },
+   {
+    "name": "Medieval tavern sign",
+    "url": "https://sketchfab.com/3d-models/none-e5978b8f3ca047a387d5978911836527",
+    "author": "BitoRaccoon",
+    "license": "CC Attribution",
+    "faces": 2464,
+    "likes": 32,
+    "confidence": "close",
+    "rank": 8.555541819633662
+   }
+  ]
+ },
+ {
+  "id": "market stall",
+  "monster": "market stall",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "market stall",
+    "url": "https://sketchfab.com/3d-models/none-6bb15dc7056241bfac6ee747fc866e45",
+    "author": "kiselevmiki",
+    "license": "CC Attribution",
+    "faces": 25097,
+    "likes": 135,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Vietnamese Meat Market stall",
+    "url": "https://sketchfab.com/3d-models/none-0cd04f3c727347d9899b52b9b88be871",
+    "author": "ngdkh",
+    "license": "CC Attribution",
+    "faces": 3689,
+    "likes": 267,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Market stall / Sleeping Dogs Universe",
+    "url": "https://sketchfab.com/3d-models/none-8c18d26983f2457b9377ebbe66a4c8aa",
+    "author": "cgnoobmaster",
+    "license": "CC Attribution",
+    "faces": 29730,
+    "likes": 133,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "haystack",
+  "monster": "haystack",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Haystack 02 - Low Poly Medieval, CC0",
+    "url": "https://sketchfab.com/3d-models/none-063ed22cd7d44b3490aa3b21acba0180",
+    "author": "Avramania",
+    "license": "CC0 Public Domain",
+    "faces": 2768,
+    "likes": 2,
+    "confidence": "close",
+    "rank": 15.431363764158988
+   },
+   {
+    "name": "Haystack 2",
+    "url": "https://sketchfab.com/3d-models/none-b0f9bf31bec0474fb20f3d911f427a8c",
+    "author": "Frice",
+    "license": "CC Attribution",
+    "faces": 932,
+    "likes": 320,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Haystack 1",
+    "url": "https://sketchfab.com/3d-models/none-a1bbf38e91b74b08aba7851a00917843",
+    "author": "Frice",
+    "license": "CC Attribution",
+    "faces": 1172,
+    "likes": 214,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "fence",
+  "monster": "fence",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Building metallic Protective fence low poly",
+    "url": "https://sketchfab.com/3d-models/none-3ff781b593a94b4caf993546804449be",
+    "author": "ahmagh2e",
+    "license": "CC Attribution",
+    "faces": 15014,
+    "likes": 454,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Concrete Fence Low-Poly",
+    "url": "https://sketchfab.com/3d-models/none-c4779b41937f4a188abb1fbe48bc5b02",
+    "author": "380660711785",
+    "license": "CC Attribution",
+    "faces": 462,
+    "likes": 247,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Concrete fence (low poly)",
+    "url": "https://sketchfab.com/3d-models/none-c6accf3e45e04c5d96e86f6d564de4d5",
+    "author": "xeofox",
+    "license": "CC Attribution",
+    "faces": 2627,
+    "likes": 110,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "gate",
+  "monster": "gate",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Magic Gate ( Low Poly )",
+    "url": "https://sketchfab.com/3d-models/none-fb6194c36f0b4a1cb6ce8a8db7ff5044",
+    "author": "strix567",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 7634,
+    "likes": 237,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Japanese Gates \"Torii\" (Low Poly)",
+    "url": "https://sketchfab.com/3d-models/none-9d95c8e54c2b436f85a21b0f2288afe7",
+    "author": "strix567",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 1484,
+    "likes": 363,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Gate_01",
+    "url": "https://sketchfab.com/3d-models/none-97ca5ddd1e3b4346a6d3659525dc9263",
+    "author": "Blulike1969",
+    "license": "CC Attribution",
+    "faces": 1584,
+    "likes": 257,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "signpost",
+  "monster": "signpost",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Signpost",
+    "url": "https://sketchfab.com/3d-models/none-493bcedc8b344a38a9a67587b14bfcff",
+    "author": "tetiana_denysenko",
+    "license": "CC Attribution",
+    "faces": 2156,
+    "likes": 11,
+    "confidence": "exact",
+    "rank": 15.237543738142875
+   },
+   {
+    "name": "Signpost - Low Poly Medieval, CC0",
+    "url": "https://sketchfab.com/3d-models/none-ed4e6c6a784a4a05b6dde9597b381797",
+    "author": "Avramania",
+    "license": "CC0 Public Domain",
+    "faces": 192,
+    "likes": 0,
+    "confidence": "close",
+    "rank": 14
+   },
+   {
+    "name": "Dutch Signpost for bikes",
+    "url": "https://sketchfab.com/3d-models/none-9a2ef4d6f4494d5db9f8ec7e1248fc99",
+    "author": "VRVisuals_nl",
+    "license": "CC Attribution",
+    "faces": 50,
+    "likes": 6,
+    "confidence": "close",
+    "rank": 6.535294120042771
+   }
+  ]
+ },
+ {
+  "id": "lamp post",
+  "monster": "lamp post",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Lamp post",
+    "url": "https://sketchfab.com/3d-models/none-0d0f727a41194c6eb73c3ec9ac67ae98",
+    "author": "luanche",
+    "license": "CC Attribution",
+    "faces": 456,
+    "likes": 24,
+    "confidence": "exact",
+    "rank": 16.193820026016112
+   },
+   {
+    "name": "Lamp post",
+    "url": "https://sketchfab.com/3d-models/none-4311a352083e48b7b9509b5034016d80",
+    "author": "i_vanchik",
+    "license": "CC Attribution",
+    "faces": 3122,
+    "likes": 5,
+    "confidence": "exact",
+    "rank": 14.334453751150932
+   },
+   {
+    "name": "Low-Poly Lamp Post",
+    "url": "https://sketchfab.com/3d-models/none-c466684e819a4428b6d8ed50537615e4",
+    "author": "Memorie",
+    "license": "CC Attribution",
+    "faces": 1304,
+    "likes": 234,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "pedestal",
+  "monster": "pedestal",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Pedestal",
+    "url": "https://sketchfab.com/3d-models/none-38ebe5132a8f4e179363ddc3224e0fd7",
+    "author": "rusikbudettut",
+    "license": "CC Attribution",
+    "faces": 12056,
+    "likes": 14,
+    "confidence": "exact",
+    "rank": 15.528273777167044
+   },
+   {
+    "name": "Pedestal",
+    "url": "https://sketchfab.com/3d-models/none-3d187c49c0f44cb786ab46a59c1e7d51",
+    "author": "Marek_Grz",
+    "license": "CC Attribution",
+    "faces": 6556,
+    "likes": 4,
+    "confidence": "exact",
+    "rank": 14.096910013008056
+   },
+   {
+    "name": "Old Dirty Pedestal Sink - Low Poly / PBR",
+    "url": "https://sketchfab.com/3d-models/none-4a9095d3540144c7bd8bcefe0de2a227",
+    "author": "RenendStudio",
+    "license": "CC Attribution",
+    "faces": 2110,
+    "likes": 31,
+    "confidence": "close",
+    "rank": 8.515449934959719
+   }
+  ]
+ },
+ {
+  "id": "obelisk",
+  "monster": "obelisk",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Obelisk",
+    "url": "https://sketchfab.com/3d-models/none-0b4dc3d42d1b4ceb8a19a0001a427864",
+    "author": "Ankledot",
+    "license": "CC Attribution",
+    "faces": 3548,
+    "likes": 497,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Obelisk",
+    "url": "https://sketchfab.com/3d-models/none-c4de23d095854dfbb0b60de850b847e7",
+    "author": "OliverMatheGames",
+    "license": "CC Attribution",
+    "faces": 3684,
+    "likes": 83,
+    "confidence": "exact",
+    "rank": 17.772837858185646
+   },
+   {
+    "name": "Obelisk",
+    "url": "https://sketchfab.com/3d-models/none-5320a04754254157b1f5c3429f247056",
+    "author": "Victucomacento",
+    "license": "CC Attribution",
+    "faces": 56,
+    "likes": 2,
+    "confidence": "exact",
+    "rank": 13.431363764158988
+   }
+  ]
+ },
+ {
+  "id": "gargoyle",
+  "monster": "gargoyle",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "The Gargoyle Stone- Warden",
+    "url": "https://sketchfab.com/3d-models/none-51bb0c401ca9465ab3f4478c88bde20c",
+    "author": "milakpro",
+    "license": "CC Attribution",
+    "faces": 3520,
+    "likes": 10,
+    "confidence": "close",
+    "rank": 7.124178055474674
+   },
+   {
+    "name": "Nightmare Creatures 1 - Gargoyle",
+    "url": "https://sketchfab.com/3d-models/none-a1126ab95d4f402183cba47f9cfc502f",
+    "author": "ziggertron",
+    "license": "CC Attribution",
+    "faces": 513,
+    "likes": 7,
+    "confidence": "close",
+    "rank": 6.70926996097583
+   },
+   {
+    "name": "Gargoyle Treasure Chest",
+    "url": "https://sketchfab.com/3d-models/none-0ad2b2dcfb9c4f99aee6f0e3632e02f5",
+    "author": "unins000",
+    "license": "CC Attribution",
+    "faces": 8105,
+    "likes": 6,
+    "confidence": "close",
+    "rank": 6.535294120042771
+   }
+  ]
+ },
+ {
+  "id": "cocoon",
+  "monster": "cocoon",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Cocoon",
+    "url": "https://sketchfab.com/3d-models/none-8b91fd2048b04415bc82b70a5992f9ff",
+    "author": "treehero",
+    "license": "CC0 Public Domain",
+    "faces": 24,
+    "likes": 2,
+    "confidence": "exact",
+    "rank": 23.431363764158988
+   },
+   {
+    "name": "Cocoon",
+    "url": "https://sketchfab.com/3d-models/none-a25e90a80f95487b8ee56f647c630ad5",
+    "author": "Antonio.Luis",
+    "license": "CC Attribution",
+    "faces": 5438,
+    "likes": 3,
+    "confidence": "exact",
+    "rank": 13.806179973983888
+   },
+   {
+    "name": "Cocoon in forest",
+    "url": "https://sketchfab.com/3d-models/none-8ad7aa1df8204fd9b2110811aaed6ad5",
+    "author": "Raghavprasanna",
+    "license": "CC Attribution",
+    "faces": 8920,
+    "likes": 616,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "mushroom cluster",
+  "monster": "mushroom cluster",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Magic Mushroom Cluster",
+    "url": "https://sketchfab.com/3d-models/none-895ff2ac5f2b4ff588d8f446b732b0fa",
+    "author": "RollingThunder",
+    "license": "CC Attribution",
+    "faces": 1008,
+    "likes": 14,
+    "confidence": "close",
+    "rank": 7.528273777167044
+   },
+   {
+    "name": "cluster of common bonnet mushrooms",
+    "url": "https://sketchfab.com/3d-models/none-a10729829104485f9b2a0423b9b7573e",
+    "author": "ljacobson",
+    "license": "CC Attribution",
+    "faces": 1728,
+    "likes": 4,
+    "confidence": "close",
+    "rank": 6.096910013008056
+   },
+   {
+    "name": "Low poly game ready Mushroom Cluster",
+    "url": "https://sketchfab.com/3d-models/none-eb79ce665736444ca0f60707d6bdd7e6",
+    "author": "madworldgames",
+    "license": "CC Attribution",
+    "faces": 1728,
+    "likes": 1,
+    "confidence": "close",
+    "rank": 4.903089986991944
+   }
+  ]
+ },
+ {
+  "id": "glowing mushrooms",
+  "monster": "glowing mushrooms",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Glowing Mushrooms",
+    "url": "https://sketchfab.com/3d-models/none-031cf578b38740c89f1fcb452ab01a43",
+    "author": "caue.oc",
+    "license": "CC Attribution",
+    "faces": 7836,
+    "likes": 39,
+    "confidence": "exact",
+    "rank": 16.806179973983888
+   },
+   {
+    "name": "Glowing mushrooms",
+    "url": "https://sketchfab.com/3d-models/none-838fd0809071413a93d7553c90db8ae9",
+    "author": "Pacin",
+    "license": "CC Attribution",
+    "faces": 25850,
+    "likes": 2,
+    "confidence": "exact",
+    "rank": 13.431363764158988
+   },
+   {
+    "name": "Stylized glowing mushrooms",
+    "url": "https://sketchfab.com/3d-models/none-c041db2908ba4bf0a028af10436e1582",
+    "author": "RiZoRuS77",
+    "license": "CC Attribution",
+    "faces": 3456,
+    "likes": 47,
+    "confidence": "close",
+    "rank": 9.043723712126761
+   }
+  ]
+ },
+ {
+  "id": "stone circle",
+  "monster": "stone circle",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "mythical stone circle",
+    "url": "https://sketchfab.com/3d-models/none-db70794b8bfe40bb836f39610b26dfc0",
+    "author": "oneironauticus",
+    "license": "CC Attribution",
+    "faces": 18208,
+    "likes": 184,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Celtic stone circle (low-poly)",
+    "url": "https://sketchfab.com/3d-models/none-dc164222362c425a8fa76b4a2f5208d1",
+    "author": "MilaHigher",
+    "license": "CC Attribution",
+    "faces": 196,
+    "likes": 21,
+    "confidence": "close",
+    "rank": 8.027268042466618
+   },
+   {
+    "name": "Stone Dragon_circle",
+    "url": "https://sketchfab.com/3d-models/none-e3333cceae804ceea760d72f3a3cf79b",
+    "author": "zhengzhangxun",
+    "license": "CC Attribution",
+    "faces": 41327,
+    "likes": 237,
+    "confidence": "close",
+    "rank": 6
+   }
+  ]
+ },
+ {
+  "id": "ritual circle",
+  "monster": "ritual circle",
+  "group": "prop",
+  "matches": []
+ },
+ {
+  "id": "summoning circle",
+  "monster": "summoning circle",
+  "group": "prop",
+  "matches": []
+ },
+ {
+  "id": "alchemy table",
+  "monster": "alchemy table",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Alchemy Table - game model",
+    "url": "https://sketchfab.com/3d-models/none-ecc545e35e7c4d5dba91f94b98ba95b5",
+    "author": "MarcinCecot",
+    "license": "CC Attribution",
+    "faces": 840,
+    "likes": 390,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Low-poly Alchemy Table",
+    "url": "https://sketchfab.com/3d-models/none-68ee43fcbdc14ab896ce6523189dbc47",
+    "author": "rgurjjar321",
+    "license": "CC Attribution",
+    "faces": 21174,
+    "likes": 1,
+    "confidence": "close",
+    "rank": 4.903089986991944
+   },
+   {
+    "name": "Alchemy Table — 3D Model | Game Ready | PBR Text",
+    "url": "https://sketchfab.com/3d-models/none-b2b9aa0a185c438fbaa78d0ae83d1bda",
+    "author": "stevestudent",
+    "license": "CC Attribution",
+    "faces": 20000,
+    "likes": 0,
+    "confidence": "close",
+    "rank": 4
+   }
+  ]
+ },
+ {
+  "id": "potion shelf",
+  "monster": "potion shelf",
+  "group": "prop",
+  "matches": []
+ },
+ {
+  "id": "library desk",
+  "monster": "library desk",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Library_Desk",
+    "url": "https://sketchfab.com/3d-models/none-845bb774269f464197e308652ccc2d60",
+    "author": "MRRIGSCUZ",
+    "license": "CC Attribution",
+    "faces": 2612,
+    "likes": 1,
+    "confidence": "exact",
+    "rank": 12.903089986991944
+   },
+   {
+    "name": "Library Desk Lamp",
+    "url": "https://sketchfab.com/3d-models/none-fe755dad093b4c27b508574b607dce8d",
+    "author": "chaschinkaa",
+    "license": "CC Attribution",
+    "faces": 6322,
+    "likes": 29,
+    "confidence": "close",
+    "rank": 8.431363764158988
+   },
+   {
+    "name": "Library Desk Lamp",
+    "url": "https://sketchfab.com/3d-models/none-06accd4e0351480e8c4eb2f28fadaa35",
+    "author": "oriolescolarcano",
+    "license": "CC Attribution",
+    "faces": 1910,
+    "likes": 24,
+    "confidence": "close",
+    "rank": 8.193820026016112
+   }
+  ]
+ },
+ {
+  "id": "pillory",
+  "monster": "pillory",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Pillory",
+    "url": "https://sketchfab.com/3d-models/none-bc5bbebd695441689d9e6d2889f34ef8",
+    "author": "Froggreen",
+    "license": "CC Attribution",
+    "faces": 9002,
+    "likes": 32,
+    "confidence": "exact",
+    "rank": 16.55554181963366
+   },
+   {
+    "name": "Pillory Creature",
+    "url": "https://sketchfab.com/3d-models/none-e36d7d065b73475cbedbd69a7f744ecb",
+    "author": "bargh",
+    "license": "CC Attribution",
+    "faces": 9506,
+    "likes": 11,
+    "confidence": "close",
+    "rank": 7.237543738142874
+   },
+   {
+    "name": "Another 3D Low Poly Pillory",
+    "url": "https://sketchfab.com/3d-models/none-1d7bc8ae26da490e93f55be7419991d6",
+    "author": "yukitsu-senpai",
+    "license": "CC Attribution",
+    "faces": 1332,
+    "likes": 5,
+    "confidence": "close",
+    "rank": 6.334453751150931
+   }
+  ]
+ },
+ {
+  "id": "gallows",
+  "monster": "gallows",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Gallows",
+    "url": "https://sketchfab.com/3d-models/none-b496d60155cb4b2fb5864c3e2c68a0e2",
+    "author": "bumstrum",
+    "license": "CC Attribution",
+    "faces": 3474,
+    "likes": 355,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Gallows",
+    "url": "https://sketchfab.com/3d-models/none-37ef0967cdad464cabc1c77d3c2aa5b9",
+    "author": "GordonQuick",
+    "license": "CC Attribution",
+    "faces": 932,
+    "likes": 12,
+    "confidence": "exact",
+    "rank": 15.34183005692051
+   },
+   {
+    "name": "gallows",
+    "url": "https://sketchfab.com/3d-models/none-8abdd3b58b284fb98108bda9b61c4ae4",
+    "author": "raid",
+    "license": "CC Attribution",
+    "faces": 9843,
+    "likes": 5,
+    "confidence": "exact",
+    "rank": 14.334453751150932
+   }
+  ]
+ },
+ {
+  "id": "guillotine",
+  "monster": "guillotine",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Guillotine",
+    "url": "https://sketchfab.com/3d-models/none-34e008e7e1ae434da7428e885f84338a",
+    "author": "RimasBe",
+    "license": "CC Attribution",
+    "faces": 7130,
+    "likes": 179,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Guillotine",
+    "url": "https://sketchfab.com/3d-models/none-3c2be6718b0a4db1a275941bf99f1d40",
+    "author": "gamingassets",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 18496,
+    "likes": 7,
+    "confidence": "exact",
+    "rank": 14.709269960975831
+   },
+   {
+    "name": "Guillotine",
+    "url": "https://sketchfab.com/3d-models/none-19e8b3ce02d34adabaa649cc69fed0e6",
+    "author": "Bargas",
+    "license": "CC Attribution",
+    "faces": 586,
+    "likes": 5,
+    "confidence": "exact",
+    "rank": 14.334453751150932
+   }
+  ]
+ },
+ {
+  "id": "torture rack",
+  "monster": "torture rack",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Torture Rack",
+    "url": "https://sketchfab.com/3d-models/none-212e7f4ae9094cde88efb7eb6e534e01",
+    "author": "zmodpix",
+    "license": "CC Attribution",
+    "faces": 13335,
+    "likes": 24,
+    "confidence": "exact",
+    "rank": 16.193820026016112
+   }
+  ]
+ },
+ {
+  "id": "prison cell",
+  "monster": "prison cell",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Prison Cell",
+    "url": "https://sketchfab.com/3d-models/none-441777a337154b85aefaa5740c359504",
+    "author": "xx_n0va_x",
+    "license": "CC Attribution",
+    "faces": 7360,
+    "likes": 29,
+    "confidence": "exact",
+    "rank": 16.431363764158988
+   },
+   {
+    "name": "Prison cell",
+    "url": "https://sketchfab.com/3d-models/none-29dc7124d22f435e99dc49040085bfdf",
+    "author": "becca07",
+    "license": "CC Attribution",
+    "faces": 4652,
+    "likes": 13,
+    "confidence": "exact",
+    "rank": 15.438384107034715
+   },
+   {
+    "name": "Prison Cell",
+    "url": "https://sketchfab.com/3d-models/none-03f9e3833a2347748d9f0db71936a70c",
+    "author": "thewolfmouth",
+    "license": "CC Attribution",
+    "faces": 4280,
+    "likes": 11,
+    "confidence": "exact",
+    "rank": 15.237543738142875
+   }
+  ]
+ },
+ {
+  "id": "chains",
+  "monster": "chains",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Animated Chainsaw Low-Poly (Free-Download)",
+    "url": "https://sketchfab.com/3d-models/none-1587c6a9f506407ca0512fe3122959f8",
+    "author": "dennish2010",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 13230,
+    "likes": 348,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Cuffs & Chains Model",
+    "url": "https://sketchfab.com/3d-models/none-8710fd71b4dd4c49be6d54917756fbe0",
+    "author": "o2mig",
+    "license": "CC Attribution",
+    "faces": 1302,
+    "likes": 55,
+    "confidence": "close",
+    "rank": 9.244564081018602
+   },
+   {
+    "name": "[Game Ready] [Low Poly] Chains background prop",
+    "url": "https://sketchfab.com/3d-models/none-168dd1f3372141d7aeb3487425ff5218",
+    "author": "alfdoesstuff",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 7264,
+    "likes": 51,
+    "confidence": "close",
+    "rank": 9.148010030904397
+   }
+  ]
+ },
+ {
+  "id": "skeleton remains",
+  "monster": "skeleton remains",
+  "group": "prop",
+  "matches": []
+ },
+ {
+  "id": "barricade",
+  "monster": "barricade",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Free Barricade",
+    "url": "https://sketchfab.com/3d-models/none-b7b92195d90e40ca99eece53b0de6314",
+    "author": "JonhGillessen",
+    "license": "CC Attribution",
+    "faces": 620,
+    "likes": 349,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Low Poly Barricade Game Ready",
+    "url": "https://sketchfab.com/3d-models/none-a4c9dcbbd5c54506bff4d20a233e3848",
+    "author": ".arthur",
+    "license": "CC Attribution",
+    "faces": 1950,
+    "likes": 309,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Low Poly Barricade Game Ready II",
+    "url": "https://sketchfab.com/3d-models/none-89a79068de614a478aeaea49371cfef8",
+    "author": ".arthur",
+    "license": "CC Attribution",
+    "faces": 124,
+    "likes": 429,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "spiked barricade",
+  "monster": "spiked barricade",
+  "group": "prop",
+  "matches": []
+ },
+ {
+  "id": "wooden stairs",
+  "monster": "wooden stairs",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Wooden Stairs",
+    "url": "https://sketchfab.com/3d-models/none-5de29662ef5142f9981713804bf61d09",
+    "author": "maherart",
+    "license": "CC Attribution",
+    "faces": 9768,
+    "likes": 69,
+    "confidence": "exact",
+    "rank": 17.53529412004277
+   },
+   {
+    "name": "Wooden Stairs",
+    "url": "https://sketchfab.com/3d-models/none-e23056a3d91d4d1bb2ca47a209e80a34",
+    "author": "Geri3D",
+    "license": "CC Attribution",
+    "faces": 15820,
+    "likes": 44,
+    "confidence": "exact",
+    "rank": 16.959637541326032
+   },
+   {
+    "name": "wooden_stairs",
+    "url": "https://sketchfab.com/3d-models/none-0370471a1fed4e85b094fd74aab42983",
+    "author": "sam_ogon",
+    "license": "CC Attribution",
+    "faces": 2062,
+    "likes": 17,
+    "confidence": "exact",
+    "rank": 15.765817515309918
+   }
+  ]
+ },
+ {
+  "id": "spiral staircase",
+  "monster": "spiral staircase",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Spiral Staircase | Винтовая лестница",
+    "url": "https://sketchfab.com/3d-models/none-023013dfbcd946a3a0827f623d34a294",
+    "author": "Every_3D",
+    "license": "CC Attribution",
+    "faces": 4368,
+    "likes": 40,
+    "confidence": "exact",
+    "rank": 16.838351570159205
+   },
+   {
+    "name": "Spiral Staircase",
+    "url": "https://sketchfab.com/3d-models/none-105b1f5f01ed45e2b2953e45ac6fb62a",
+    "author": "nad451",
+    "license": "CC Attribution",
+    "faces": 17264,
+    "likes": 23,
+    "confidence": "exact",
+    "rank": 16.14063372513482
+   },
+   {
+    "name": "Spiral Staircase",
+    "url": "https://sketchfab.com/3d-models/none-eba5c7b4b24f402b9e262a934e6abf91",
+    "author": "Little_VR",
+    "license": "CC Attribution",
+    "faces": 652,
+    "likes": 13,
+    "confidence": "exact",
+    "rank": 15.438384107034715
+   }
+  ]
+ },
+ {
+  "id": "tower",
+  "monster": "tower",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Telecommunication Tower Low-Poly Free",
+    "url": "https://sketchfab.com/3d-models/none-39bee442b9aa4c3d8dc7674453cd78ad",
+    "author": "Nicholas01",
+    "license": "CC Attribution",
+    "faces": 8042,
+    "likes": 556,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "400Kv Transmission Tower Low Poly Model",
+    "url": "https://sketchfab.com/3d-models/none-675553d3b2004d72b68c04a5d147d0bd",
+    "author": "manh21",
+    "license": "CC Attribution",
+    "faces": 7944,
+    "likes": 122,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "LOW POLY - ASIAN TOWER BLOCK",
+    "url": "https://sketchfab.com/3d-models/none-694adf5094fa41f99a245ed822293f47",
+    "author": "Colin.Greenall",
+    "license": "CC Attribution",
+    "faces": 3148,
+    "likes": 956,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "watchtower",
+  "monster": "watchtower",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "watchtower",
+    "url": "https://sketchfab.com/3d-models/none-cae8db1d137f4564963e94aff67709ab",
+    "author": "Job_Kalkman",
+    "license": "CC Attribution",
+    "faces": 18652,
+    "likes": 70,
+    "confidence": "exact",
+    "rank": 17.553775046157227
+   },
+   {
+    "name": "Watchtower",
+    "url": "https://sketchfab.com/3d-models/none-9867cda5c7e34c7ca212c86939d2dfee",
+    "author": "c3posw01",
+    "license": "CC Attribution",
+    "faces": 729,
+    "likes": 4,
+    "confidence": "exact",
+    "rank": 14.096910013008056
+   },
+   {
+    "name": "WatchTower",
+    "url": "https://sketchfab.com/3d-models/none-fa71e05f20404f2d84119cdbfca80cf6",
+    "author": "aneesh.roofoflights",
+    "license": "CC Attribution",
+    "faces": 18424,
+    "likes": 3,
+    "confidence": "exact",
+    "rank": 13.806179973983888
+   }
+  ]
+ },
+ {
+  "id": "house",
+  "monster": "house",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Autumn House",
+    "url": "https://sketchfab.com/3d-models/none-52772448c62348e0a4951b51758d5587",
+    "author": "zhenyarech",
+    "license": "CC Attribution",
+    "faces": 7991,
+    "likes": 2011,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Suburban shabby house low poly",
+    "url": "https://sketchfab.com/3d-models/none-f4678340de204c829e79a01f216e1be0",
+    "author": "simlion",
+    "license": "CC Attribution",
+    "faces": 9991,
+    "likes": 733,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Fantasy House (Low Poly)",
+    "url": "https://sketchfab.com/3d-models/none-00abcf62f07d470282e073b99288a85a",
+    "author": "strix567",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 13155,
+    "likes": 163,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "tavern",
+  "monster": "tavern",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Tavern",
+    "url": "https://sketchfab.com/3d-models/none-342e502608264173b814affeaa6df5ac",
+    "author": "alok.aks50",
+    "license": "CC Attribution",
+    "faces": 1289,
+    "likes": 40,
+    "confidence": "exact",
+    "rank": 16.838351570159205
+   },
+   {
+    "name": "Low Poly Tavern Interior",
+    "url": "https://sketchfab.com/3d-models/none-5a71f5639df14b7bb6a67cab93d22079",
+    "author": "i.we.d",
+    "license": "CC Attribution",
+    "faces": 13289,
+    "likes": 134,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Tavern Medieval House",
+    "url": "https://sketchfab.com/3d-models/none-eda03fe47db1450a93a4e2102e4caf65",
+    "author": "simlion",
+    "license": "CC Attribution",
+    "faces": 15756,
+    "likes": 334,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "shop",
+  "monster": "shop",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Low Poly Shop",
+    "url": "https://sketchfab.com/3d-models/none-19dd73f779cd49709ceafd92a6f12850",
+    "author": "Samad.Ahmed",
+    "license": "CC Attribution",
+    "faces": 15880,
+    "likes": 131,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Low Poly Antique Shop | Free download",
+    "url": "https://sketchfab.com/3d-models/none-8b0d4ce8f9d143518154e61ce25d305a",
+    "author": "JonParrish",
+    "license": "CC Attribution",
+    "faces": 5342,
+    "likes": 270,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Candy Shop",
+    "url": "https://sketchfab.com/3d-models/none-51411d40093346b8ac1b6d1224fd8b25",
+    "author": "vanidza",
+    "license": "CC Attribution",
+    "faces": 1895,
+    "likes": 298,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "castle wall",
+  "monster": "castle wall",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Castle Wall",
+    "url": "https://sketchfab.com/3d-models/none-d725246436c94ca4bdf95198c4414702",
+    "author": "Trent_Steinhauer",
+    "license": "CC Attribution",
+    "faces": 11403,
+    "likes": 92,
+    "confidence": "exact",
+    "rank": 17.905448845661805
+   },
+   {
+    "name": "Castle wall",
+    "url": "https://sketchfab.com/3d-models/none-2acd85287b6e40ec8eb8ba3ad526f2fc",
+    "author": "2w",
+    "license": "CC Attribution",
+    "faces": 10000,
+    "likes": 63,
+    "confidence": "exact",
+    "rank": 17.418539921951663
+   },
+   {
+    "name": "Castle Wall",
+    "url": "https://sketchfab.com/3d-models/none-c5c1a20b17634f908db839a20e0c7801",
+    "author": "velzak",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 554,
+    "likes": 46,
+    "confidence": "exact",
+    "rank": 17.016293573807154
+   }
+  ]
+ },
+ {
+  "id": "boat",
+  "monster": "boat",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Boat",
+    "url": "https://sketchfab.com/3d-models/none-5cdc4fc134e84a8d97fb2d3ffaf5c5fb",
+    "author": "bumstrum",
+    "license": "CC Attribution",
+    "faces": 939,
+    "likes": 850,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Boat lowpoly",
+    "url": "https://sketchfab.com/3d-models/none-7d9569d4f7f74e6aa2674e6c53c8c618",
+    "author": "Hawsky",
+    "license": "CC Attribution",
+    "faces": 134,
+    "likes": 159,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Boat [Low Poly Realist]",
+    "url": "https://sketchfab.com/3d-models/none-a7122ac6b55045749309db4cd8c5164c",
+    "author": "Islide",
+    "license": "CC Attribution",
+    "faces": 546,
+    "likes": 134,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "ship",
+  "monster": "ship",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Low Poly Frigate Ship with Helicopter",
+    "url": "https://sketchfab.com/3d-models/none-e35dab813fe34035b66ac15989b1e2be",
+    "author": "duanesmind",
+    "license": "CC Attribution",
+    "faces": 6515,
+    "likes": 275,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "low poly space ship",
+    "url": "https://sketchfab.com/3d-models/none-587941c9c11742c6b82dfb99e7b210b9",
+    "author": "chrisonciuconcepts",
+    "license": "CC Attribution",
+    "faces": 150,
+    "likes": 302,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Low Poly Cargo Ship",
+    "url": "https://sketchfab.com/3d-models/none-4c22cbaf01c1427f8ab60b3a07b1b32c",
+    "author": "Javier.Fernandez",
+    "license": "CC Attribution",
+    "faces": 2384,
+    "likes": 126,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "dock",
+  "monster": "dock",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Docked venetian boat - low poly from scan - free",
+    "url": "https://sketchfab.com/3d-models/none-53af885edaf044ac8d375b29305fe9ac",
+    "author": "boat_dfk",
+    "license": "CC Attribution",
+    "faces": 18746,
+    "likes": 170,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Low Poly Dock",
+    "url": "https://sketchfab.com/3d-models/none-1691586c531f4ff59cbfc96356a5ffbd",
+    "author": "tomk6505",
+    "license": "CC Attribution",
+    "faces": 1992,
+    "likes": 78,
+    "confidence": "close",
+    "rank": 9.692881273871324
+   },
+   {
+    "name": "Low-poly Island Dock Platform",
+    "url": "https://sketchfab.com/3d-models/none-927753b1d84e451f9236c15eb0c452aa",
+    "author": "simonaskLDE",
+    "license": "CC Attribution",
+    "faces": 1592,
+    "likes": 70,
+    "confidence": "close",
+    "rank": 9.553775046157226
+   }
+  ]
+ },
+ {
+  "id": "raft",
+  "monster": "raft",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Raft",
+    "url": "https://sketchfab.com/3d-models/none-4f639b65ace0414d812286df24e42c09",
+    "author": "oxygen3d",
+    "license": "CC Attribution",
+    "faces": 452,
+    "likes": 3,
+    "confidence": "exact",
+    "rank": 13.806179973983888
+   },
+   {
+    "name": "Wooden Raft",
+    "url": "https://sketchfab.com/3d-models/none-013a68a0639f4b189eebbcd6ae21f924",
+    "author": "Vasfarkas",
+    "license": "CC Attribution",
+    "faces": 5724,
+    "likes": 12,
+    "confidence": "close",
+    "rank": 7.34183005692051
+   },
+   {
+    "name": "Wooden Raft - Low Poly",
+    "url": "https://sketchfab.com/3d-models/none-7cb433ac65c04688858398e404056931",
+    "author": "Moustick",
+    "license": "CC Attribution",
+    "faces": 8620,
+    "likes": 9,
+    "confidence": "close",
+    "rank": 7
+   }
+  ]
+ },
+ {
+  "id": "lantern",
+  "monster": "lantern",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Lanterns lowpoly models homework 11",
+    "url": "https://sketchfab.com/3d-models/none-e7d36f6ce9824228b787204591f6f356",
+    "author": "Bansheeva",
+    "license": "CC Attribution",
+    "faces": 5188,
+    "likes": 520,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "bloodborn_lantern",
+    "url": "https://sketchfab.com/3d-models/none-9c408b2ab6bb448ca8c75f533ec1256c",
+    "author": "polygonexperts",
+    "license": "CC Attribution",
+    "faces": 18048,
+    "likes": 170,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Chinese Lantern_low poly",
+    "url": "https://sketchfab.com/3d-models/none-fb9dcbaee7214e7c8da3fce53f20d62f",
+    "author": "adlib",
+    "license": "CC Attribution",
+    "faces": 1488,
+    "likes": 13,
+    "confidence": "close",
+    "rank": 7.438384107034714
+   }
+  ]
+ },
+ {
+  "id": "statue of a knight",
+  "monster": "statue of a knight",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Old mossy statue of a knight",
+    "url": "https://sketchfab.com/3d-models/none-0fc5cab9917d490abab14c6204df963e",
+    "author": "elawadisalaheddine",
+    "license": "CC Attribution",
+    "faces": 9998,
+    "likes": 8,
+    "confidence": "close",
+    "rank": 6.862727528317975
+   }
+  ]
+ },
+ {
+  "id": "stone golem statue",
+  "monster": "stone golem statue",
+  "group": "prop",
+  "matches": []
+ },
+ {
+  "id": "dragon statue",
+  "monster": "dragon statue",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Dragon Statue",
+    "url": "https://sketchfab.com/3d-models/none-292b01a7a852477e8fc693dc5efaabff",
+    "author": "bubas137",
+    "license": "CC Attribution",
+    "faces": 7119,
+    "likes": 26,
+    "confidence": "exact",
+    "rank": 16.294091292476963
+   },
+   {
+    "name": "Dragon Statue",
+    "url": "https://sketchfab.com/3d-models/none-f95948784e8d457eb8e87b7f65748097",
+    "author": "elin.bruzell",
+    "license": "CC Attribution",
+    "faces": 1430,
+    "likes": 3,
+    "confidence": "exact",
+    "rank": 13.806179973983888
+   },
+   {
+    "name": "Dragon Statue, Ryuu-Senshi Reborn",
+    "url": "https://sketchfab.com/3d-models/none-8b1628daee724f00bc2bd628e28685cb",
+    "author": "FredDrabble",
+    "license": "CC Attribution",
+    "faces": 21932,
+    "likes": 33,
+    "confidence": "close",
+    "rank": 8.594436751126764
+   }
+  ]
+ },
+ {
+  "id": "idol",
+  "monster": "idol",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Ancient pagan idol",
+    "url": "https://sketchfab.com/3d-models/none-32121ddd4a1d49b1a755981319232512",
+    "author": "Vladies",
+    "license": "CC Attribution",
+    "faces": 15847,
+    "likes": 99,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Ancient pagan idol",
+    "url": "https://sketchfab.com/3d-models/none-eb6e0a8fe5eb46d7a2165c1dc721a13c",
+    "author": "Vladies",
+    "license": "CC Attribution",
+    "faces": 14694,
+    "likes": 67,
+    "confidence": "close",
+    "rank": 9.497526738118708
+   },
+   {
+    "name": "Shrine Idol low poly psx",
+    "url": "https://sketchfab.com/3d-models/none-63ddcfa2682a4ec3b9a88f6867eb77a7",
+    "author": "emotenshi",
+    "license": "CC Attribution",
+    "faces": 376,
+    "likes": 43,
+    "confidence": "close",
+    "rank": 8.930358029458562
+   }
+  ]
+ },
+ {
+  "id": "totem",
+  "monster": "totem",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Totem",
+    "url": "https://sketchfab.com/3d-models/none-488f3ba0bed64acdb30360267227b6fa",
+    "author": "flioink",
+    "license": "CC Attribution",
+    "faces": 3806,
+    "likes": 93,
+    "confidence": "exact",
+    "rank": 17.919383560799098
+   },
+   {
+    "name": "Totem",
+    "url": "https://sketchfab.com/3d-models/none-300c207d15814c849e6791f224046ff3",
+    "author": "themanyone",
+    "license": "CC Attribution",
+    "faces": 3836,
+    "likes": 34,
+    "confidence": "exact",
+    "rank": 16.632204133050827
+   },
+   {
+    "name": "Totem",
+    "url": "https://sketchfab.com/3d-models/none-12e3f63eae164267a8d2a9711f0d4961",
+    "author": "d33pblue",
+    "license": "CC Attribution",
+    "faces": 3984,
+    "likes": 8,
+    "confidence": "exact",
+    "rank": 14.862727528317976
+   }
+  ]
+ },
+ {
+  "id": "banner stand",
+  "monster": "banner stand",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "banner-stand",
+    "url": "https://sketchfab.com/3d-models/none-c4811d0792e24a86a0f71344e6f517bb",
+    "author": "Mylom",
+    "license": "CC Attribution",
+    "faces": 784,
+    "likes": 1,
+    "confidence": "exact",
+    "rank": 12.903089986991944
+   },
+   {
+    "name": "banner-stand",
+    "url": "https://sketchfab.com/3d-models/none-877b0045a1064ab99f5fa27ef05e83ee",
+    "author": "Mylom",
+    "license": "CC Attribution",
+    "faces": 784,
+    "likes": 0,
+    "confidence": "exact",
+    "rank": 12
+   },
+   {
+    "name": "banner-stand",
+    "url": "https://sketchfab.com/3d-models/none-b1eed841624e402ba2fd3121e6d7d101",
+    "author": "Mylom",
+    "license": "CC Attribution",
+    "faces": 784,
+    "likes": 0,
+    "confidence": "exact",
+    "rank": 12
+   }
+  ]
+ },
+ {
+  "id": "tent camp",
+  "monster": "tent camp",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Camping tent",
+    "url": "https://sketchfab.com/3d-models/none-232d2be5c3b14f5fb4846fa891728b76",
+    "author": "1-3D.com",
+    "license": "CC Attribution-ShareAlike",
+    "faces": 2968,
+    "likes": 74,
+    "confidence": "close",
+    "rank": 9.6251837901751
+   },
+   {
+    "name": "Camping Tent",
+    "url": "https://sketchfab.com/3d-models/none-de0a998240be43edb399d9492e3512f5",
+    "author": "vslite",
+    "license": "CC Attribution",
+    "faces": 805,
+    "likes": 65,
+    "confidence": "close",
+    "rank": 9.458631806625606
+   },
+   {
+    "name": "Yuru Camp Tent",
+    "url": "https://sketchfab.com/3d-models/none-b5a722367a9249b98e2e4ba7390edca3",
+    "author": "JanaB_",
+    "license": "CC Attribution",
+    "faces": 17750,
+    "likes": 40,
+    "confidence": "close",
+    "rank": 8.838351570159206
+   }
+  ]
+ },
+ {
+  "id": "bedroll",
+  "monster": "bedroll",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Bedroll",
+    "url": "https://sketchfab.com/3d-models/none-95739ba3544f419e8f191ab4606dbadb",
+    "author": "Lockstar64",
+    "license": "CC Attribution",
+    "faces": 8168,
+    "likes": 7,
+    "confidence": "exact",
+    "rank": 14.709269960975831
+   },
+   {
+    "name": "Bedroll",
+    "url": "https://sketchfab.com/3d-models/none-ead413db18314d81b323970d0149be5a",
+    "author": "ColdPuffin5595",
+    "license": "CC Attribution",
+    "faces": 344,
+    "likes": 0,
+    "confidence": "exact",
+    "rank": 12
+   },
+   {
+    "name": "Rustic straw bedroll with pillow",
+    "url": "https://sketchfab.com/3d-models/none-39fb942d445843f480c8374884d656fd",
+    "author": "BolasMasterOMG",
+    "license": "CC Attribution",
+    "faces": 33864,
+    "likes": 0,
+    "confidence": "close",
+    "rank": 0
+   }
+  ]
+ },
+ {
+  "id": "log pile",
+  "monster": "log pile",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Log pile",
+    "url": "https://sketchfab.com/3d-models/none-c2052f1c6dc54fc9ad964073edfd06ce",
+    "author": "00amza",
+    "license": "CC Attribution",
+    "faces": 4718,
+    "likes": 37,
+    "confidence": "exact",
+    "rank": 16.73935078985043
+   },
+   {
+    "name": "Low Poly Log Pile Game Ready",
+    "url": "https://sketchfab.com/3d-models/none-e14ba140b38140acbc22093aca5ce0ff",
+    "author": ".arthur",
+    "license": "CC Attribution",
+    "faces": 8433,
+    "likes": 209,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Wood log pile - PS1 Low Poly",
+    "url": "https://sketchfab.com/3d-models/none-297af51362454833b93d70afb059d56a",
+    "author": "wersaus33",
+    "license": "CC Attribution",
+    "faces": 84,
+    "likes": 289,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "stump",
+  "monster": "stump",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Stump",
+    "url": "https://sketchfab.com/3d-models/none-389df4cc80fd444e9de374df44f95fba",
+    "author": "malovsky",
+    "license": "CC Attribution",
+    "faces": 372,
+    "likes": 129,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Low Poly Tree Log And Stump",
+    "url": "https://sketchfab.com/3d-models/none-ae1ef76afe00492daa6f8d618e9680f0",
+    "author": "bitgem",
+    "license": "CC Attribution",
+    "faces": 3266,
+    "likes": 609,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Tree Stump",
+    "url": "https://sketchfab.com/3d-models/none-0928aff3c0ce4671a145fe334bbf1b6a",
+    "author": "pulsarbytes",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 578,
+    "likes": 176,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "fallen tree",
+  "monster": "fallen tree",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Fallen Tree",
+    "url": "https://sketchfab.com/3d-models/none-975cf39d12074ee68cd337fa3a4d6818",
+    "author": "SmallpolyArt",
+    "license": "CC Attribution",
+    "faces": 19999,
+    "likes": 114,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Cartoon fallen tree",
+    "url": "https://sketchfab.com/3d-models/none-85be5e12759d460cb5f1f0d7a4c109b6",
+    "author": "h_miller",
+    "license": "CC Attribution",
+    "faces": 7026,
+    "likes": 695,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Snowy Fallen Tree",
+    "url": "https://sketchfab.com/3d-models/none-65f7df5aefbc405881a88690eec53187",
+    "author": "Mart1n3D",
+    "license": "CC Attribution",
+    "faces": 3474,
+    "likes": 35,
+    "confidence": "close",
+    "rank": 8.668907502301861
+   }
+  ]
+ },
+ {
+  "id": "cave entrance",
+  "monster": "cave entrance",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Cave entrance",
+    "url": "https://sketchfab.com/3d-models/none-0c1f82288a4046e6919d422c5f16c773",
+    "author": "meumh",
+    "license": "CC Attribution",
+    "faces": 9914,
+    "likes": 16,
+    "confidence": "exact",
+    "rank": 15.69134676413482
+   },
+   {
+    "name": "Cave Entrance 1",
+    "url": "https://sketchfab.com/3d-models/none-3986fdaea1ba4f8d9febbbdd48ddd022",
+    "author": "BenjiToddArtist",
+    "license": "CC Attribution",
+    "faces": 70,
+    "likes": 4,
+    "confidence": "close",
+    "rank": 6.096910013008056
+   },
+   {
+    "name": "Cave Entrance 2",
+    "url": "https://sketchfab.com/3d-models/none-092cac1f515c495cb8c746ccd0a41b4d",
+    "author": "BenjiToddArtist",
+    "license": "CC Attribution",
+    "faces": 70,
+    "likes": 1,
+    "confidence": "close",
+    "rank": 4.903089986991944
+   }
+  ]
+ },
+ {
+  "id": "stalactite",
+  "monster": "stalactite",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Stalactite",
+    "url": "https://sketchfab.com/3d-models/none-bd4ec86b685343b7936a3e01cfb86e0a",
+    "author": "Victucomacento",
+    "license": "CC Attribution",
+    "faces": 60,
+    "likes": 1,
+    "confidence": "exact",
+    "rank": 12.903089986991944
+   },
+   {
+    "name": "Low Poly Stalagmites/Stalactites",
+    "url": "https://sketchfab.com/3d-models/none-59564233590a44409dc96b12a823fcad",
+    "author": "navebackwards",
+    "license": "CC Attribution",
+    "faces": 372,
+    "likes": 16,
+    "confidence": "close",
+    "rank": 7.691346764134821
+   },
+   {
+    "name": "Low-Poly Stalactite",
+    "url": "https://sketchfab.com/3d-models/none-a61154a4849c434faf49e42473a65062",
+    "author": "pau.raurellgomis",
+    "license": "CC Attribution",
+    "faces": 150,
+    "likes": 9,
+    "confidence": "close",
+    "rank": 7
+   }
+  ]
+ },
+ {
+  "id": "lava",
+  "monster": "lava",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Infernal Magma Hound - Free Lava Creature Asset",
+    "url": "https://sketchfab.com/3d-models/none-bd8290074df34eb99f174edb176fcc46",
+    "author": "Tim0",
+    "license": "CC Attribution",
+    "faces": 12538,
+    "likes": 151,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "lava Scythe",
+    "url": "https://sketchfab.com/3d-models/none-6704efffbf5b46fca56ebcab1bda68b1",
+    "author": "maximpuzenko22",
+    "license": "CC Attribution",
+    "faces": 4925,
+    "likes": 85,
+    "confidence": "close",
+    "rank": 9.803495353730703
+   },
+   {
+    "name": "Low Poly Lava Fighting Arena/Stage",
+    "url": "https://sketchfab.com/3d-models/none-6c9918fa61014829ab10048aa6c3171b",
+    "author": "123umar123",
+    "license": "CC Attribution",
+    "faces": 1444,
+    "likes": 64,
+    "confidence": "close",
+    "rank": 9.438740069928567
+   }
+  ]
+ },
+ {
+  "id": "ice crystal",
+  "monster": "ice crystal",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Ice Crystal",
+    "url": "https://sketchfab.com/3d-models/none-40ebfda5b4b14603bc8d43b1aee2c34f",
+    "author": "twtomlinson20",
+    "license": "CC Attribution",
+    "faces": 19856,
+    "likes": 2,
+    "confidence": "exact",
+    "rank": 13.431363764158988
+   },
+   {
+    "name": "Ice Crystal Sword",
+    "url": "https://sketchfab.com/3d-models/none-189a1b2156364a71a267e704a65f6098",
+    "author": "sirerdees",
+    "license": "CC Attribution",
+    "faces": 1588,
+    "likes": 166,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Lowpoly textured ice Crystals",
+    "url": "https://sketchfab.com/3d-models/none-32c3fad9d4d9482395a271719eafe668",
+    "author": "Khyoocumber",
+    "license": "CC Attribution",
+    "faces": 526,
+    "likes": 190,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "snowman",
+  "monster": "snowman",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Snowman",
+    "url": "https://sketchfab.com/3d-models/none-7d683ce4a9c54f158cc73d65a16a9a29",
+    "author": "alixor22",
+    "license": "CC Attribution",
+    "faces": 8892,
+    "likes": 204,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Snowman",
+    "url": "https://sketchfab.com/3d-models/none-1010d971cfe44b1aa8ff9b8350048f95",
+    "author": "junaidamin",
+    "license": "CC Attribution",
+    "faces": 3409,
+    "likes": 90,
+    "confidence": "exact",
+    "rank": 17.87712417696328
+   },
+   {
+    "name": "Snowman",
+    "url": "https://sketchfab.com/3d-models/none-94e1a9176abd4ea2bb60f22552c0276f",
+    "author": "seedd_sleyer",
+    "license": "CC Attribution",
+    "faces": 21412,
+    "likes": 22,
+    "confidence": "exact",
+    "rank": 16.08518350805278
+   }
+  ]
+ },
+ {
+  "id": "ruined wall",
+  "monster": "ruined wall",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Ruined wall05",
+    "url": "https://sketchfab.com/3d-models/none-7f47f2e514184f8ebeb30aea3dc86a2a",
+    "author": "baharnajari",
+    "license": "CC Attribution",
+    "faces": 17953,
+    "likes": 20,
+    "confidence": "close",
+    "rank": 7.966657884201758
+   }
+  ]
+ },
+ {
+  "id": "broken pillar",
+  "monster": "broken pillar",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Broken Pillar",
+    "url": "https://sketchfab.com/3d-models/none-e78a41cf33b9404293167d665d68f955",
+    "author": "ChiziOboli",
+    "license": "CC Attribution",
+    "faces": 10964,
+    "likes": 0,
+    "confidence": "exact",
+    "rank": 12
+   },
+   {
+    "name": "Low-poly Broken Pillar",
+    "url": "https://sketchfab.com/3d-models/none-7c5be8e160c5406c80cb8c871d674c0e",
+    "author": "AlicePandaArt",
+    "license": "CC Attribution",
+    "faces": 72,
+    "likes": 4,
+    "confidence": "close",
+    "rank": 6.096910013008056
+   },
+   {
+    "name": "Low Poly - Broken & Un-Broken Pillars",
+    "url": "https://sketchfab.com/3d-models/none-b4c4da970bb641e1a818ab51da565aa5",
+    "author": "wyboo",
+    "license": "CC Attribution",
+    "faces": 508,
+    "likes": 1,
+    "confidence": "close",
+    "rank": 4.903089986991944
+   }
+  ]
+ },
+ {
+  "id": "arch",
+  "monster": "arch",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Arch",
+    "url": "https://sketchfab.com/3d-models/none-3a89f5b76f2b44cc975095835ba06112",
+    "author": "OliverMatheGames",
+    "license": "CC Attribution",
+    "faces": 4176,
+    "likes": 98,
+    "confidence": "exact",
+    "rank": 17.986905583792648
+   },
+   {
+    "name": "Arch",
+    "url": "https://sketchfab.com/3d-models/none-cb27eac2d454484bbd144cd1e01b41b3",
+    "author": "1-3D.com",
+    "license": "CC Attribution-ShareAlike",
+    "faces": 132,
+    "likes": 10,
+    "confidence": "exact",
+    "rank": 15.124178055474674
+   },
+   {
+    "name": "Low Poly Hand Painted Dungeon Arch",
+    "url": "https://sketchfab.com/3d-models/none-0040f94c8efd43639d8010874e4fefb6",
+    "author": "bitgem",
+    "license": "CC Attribution",
+    "faces": 1134,
+    "likes": 478,
+    "confidence": "close",
+    "rank": 10
+   }
+  ]
+ },
+ {
+  "id": "crypt entrance",
+  "monster": "crypt entrance",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Crypt Entrance",
+    "url": "https://sketchfab.com/3d-models/none-a4ee102ad9704fc895a546e5e9a3704c",
+    "author": "Pikas",
+    "license": "CC Attribution",
+    "faces": 31452,
+    "likes": 65,
+    "confidence": "exact",
+    "rank": 13.458631806625606
+   }
+  ]
+ },
+ {
+  "id": "mausoleum",
+  "monster": "mausoleum",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Neo Egypt Mausoleum Monument",
+    "url": "https://sketchfab.com/3d-models/none-71b4bfd1077b432385d6e6f496ca3cf7",
+    "author": "oneironauticus",
+    "license": "CC Attribution",
+    "faces": 16532,
+    "likes": 107,
+    "confidence": "close",
+    "rank": 10
+   },
+   {
+    "name": "Mausoleum stylized",
+    "url": "https://sketchfab.com/3d-models/none-5d7521e81fd149ba9ecd6d241849b2a6",
+    "author": "Arhokis",
+    "license": "CC Attribution",
+    "faces": 1260,
+    "likes": 74,
+    "confidence": "close",
+    "rank": 9.6251837901751
+   },
+   {
+    "name": "HALLOWEEN MAUSOLEUM DIORAMA",
+    "url": "https://sketchfab.com/3d-models/none-c999bc263ef44ceda9388634fe30cd33",
+    "author": "oscarjimenez",
+    "license": "CC Attribution",
+    "faces": 8239,
+    "likes": 69,
+    "confidence": "close",
+    "rank": 9.53529412004277
+   }
+  ]
+ },
+ {
+  "id": "druid stones",
+  "monster": "druid stones",
+  "group": "prop",
+  "matches": []
+ },
+ {
+  "id": "witch hut",
+  "monster": "witch hut",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Witch Hut",
+    "url": "https://sketchfab.com/3d-models/none-89b6f92f774b4fac81a7ff5f74e66fe1",
+    "author": "Leviiossa",
+    "license": "CC Attribution",
+    "faces": 12030,
+    "likes": 66,
+    "confidence": "exact",
+    "rank": 17.478224408102477
+   },
+   {
+    "name": "Witch Hut",
+    "url": "https://sketchfab.com/3d-models/none-130c0e9f3cbc4f0c9e4b990283ed5150",
+    "author": "C.Sloterdijk",
+    "license": "CC Attribution",
+    "faces": 152,
+    "likes": 16,
+    "confidence": "exact",
+    "rank": 15.69134676413482
+   },
+   {
+    "name": "Witch Hut",
+    "url": "https://sketchfab.com/3d-models/none-a2ef72aa5af34674a28d7c69cabd43a2",
+    "author": "micahlavigne",
+    "license": "CC Attribution",
+    "faces": 4212,
+    "likes": 14,
+    "confidence": "exact",
+    "rank": 15.528273777167044
+   }
+  ]
+ },
+ {
+  "id": "windmill",
+  "monster": "windmill",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Windmill",
+    "url": "https://sketchfab.com/3d-models/none-fe13862b9e3c4dc887d10e297d86f17f",
+    "author": "kifir",
+    "license": "CC Attribution-NonCommercial",
+    "faces": 2499,
+    "likes": 208,
+    "confidence": "exact",
+    "rank": 18
+   },
+   {
+    "name": "Windmill",
+    "url": "https://sketchfab.com/3d-models/none-f9bfe0b1877e4d378551549eed8625f2",
+    "author": "HardWireStudio",
+    "license": "CC Attribution",
+    "faces": 16376,
+    "likes": 96,
+    "confidence": "exact",
+    "rank": 17.960315202798732
+   },
+   {
+    "name": "Windmill",
+    "url": "https://sketchfab.com/3d-models/none-2c54d1c79d27428aaea4d0909cae0635",
+    "author": "bobrik00",
+    "license": "CC Attribution",
+    "faces": 1974,
+    "likes": 94,
+    "confidence": "exact",
+    "rank": 17.933170815866543
+   }
+  ]
+ },
+ {
+  "id": "scarecrow",
+  "monster": "scarecrow",
+  "group": "prop",
+  "matches": [
+   {
+    "name": "Scarecrow - Low Poly Medieval, CC0",
+    "url": "https://sketchfab.com/3d-models/none-67b7a13298cc46d0abc359f9544d130e",
+    "author": "Avramania",
+    "license": "CC0 Public Domain",
+    "faces": 1714,
+    "likes": 5,
+    "confidence": "close",
+    "rank": 16.33445375115093
+   },
+   {
+    "name": "Scarecrow",
+    "url": "https://sketchfab.com/3d-models/none-2169e085f4d0482a944a8b256467042b",
+    "author": "UntitledDesign",
+    "license": "CC Attribution-NonCommercial-NoDerivs",
+    "faces": 84,
+    "likes": 19,
+    "confidence": "exact",
+    "rank": 15.903089986991944
+   },
+   {
+    "name": "Scarecrow",
+    "url": "https://sketchfab.com/3d-models/none-071c85f465214e988c59be3538bd8614",
+    "author": "rSquare",
+    "license": "CC Attribution",
+    "faces": 7606,
+    "likes": 8,
+    "confidence": "exact",
+    "rank": 14.862727528317976
+   }
+  ]
+ }
+]

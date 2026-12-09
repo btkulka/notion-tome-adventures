@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { HeightMode } from '../editing';
 import { BIOMES, type BiomeId } from '../terrain/biomes';
 import type { PinType } from '../types';
+import { PALETTE, type PaveMode } from '../battle/editing';
 import { MAX_BRUSH, PAINTABLE, PIN_DRAG_TYPE, PIN_TYPES, type PathMode, type Tool } from './tools';
 
 const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -42,7 +44,24 @@ export interface ToolOptionsProps {
   setPinType: (t: PinType) => void;
   measured: string | null;
   hasParty: boolean;
+  propGroup?: string;
+  setPropGroup?: (g: string) => void;
+  propMode?: PropMode;
+  setPropMode?: (m: PropMode) => void;
+  /** The prop being moved, once picked up. */
+  carrying?: string | null;
+  paveMode?: PaveMode;
+  setPaveMode?: (m: PaveMode) => void;
+  /** Opens the entity browser to pick a prop. */
+  onBrowse?: () => void;
+  /** Runs the scene dresser (dress/); `dressing` is its progress line while it works. */
+  onDress?: () => void;
+  /** Sends a request in the DM's words to Haiku, which changes the map to suit. */
+  onAsk?: (request: string) => void;
+  dressing?: string | null;
 }
+
+export type PropMode = 'place' | 'move' | 'remove';
 
 /** The bar across the top of the map with the current tool's settings. */
 export function ToolOptions(p: ToolOptionsProps) {
@@ -175,6 +194,62 @@ export function ToolOptions(p: ToolOptionsProps) {
     );
   } else if (p.tool === 'party') {
     body = <Hint>{p.hasParty ? 'Click a tile, or drag the banner, to move the company' : 'Click a tile to place the company on this map'}</Hint>;
+  } else if (p.tool === 'prop' && p.setPropMode && p.setPropGroup) {
+    body = (
+      <>
+        <Title>Props</Title>
+        <Seg
+          label="Prop tool"
+          value={p.propMode ?? 'place'}
+          onChange={p.setPropMode}
+          options={[
+            { value: 'place', label: 'Place' },
+            { value: 'move', label: 'Move' },
+            { value: 'remove', label: 'Remove' },
+          ]}
+        />
+        {(p.propMode ?? 'place') === 'place' && (
+          <>
+            <select className="t-input h-[34px] w-auto" value={p.propGroup} onChange={(e) => p.setPropGroup?.(e.target.value)} aria-label="What to place">
+              {PALETTE.map((o) => <option key={o.group} value={o.group}>{o.label}</option>)}
+              {p.propGroup?.startsWith('lib:') && <option value={p.propGroup}>Library model</option>}
+            </select>
+            {p.onBrowse && <button type="button" className="t-btn h-[34px]" onClick={p.onBrowse}>Browse</button>}
+          </>
+        )}
+        {p.onAsk && <AskHaiku onAsk={p.onAsk} busy={!!p.dressing} />}
+        {p.onDress && (
+          <button type="button" className="t-btn h-[34px]" disabled={!!p.dressing} onClick={p.onDress} title="Walks the map scene by scene and places library props: camps, cover, ruins. One Undo takes it all back.">
+            {p.dressing ?? 'Dress the map'}
+          </button>
+        )}
+        <Hint>
+          {(p.propMode ?? 'place') === 'place'
+            ? 'Click a square to set one there'
+            : p.propMode === 'move'
+              ? p.carrying ? `Click where the ${p.carrying} goes · Esc to drop it` : 'Click a prop to pick it up'
+              : 'Click a square to clear what stands there'}
+        </Hint>
+      </>
+    );
+  } else if (p.tool === 'pave' && p.setPaveMode) {
+    body = (
+      <>
+        <Title>Pave</Title>
+        <Seg
+          label="Paving"
+          value={p.paveMode ?? 'track'}
+          onChange={p.setPaveMode}
+          options={[
+            { value: 'track', label: 'Track' },
+            { value: 'cobble', label: 'Cobbles' },
+            { value: 'clear', label: 'Clear' },
+          ]}
+        />
+        {brush}
+        <Hint>Shift clears</Hint>
+      </>
+    );
   } else if (p.tool === 'measure') {
     body = (
       <>
@@ -185,4 +260,35 @@ export function ToolOptions(p: ToolOptionsProps) {
   }
   if (!body) return null;
   return <div className="t-overlay t-toolbar absolute top-4 left-1/2 -translate-x-1/2 z-10 flex flex-wrap items-center justify-center gap-3 px-3.5 py-2 max-w-[calc(100%-32px)]">{body}</div>;
+}
+
+/** A line to ask Haiku for a change in your own words: "a ruined shrine on the hill", "clear the trees by the ford". */
+function AskHaiku({ onAsk, busy }: { onAsk: (request: string) => void; busy: boolean }) {
+  const [text, setText] = useState('');
+  const send = () => {
+    const request = text.trim();
+    if (!request || busy) return;
+    onAsk(request);
+    setText('');
+  };
+  return (
+    <form
+      className="flex items-center gap-1.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send();
+      }}
+    >
+      <input
+        className="t-input h-[34px] w-[260px]"
+        placeholder="Ask Haiku: a ruined shrine by the road…"
+        value={text}
+        disabled={busy}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => e.stopPropagation()}
+        aria-label="Ask Haiku to change the map"
+      />
+      <button type="submit" className="t-btn h-[34px]" disabled={busy || !text.trim()}>Ask</button>
+    </form>
+  );
 }

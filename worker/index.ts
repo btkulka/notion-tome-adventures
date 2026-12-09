@@ -5,6 +5,7 @@ import { handleError } from './access';
 import { campaignRoutes } from './api/campaigns';
 import { characterRoutes } from './api/characters';
 import { contentRoutes } from './api/content';
+import { dressRoutes } from './api/dress';
 import { mapRoutes } from './api/maps';
 import { authRoutes, loadUser } from './auth';
 import { discordRoutes } from './discord/routes';
@@ -37,6 +38,7 @@ app.route('/api', mapRoutes);
 app.route('/api', settingsRoutes);
 app.route('/api', soundRoutes);
 app.route('/api', contentRoutes);
+app.route('/api', dressRoutes);
 
 app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404));
 app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw));

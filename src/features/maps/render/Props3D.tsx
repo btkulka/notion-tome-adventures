@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { PinType, TerrainGrid } from '../types';
+import type { PinType, PropObject, TerrainGrid } from '../types';
 import { farName } from './catalog';
 import { allChunks, changedTiles, chunkBounds, chunkId, dirtyChunks } from './chunks';
 import { propMaterial, propMaterialFar, usePropGeometry, usePropMinis, type PropMini } from './models';
-import { placePropsInBlocks, type Placement, type PropOptions, type PropPlacements } from './props';
+import { placePropsInBlocks, placeStoredProps, type Placement, type PropOptions, type PropPlacements } from './props';
 import { canBuildInBackground, IN_PLACE_CHUNKS, placePropsInBackground } from './workers';
 import { fogTint, type FogMode } from './tint';
 
@@ -79,6 +79,50 @@ function dress(batches: Batch[], fade: Float32Array | null, fogMode: FogMode) {
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
   }
+}
+
+/**
+ * A battle map's props (stored objects, see placeStoredProps). There are a few
+ * hundred at most on one screen of ground, so they are placed in one go and
+ * always draw their full models.
+ */
+export function PlacedProps({
+  terrain,
+  props,
+  fade,
+  fogMode,
+  visible = true,
+}: {
+  terrain: TerrainGrid;
+  props: PropObject[];
+  fade: Float32Array | null;
+  fogMode: FogMode;
+  visible?: boolean;
+}) {
+  const geometry = usePropGeometry();
+  const models = useMemo(() => [...new Set(props.map((p) => p.data.model))].sort().join(','), [props]);
+  const minis = usePropMinis(geometry, models);
+  const root = useMemo(() => new THREE.Group(), []);
+  const built = useRef<Built | null>(null);
+  const look = useRef({ fade, fogMode });
+  look.current = { fade, fogMode };
+
+  useLayoutEffect(() => {
+    const next = buildBatches(placeStoredProps(terrain, props), geometry, false, minis);
+    root.add(next.group);
+    dress(next.batches, look.current.fade, look.current.fogMode);
+    built.current = next;
+    return () => {
+      dispose(next);
+      built.current = null;
+    };
+  }, [terrain, props, geometry, minis, root]);
+
+  useLayoutEffect(() => {
+    if (built.current) dress(built.current.batches, fade, fogMode);
+  }, [fade, fogMode]);
+
+  return <primitive object={root} visible={visible} />;
 }
 
 /**

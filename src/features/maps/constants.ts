@@ -24,3 +24,22 @@ export const DEFAULT_OVERWORLD_SIZE = 128;
 
 /** Largest region either side, in cells (64 miles). Keeps instanced draws and payloads small. */
 export const MAX_OVERWORLD_SIZE = 256;
+
+// --- Battle maps (MapKind 'local') ---------------------------------------------
+
+/** Feet per cell on a battle map. Stored per map as `MapDoc.scale`. */
+export const FEET_PER_CELL = 5;
+
+/**
+ * Feet per elevation step on a battle map. A step a cell is a walkable slope,
+ * two is rough going (where the ground's rock begins to show), three or more is a climb.
+ */
+export const FEET_PER_STEP = 2.5;
+
+/** The step a battle map's ground is laid around, and the range it keeps to (snow paints above 14). */
+export const BATTLE_BASE_STEP = 8;
+export const BATTLE_MIN_STEP = 6;
+export const BATTLE_MAX_STEP = 14;
+
+/** Battle map sizes, in cells a side. */
+export const BATTLE_SIZES = [24, 32, 48] as const;

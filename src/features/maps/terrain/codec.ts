@@ -42,10 +42,12 @@ export function encodeTerrain(terrain: TerrainGrid): StoredTerrain {
     biomes: encodeBytes(terrain.biomes),
   };
   if (terrain.elevation) stored.elevation = encodeBytes(wordsToBytes(terrain.elevation));
+  if (terrain.paving) stored.paving = encodeBytes(terrain.paving);
   return stored;
 }
 
-export function decodeTerrain(stored: StoredTerrain, width: number, height: number): TerrainGrid {
+/** `local` marks a battle map's terrain (the map's kind; the stored terrain doesn't carry it). */
+export function decodeTerrain(stored: StoredTerrain, width: number, height: number, local = false): TerrainGrid {
   const size = width * height;
   const terrain: TerrainGrid = {
     width,
@@ -54,6 +56,8 @@ export function decodeTerrain(stored: StoredTerrain, width: number, height: numb
     biomes: decodeBytes(stored.biomes, size),
   };
   if (stored.elevation) terrain.elevation = bytesToWords(decodeBytes(stored.elevation, size * 2));
+  if (stored.paving) terrain.paving = decodeBytes(stored.paving, size);
+  if (local) terrain.local = true;
   return terrain;
 }
 
@@ -74,6 +78,8 @@ export function cloneTerrain(terrain: TerrainGrid): TerrainGrid {
     biomes: terrain.biomes.slice(),
   };
   if (terrain.elevation) copy.elevation = terrain.elevation.slice();
+  if (terrain.paving) copy.paving = terrain.paving.slice();
+  if (terrain.local) copy.local = true;
   return copy;
 }
 

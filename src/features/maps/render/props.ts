@@ -13,8 +13,8 @@ import { groundNormal, surfaceOf, waterLevel } from './surface';
 import { STEP_HEIGHT } from '../constants';
 import { Biome, isWater, type BiomeId } from '../terrain/biomes';
 import { DIRECTIONS } from '../terrain/roads';
-import type { PinType, TerrainGrid } from '../types';
-import { variantsOf, type ModelName } from './catalog';
+import type { PinType, PropObject, TerrainGrid } from '../types';
+import { MODEL_NAMES, variantsOf, type ModelName } from './catalog';
 import { groundHeight, type TileBounds } from './geometry';
 
 export interface Placement {
@@ -164,6 +164,25 @@ export interface PropOptions {
   sites?: Site[];
   /** Rivers and roads as carved curves, so props stand on the carved ground. */
   channels?: Channels;
+}
+
+const KNOWN_MODELS: ReadonlySet<string> = new Set(MODEL_NAMES);
+
+/**
+ * A battle map's props. They are stored with the map rather than derived (the
+ * DM can move one, and the cover they give mustn't shift under an edit), so
+ * each stands where its object says, on the ground as it is now.
+ */
+export function placeStoredProps(terrain: TerrainGrid, props: PropObject[]): PropPlacements {
+  const { width: W, height: H } = terrain;
+  const out: PropPlacements = {};
+  for (const p of props) {
+    if (!KNOWN_MODELS.has(p.data.model)) continue;
+    const tx = Math.min(W - 1, Math.max(0, Math.floor(p.x)));
+    const ty = Math.min(H - 1, Math.max(0, Math.floor(p.y)));
+    (out[p.data.model as ModelName] ??= []).push({ x: p.x, y: p.y, z: groundHeight(terrain, p.x, p.y) + p.z, scale: p.data.scale, rotation: p.rot, tile: ty * W + tx });
+  }
+  return out;
 }
 
 export function placeProps(terrain: TerrainGrid, seed: number, options: PropOptions = {}): PropPlacements {

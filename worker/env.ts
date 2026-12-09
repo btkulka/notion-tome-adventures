@@ -23,5 +23,10 @@ export interface Env {
   /** "1" turns on the local sign-in that skips Discord (worker/auth.ts). .dev.vars only. */
   DEV_LOGIN?: string;
 
+  /** Calls Haiku for the scene dresser (worker/api/dress.ts). Without it the dresser uses its rules. */
+  ANTHROPIC_API_KEY?: string;
+  /** Where to reach Anthropic instead of api.anthropic.com, for tests. Never set in production. */
+  ANTHROPIC_API_BASE?: string;
+
   VERBOSE_LOGGING?: string;
 }

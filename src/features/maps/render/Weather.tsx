@@ -77,7 +77,8 @@ export function Weather({ terrain, weather }: { terrain: TerrainGrid; weather?: 
       l.uniforms.uMist.value = mist;
       l.uniforms.uFade.value = fade;
       const mesh = meshes.current[n];
-      if (mesh) mesh.visible = fade > 0.01 && mist > 0.02;
+      // The layers hang at heights set for a region; over a battle map they would cut through the ground.
+      if (mesh) mesh.visible = !terrain.local && fade > 0.01 && mist > 0.02;
     });
   });
 

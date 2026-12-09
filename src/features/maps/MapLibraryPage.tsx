@@ -6,6 +6,7 @@ import { sameVersion, useCached } from '@/lib/cached';
 import type { SelectedCampaign } from '@/features/suite/campaign';
 import { formatWorldTime } from './travel/travel';
 import { mapsApi } from './api';
+import { BattleDialog } from './BattleDialog';
 import { GenerateDialog } from './GenerateDialog';
 import { Minimap } from './Minimap';
 import type { LiveSession, MapDoc, MapSummary } from './types';
@@ -45,6 +46,7 @@ export default function MapLibraryPage() {
 function Library({ campaign }: { campaign: SelectedCampaign }) {
   const navigate = useNavigate();
   const [generating, setGenerating] = useState(false);
+  const [battling, setBattling] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const atlas = useCached(['atlas', campaign.id], () => loadAtlas(campaign.id), { keep: keepAtlas });
@@ -84,6 +86,7 @@ function Library({ campaign }: { campaign: SelectedCampaign }) {
         </div>
         <div className="flex flex-wrap gap-2.5">
           <Link to="/maps/models" className="t-btn">Models</Link>
+          <button type="button" className="t-btn" onClick={() => setBattling(true)}>Generate a battle map</button>
           <button type="button" className="t-btn t-btn--primary" onClick={() => setGenerating(true)}>Generate a region</button>
         </div>
       </header>
@@ -191,6 +194,7 @@ function Library({ campaign }: { campaign: SelectedCampaign }) {
       </div>
 
       <GenerateDialog open={generating} onOpenChange={setGenerating} campaignId={campaign.id} onCreated={(id) => navigate(`/maps/${id}`)} />
+      {battling && <BattleDialog open onOpenChange={setBattling} campaignId={campaign.id} onCreated={(id) => navigate(`/maps/${id}`)} />}
     </div>
   );
 }

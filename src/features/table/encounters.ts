@@ -8,6 +8,10 @@ import { BIOMES, type BiomeId } from '@/features/maps/terrain/biomes';
 import type { EncounterRules, MapSettings } from '@/features/maps/types';
 
 export interface RolledCreature {
+  /** The bestiary entry, for its picture and size on a battle map. */
+  id: string | null;
+  imageUrl: string | null;
+  size: string | null;
   name: string;
   quantity: number;
   cr: string;
@@ -48,8 +52,12 @@ export async function rollEncounter(
   const budget = difficultyUtils.thresholdsForLevels(levels)[rules.difficulty];
   const result = await notionApi.generateEncounter({ environment: environments, xpThreshold: budget, maxMonsters: rules.maxMonsters });
   if (!result.success) throw new Error(result.error ?? 'The encounter generator failed');
-  const data = result.data ?? {};
-  const creatures: RolledCreature[] = (data.creatures ?? []).map((c: { name?: string; quantity?: number; cr?: string | number; xp?: number }) => ({
+  // The generator answers { encounter: { creatures, totalXP, difficulty } }.
+  const data = result.data?.encounter ?? result.data ?? {};
+  const creatures: RolledCreature[] = (data.creatures ?? []).map((c: { id?: string; imageUrl?: string; size?: string; name?: string; quantity?: number; cr?: string | number; xp?: number }) => ({
+    id: c.id ?? null,
+    imageUrl: c.imageUrl ?? null,
+    size: c.size ?? null,
     name: c.name ?? 'Unknown creature',
     quantity: c.quantity ?? 1,
     cr: String(c.cr ?? '?'),

@@ -35,6 +35,12 @@ const ROUGHNESS: Record<number, number> = {
   [Biome.Snow]: 1,
 };
 
+/**
+ * How much of that a battle map keeps. At 5 ft a cell the full noise would be
+ * yards of rise within a stride, and would bury the heights the cells hold.
+ */
+const LOCAL_ROUGHNESS = 0.35;
+
 /** Land touching water keeps its noise this low, so the shore isn't speckled with puddles and islets. */
 const SHORE_ROUGHNESS = 0.12;
 
@@ -115,7 +121,7 @@ function buildSurface(terrain: TerrainGrid): Surface {
   const shore = new Float32Array(size).fill(NaN);
   const shoreOf = new Int32Array(size).fill(-1);
   for (let i = 0; i < size; i++) {
-    rough[i] = ROUGHNESS[biomes[i]] ?? 0.2;
+    rough[i] = (ROUGHNESS[biomes[i]] ?? 0.2) * (terrain.local ? LOCAL_ROUGHNESS : 1);
     if (!Number.isNaN(water[i])) {
       // Shallow by the shore, deeper out to DEPTH_REACH; lakes stay shallower than the sea.
       const d = toLand[i];

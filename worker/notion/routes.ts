@@ -19,6 +19,7 @@ import locations from './handlers/locations';
 import saveEncounter from './handlers/save-encounter';
 import setupSuiteNotion from './handlers/setup-suite-notion';
 import simpleDebug from './handlers/simple-debug';
+import bestiary from './handlers/bestiary';
 
 type Handler = (req: Request, env: Env, ctx: NotionContext) => Promise<Response>;
 
@@ -26,6 +27,7 @@ type Handler = (req: Request, env: Env, ctx: NotionContext) => Promise<Response>
 const FUNCTIONS: Record<string, { handler: Handler; access: 'dm' | 'member' }> = {
   'generate-encounter': { handler: generateEncounter, access: 'dm' },
   'fetch-creatures': { handler: fetchCreatures, access: 'dm' },
+  bestiary: { handler: bestiary, access: 'dm' },
   'fetch-environments': { handler: fetchEnvironments, access: 'dm' },
   'fetch-sessions': { handler: fetchSessions, access: 'dm' },
   'fetch-campaigns': { handler: fetchCampaigns, access: 'dm' },

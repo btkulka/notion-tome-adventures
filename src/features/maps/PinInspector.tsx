@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Loading, Shimmer } from '@/components/ui/tome-loading';
 import { locationsApi, type NotionLocation } from '@/features/suite/campaign';
 import type { PinData, PinObject, PinType } from './types';
@@ -11,11 +12,14 @@ export function PinInspector({
   campaignId,
   onChange,
   onDelete,
+  onBattle,
 }: {
   pin: PinObject;
   campaignId: string;
   onChange: (patch: { hidden?: boolean; data?: Partial<PinData> }) => Promise<unknown>;
   onDelete: () => Promise<unknown>;
+  /** Opens the battle map generator for a fight here. Region maps only. */
+  onBattle?: () => void;
 }) {
   const [name, setName] = useState(pin.data.name);
   const [location, setLocation] = useState<NotionLocation | null>(null);
@@ -135,6 +139,23 @@ export function PinInspector({
         )}
         {notionError && <span className="text-blood-text text-[14px]">{notionError}</span>}
       </div>
+
+      {onBattle && (
+        <div className="t-raised p-4 flex flex-col gap-2.5">
+          <span className="t-label">Battle map</span>
+          {pin.data.childMapId ? (
+            <>
+              <Link to={`/maps/${pin.data.childMapId}`} className="t-btn self-start">Open the battle map</Link>
+              <button type="button" className="t-btn t-btn--quiet self-start h-9 px-0" onClick={onBattle}>Make a new one</button>
+            </>
+          ) : (
+            <>
+              <span className="t-small text-[13px]">The ground for a fight here, five feet a square, laid out from this place's land.</span>
+              <button type="button" className="t-btn self-start" onClick={onBattle}>Generate a battle map here</button>
+            </>
+          )}
+        </div>
+      )}
 
       <div className="flex flex-col">
         <label className="flex items-center justify-between gap-3 min-h-[52px] border-t border-rule">

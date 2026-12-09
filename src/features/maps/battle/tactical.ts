@@ -1,0 +1,180 @@
+/**
+ * What a battle map's ground means in a fight, cell by cell: the cover what
+ * stands there gives, whether it slows you, whether you can enter at all.
+ * Worked out from the terrain and the props each time, so it follows every
+ * edit and is never stored.
+ */
+import { isWater } from '../terrain/biomes';
+import { NEIGHBORS_8 } from '../gen/pathfind';
+import type { TerrainGrid } from '../types';
+import { kitOf } from './kit';
+
+/** 0 none, 1 half, 2 three-quarters or better. */
+export type Cover = 0 | 1 | 2;
+
+export interface Tactical {
+  width: number;
+  height: number;
+  cover: Uint8Array;
+  /** Difficult terrain: undergrowth, wading water, steep ground. */
+  rough: Uint8Array;
+  /** Can't be entered: trunks, great rocks, ruins' walls, deep water. */
+  blocked: Uint8Array;
+  /** The edge of a drop: a neighbour stands CLIMB steps or more below. */
+  ledge: Uint8Array;
+  /** Each cell's step (2.5 ft each), for what a move up or down costs. */
+  heights: Uint8Array;
+  /** Steps of something solid standing on the square that sight can't pass: a tree's crown, a great rock, a ruin's wall. */
+  tall: Uint8Array;
+}
+
+/** How tall, in steps, what blocks sight stands: a tree about 25 ft, a great rock 7½ ft, a ruin's wall 15 ft. */
+const TALL = { tree: 10, rock: 3, piece: 6 };
+
+/** Steps up (or down) that take a climb rather than a stride: 7½ ft. */
+export const CLIMB = 3;
+
+/** Water within this many squares of a bank is shallow enough to wade. */
+const WADE = 2;
+
+/** What tacticalOf needs of a prop: placed objects and generated specs both have it. */
+export interface PropLike {
+  x: number;
+  y: number;
+  /** The model's name. */
+  model: string;
+  scale: number;
+}
+
+/** A rock this big or more fills its cell and stands taller than a crouching man. */
+const GREAT_ROCK = 7;
+
+/** A set piece's footprint, in cells from its middle, per unit of scale (its model is about half a region tile across). */
+const PIECE_REACH = 0.24;
+
+export function tacticalOf(terrain: TerrainGrid, props: PropLike[]): Tactical {
+  const { width: W, height: H, heights, biomes } = terrain;
+  const size = W * H;
+  const cover = new Uint8Array(size);
+  const rough = new Uint8Array(size);
+  const blocked = new Uint8Array(size);
+  const ledge = new Uint8Array(size);
+  const tall = new Uint8Array(size);
+  const cell = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? y * W + x : -1);
+
+  // Squares from each water cell to the nearest bank: the shallows wade, the middle swims.
+  const toLand = new Uint8Array(size).fill(255);
+  const queue: number[] = [];
+  for (let i = 0; i < size; i++) if (!isWater(biomes[i])) {
+    toLand[i] = 0;
+    queue.push(i);
+  }
+  for (let head = 0; head < queue.length; head++) {
+    const c = queue[head];
+    const cx = c % W;
+    const cy = (c - cx) / W;
+    for (const [dx, dy] of NEIGHBORS_8) {
+      const n = cell(cx + dx, cy + dy);
+      if (n >= 0 && toLand[n] > toLand[c] + 1) {
+        toLand[n] = toLand[c] + 1;
+        queue.push(n);
+      }
+    }
+  }
+
+  for (let i = 0; i < size; i++) {
+    if (isWater(biomes[i])) {
+      if (toLand[i] <= WADE) rough[i] = 1;
+      else blocked[i] = 1;
+      continue;
+    }
+    const x = i % W;
+    const y = (i - x) / W;
+    for (const [dx, dy] of NEIGHBORS_8) {
+      const n = cell(x + dx, y + dy);
+      if (n < 0) continue;
+      const drop = heights[i] - heights[n];
+      if (Math.abs(drop) >= 2) rough[i] = 1;
+      if (drop >= CLIMB && !isWater(biomes[n])) ledge[i] = 1;
+    }
+  }
+
+  for (const p of props) {
+    const kind = kitOf(p.model)?.kind;
+    const i = cell(Math.floor(p.x), Math.floor(p.y));
+    if (i < 0 || !kind) continue;
+    if (kind === 'growth') {
+      rough[i] = 1;
+      cover[i] = Math.max(cover[i], 1) as Cover;
+    } else if (kind === 'tree' || (kind === 'rock' && p.scale >= GREAT_ROCK)) {
+      blocked[i] = 1;
+      cover[i] = 2;
+      tall[i] = Math.max(tall[i], kind === 'tree' ? TALL.tree : TALL.rock);
+    } else if (kind === 'rock') {
+      rough[i] = 1;
+      cover[i] = Math.max(cover[i], 1) as Cover;
+    } else {
+      // A set piece blocks the cells its stones stand on.
+      const r = PIECE_REACH * p.scale;
+      for (let cy = Math.floor(p.y - r); cy <= Math.floor(p.y + r); cy++) {
+        for (let cx = Math.floor(p.x - r); cx <= Math.floor(p.x + r); cx++) {
+          const c = cell(cx, cy);
+          if (c < 0) continue;
+          blocked[c] = 1;
+          cover[c] = 2;
+          tall[c] = Math.max(tall[c], TALL.piece);
+        }
+      }
+    }
+  }
+  return { width: W, height: H, cover, rough, blocked, ledge, heights: heights.slice(), tall };
+}
+
+/**
+ * Cost of a step for aStar: a square of movement, two in rough ground or up a
+ * steep bank, none through what blocks or up and down a cliff (that's a climb or a jump, not a move).
+ */
+export const battleStepCost = (t: Tactical) => (from: number, to: number, diagonal: boolean) => {
+  if (t.blocked[to]) return Infinity;
+  const rise = Math.abs(t.heights[to] - t.heights[from]);
+  if (rise >= CLIMB) return Infinity;
+  return (t.rough[to] || rise >= 2 ? 2 : 1) * (diagonal ? 1.5 : 1);
+};
+
+/** Cells a prop's tactical mark covers, for the overlay. */
+export function tacticalCells(t: Tactical) {
+  const full: number[] = [];
+  const half: number[] = [];
+  const rough: number[] = [];
+  const ledges: number[] = [];
+  for (let i = 0; i < t.cover.length; i++) {
+    if (t.ledge[i]) ledges.push(i);
+    if (t.blocked[i] || t.cover[i] === 2) full.push(i);
+    else if (t.cover[i] === 1) half.push(i);
+    if (t.rough[i] && !t.blocked[i]) rough.push(i);
+  }
+  return { full, half, rough, ledges };
+}
+
+/** Colours of the battle marks: the party's gilt, the foes' blood, cover in stone, rough ground in moss. */
+export const BATTLE_COLORS = { party: '#DEC27F', foes: '#C0524B', full: '#3B3A40', half: '#8C8780', rough: '#6E8B4E', ledge: '#D6CFBE' };
+
+/**
+ * The battle map's marks for the ground overlay: cover and rough ground washed
+ * in, each side's starting ground outlined. Zones go last so their edges show.
+ */
+export function battleMarks(t: Tactical, zones: { party: number[]; foes: number[] } | undefined, show: { cover?: boolean; zones?: boolean }) {
+  const out: { tiles: number[]; color: string; fill: number }[] = [];
+  if (show.cover) {
+    const { full, half, rough, ledges } = tacticalCells(t);
+    out.push(
+      { tiles: rough, color: BATTLE_COLORS.rough, fill: 0.22 },
+      { tiles: half, color: BATTLE_COLORS.half, fill: 0.3 },
+      { tiles: full, color: BATTLE_COLORS.full, fill: 0.42 },
+      // Cliff tops outlined in bone: the drop is the danger.
+      { tiles: ledges, color: BATTLE_COLORS.ledge, fill: 0 }
+    );
+  }
+  if (show.zones && zones) out.push({ tiles: zones.party, color: BATTLE_COLORS.party, fill: 0.14 }, { tiles: zones.foes, color: BATTLE_COLORS.foes, fill: 0.14 });
+  return out;
+}

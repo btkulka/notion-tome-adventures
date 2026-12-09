@@ -8,14 +8,18 @@ import { connectionMasks } from '../terrain/roads';
 import { buildChannels } from './channels';
 import { Weather as WeatherLayer } from './Weather';
 import { labelRegions, type RegionMap } from '../terrain/regions';
-import type { LabelObject, MapObject, PathObject, PinObject, SkySettings, TerrainGrid, TilePoint, Weather } from '../types';
+import type { BattleZones, LabelObject, MapObject, PathObject, PinObject, PropObject, SkySettings, TerrainGrid, TilePoint, TokenObject, Weather } from '../types';
 import { CameraRig, type CameraApi, type CameraPose, type GrabState } from './CameraRig';
 import { applyMarks, createOverlay, type TileMark } from './overlay';
+import { battleMarks, tacticalOf } from '../battle/tactical';
 import type { DragOptions, Picker } from './drag';
 import { PartyBanner, PathTraces, PinLabels, Pings, RegionLabels, RouteLine, type PathTrace, type Ping } from './Overlays';
 import { pickTile } from './pick';
 import { isSettlement, type Site } from './props';
-import { Props3D } from './Props3D';
+import { PlacedProps, Props3D } from './Props3D';
+import { LibraryProps } from './LibraryModels';
+import { isLibraryModel } from './library';
+import { Tokens } from './Tokens';
 import { dprFor, useRenderQuality } from './quality';
 import { SkyRig } from './SkyRig';
 import { Terrain } from './Terrain';
@@ -57,6 +61,14 @@ export interface MapViewProps {
   highlight?: TilePoint[];
   /** Coloured tile sets washed and outlined on the ground; later marks win. */
   marks?: TileMark[];
+  /** Heroes and foes on a battle map dropped on a new square. */
+  onTokenDrop?: (token: TokenObject, tile: TilePoint) => void;
+  /** Which tokens the viewer may drag (default: all of them for the DM, none for players). */
+  canDragToken?: (token: TokenObject) => boolean;
+  onTokenSelect?: (token: TokenObject) => void;
+  selectedTokenId?: string | null;
+  /** A battle map's own marks: cover and rough ground, and where each side starts. */
+  battle?: { zones?: BattleZones; cover?: boolean; showZones?: boolean };
   /** Roads or rivers drawn over in a solid line. */
   traces?: PathTrace[];
   /** Grid line strength, 0 (off) to 1. */
@@ -98,6 +110,9 @@ export interface MapViewProps {
   onDropTile?: (tile: TilePoint, e: DragEvent) => void;
   className?: string;
 }
+
+/** Grid line strength on a battle map when the page doesn't set one. */
+const LOCAL_GRID = 0.6;
 
 /** Set once a map has finished loading its textures and models in this tab. */
 let landLoaded = false;
@@ -197,13 +212,18 @@ function TilePicker({ terrain, pickRef, pointer, onRepick }: { terrain: TerrainG
 export function MapView(props: MapViewProps) {
   const {
     terrain, seed, objects, fade = null, fogMode = 'dm', isDm = false, party, route, routeStops, routeColor, worldMinutes = null, weather, sky,
-    pings = [], selectedPinId, selectedLabelId, highlight, marks, traces, grid = 0, showProps = true, showRegionNames = true, showPinLabels = true,
+    pings = [], selectedPinId, selectedLabelId, highlight, marks, traces, showProps = true, showRegionNames = true, showPinLabels = true,
     panButton = 2, cameraRef, initialCamera, onCameraChange, className,
   } = props;
 
   const pins = useMemo(() => objects.filter((o): o is PinObject => o.type === 'pin'), [objects]);
   const paths = useMemo(() => objects.filter((o): o is PathObject => o.type === 'path'), [objects]);
   const labels = useMemo(() => objects.filter((o): o is LabelObject => o.type === 'label'), [objects]);
+  // A battle map's trees and rocks are objects of its own; players don't see the ones the DM has hidden.
+  const placed = useMemo(() => objects.filter((o): o is PropObject => o.type === 'prop' && !(fogMode === 'player' && o.hidden)), [objects, fogMode]);
+  const tokens = useMemo(() => objects.filter((o): o is TokenObject => o.type === 'token' && !(fogMode === 'player' && o.hidden)), [objects, fogMode]);
+  // A battle map is played on its squares, so its grid shows unless a page says otherwise.
+  const grid = props.grid ?? (terrain.local ? LOCAL_GRID : 0);
 
   // How finely the map renders (quality.ts): Standard also builds the ground coarser.
   const [quality] = useRenderQuality();
@@ -254,12 +274,18 @@ export function MapView(props: MapViewProps) {
   useEffect(() => {
     overlay.uGrid.value = grid;
   }, [overlay, grid]);
+  // A battle map's cover, rough ground and starting zones, under the page's own marks.
+  const battle = props.battle;
+  const battleMarked = useMemo(
+    () => (terrain.local && battle ? battleMarks(tacticalOf(terrain, placed.map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale }))), battle.zones, { cover: battle.cover, zones: battle.showZones }) : []),
+    [terrain, placed, battle]
+  );
   useEffect(() => {
-    const all: TileMark[] = [];
+    const all: TileMark[] = [...battleMarked];
     if (highlight?.length) all.push({ tiles: highlight, color: '#DEC27F', fill: 0.12 });
     if (marks) all.push(...marks);
     applyMarks(overlay, all);
-  }, [overlay, highlight, marks]);
+  }, [overlay, highlight, marks, battleMarked]);
 
   // High quality steps down for this map if the frame rate can't hold it: first the
   // supersampling (1), then the sun's shadows (2).
@@ -399,7 +425,14 @@ export function MapView(props: MapViewProps) {
         <Suspense fallback={null}>
           <Terrain terrain={terrain} extras={extras} fade={fade} fogMode={fogMode} overlay={overlay} />
           <WeatherLayer terrain={terrain} weather={weather} />
-          <Props3D terrain={terrain} seed={seed} options={extras} fade={fade} fogMode={fogMode} visible={showProps} />
+          {terrain.local ? (
+            <>
+              <PlacedProps terrain={terrain} props={placed} fade={fade} fogMode={fogMode} visible={showProps} />
+              <LibraryProps terrain={terrain} props={placed.filter((p) => isLibraryModel(p.data.model))} fade={fade} fogMode={fogMode} visible={showProps} />
+            </>
+          ) : (
+            <Props3D terrain={terrain} seed={seed} options={extras} fade={fade} fogMode={fogMode} visible={showProps} />
+          )}
           {party && <PartyBanner terrain={terrain} at={party} drag={props.partyDrag && { ...props.partyDrag, pick }} />}
           <Loaded onLoad={markLoaded} />
         </Suspense>
@@ -418,6 +451,18 @@ export function MapView(props: MapViewProps) {
         )}
         {showPinLabels && (
           <PinLabels terrain={terrain} pins={visiblePins} selectedId={selectedPinId} isDm={isDm} onSelect={props.onPinSelect} pick={pick} onPinMove={props.onPinMove} onPinDrop={props.onPinDrop} />
+        )}
+        {tokens.length > 0 && (
+          <Tokens
+            terrain={terrain}
+            tokens={tokens}
+            isDm={isDm}
+            pick={pick}
+            canDrag={props.canDragToken}
+            selectedId={props.selectedTokenId}
+            onSelect={props.onTokenSelect}
+            onDrop={props.onTokenDrop}
+          />
         )}
         {traces && <PathTraces terrain={terrain} traces={traces} />}
         {route && <RouteLine terrain={terrain} path={route} stops={routeStops} color={routeColor} />}

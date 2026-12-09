@@ -47,5 +47,12 @@ jobs has already forced a reboot (2026-11-11).
   worker/quest (a quest's rules and its room) and src/features/quest (the pure
   rules). `npm run quest:check` plays it end to end on a scratch database with
   stand-ins for Discord and D&D Beyond.
+- Battle maps (`local` maps, 5 ft a square): the generator is src/features/maps/gen/battlemap.ts
+  (layouts, height, starting zones, `battleContextAt`), what stands on them battle/kit.ts, cover and
+  footing battle/tactical.ts, tokens battle/tokens.ts, the editor's prop and paving helpers
+  battle/editing.ts, the table's panel src/features/table/BattlePanel.tsx. A height step is 2.5 ft;
+  three steps is a cliff. docs/quilzen-quest-plan.md ("Battle maps") says what's built.
+  The entity browser (src/features/maps/EntityBrowser.tsx, battle/entities.ts) searches props and the
+  bestiary (the `bestiary` function, worker/notion/handlers/bestiary.ts) to click or drag onto a battle map.
 - Other Claude sessions edit this repo at the same time. Use Edit on files you've
   read; don't rewrite whole files from a stale copy.

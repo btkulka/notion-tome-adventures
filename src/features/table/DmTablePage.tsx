@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Loading, Shimmer } from '@/components/ui/tome-loading';
 import { FullScreenSpinner, Notice } from '@/features/auth/guards';
 import { CampaignGate } from '@/features/suite/CampaignGate';
@@ -29,17 +29,28 @@ import { exploredBits, useFog } from '@/features/maps/useFog';
 import { sameVersion, useCached } from '@/lib/cached';
 import { useTable, type TableMessage } from '@/features/maps/useTable';
 import { computeVisibility } from '@/features/maps/vision/overworld';
-import type { MapDoc, MapObject, PathObject, PinObject, TilePoint, TravelPace, Weather } from '@/features/maps/types';
+import type { MapDoc, MapObject, PathObject, PinObject, PropObject, TilePoint, TokenObject, TravelPace, Weather } from '@/features/maps/types';
 import { isSounding, type SoundCategory } from '@/features/sound/jukebox';
 import { JukeboxPanel } from '@/features/sound/JukeboxPanel';
 import { SoundLibrary } from '@/features/sound/SoundLibrary';
 import { useTableAudio } from '@/features/sound/useTableAudio';
 import { Eq } from '@/features/sound/ui';
 import { crTier, DIFFICULTY_TIER, EncounterSetupError, rollEncounter, type RolledEncounter } from './encounters';
+import { BattleDialog } from '@/features/maps/BattleDialog';
+import { BattlePanel } from './BattlePanel';
+import { charactersApi } from '@/features/characters/api';
+import { useBattleFog, type Sighted } from '@/features/maps/useBattleFog';
+import { fits, placeFoesAt, takenBy } from '@/features/maps/battle/tokens';
+import { newProp } from '@/features/maps/battle/editing';
+import { EntityBrowser } from '@/features/maps/EntityBrowser';
+import { ENTITY_DRAG_TYPE, readEntityDrop, type EntityDrop } from '@/features/maps/battle/entities';
+import { tacticalOf } from '@/features/maps/battle/tactical';
+import { battleContextAt } from '@/features/maps/gen/battlemap';
 
 const WEATHER: Weather[] = ['clear', 'overcast', 'rain', 'storm', 'snow', 'fog'];
 const STEP_MS = 220;
 const NO_OBJECTS: MapObject[] = [];
+const NO_HEROES: Sighted[] = [];
 
 /** The side panel shows travel or the jukebox; the choice is kept per browser. */
 type Panel = 'travel' | 'sound';
@@ -88,6 +99,7 @@ interface Interrupt {
 
 function Table({ campaign }: { campaign: SelectedCampaign }) {
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const [pings, setPings] = useState<Ping[]>([]);
   const [marking, setMarking] = useState(false);
   // Header and planner actions in flight, and the last one that failed.
@@ -98,6 +110,15 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
   const [pace, setPace] = useState<TravelPace>('normal');
   const [travelling, setTravelling] = useState<{ step: number; party: TilePoint; minutes: number } | null>(null);
   const [interrupt, setInterrupt] = useState<Interrupt | null>(null);
+  /** The fight the company last halted for, until the DM lays it out or lets it go. */
+  const [halted, setHalted] = useState<{ pin: PinObject; encounter: RolledEncounter } | null>(null);
+  const [layingOut, setLayingOut] = useState(false);
+  const [selectedToken, setSelectedToken] = useState<string | null>(null);
+  const [battleShow, setBattleShow] = useState({ cover: true, zones: true });
+  /** The entity browser over a battle map, and what was picked in it to place with the next click. */
+  const [browsing, setBrowsing] = useState(false);
+  const [armed, setArmed] = useState<EntityDrop | null>(null);
+  const [dropAt, setDropAt] = useState<TilePoint | null>(null);
   const decision = useRef<((d: 'continue' | 'halt') => void) | null>(null);
   const camera = useRef<CameraApi | null>(null);
   const interruptRef = useRef<Interrupt | null>(null);
@@ -156,7 +177,30 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
   const party: TilePoint | null = travelling?.party ?? placed;
   const minutes = travelling?.minutes ?? live?.worldMinutes ?? 480;
   const weather = live?.weather ?? 'clear';
-  const { fade } = useFog(doc?.terrain ?? null, explored, party, minutes, weather, doc?.scale);
+  // A battle map has no fog yet (sight is reckoned in miles), and the company's banner and travel stay on the region.
+  const { fade: regionFade } = useFog(doc?.terrain ?? null, doc?.kind === 'local' ? null : explored, party, minutes, weather, doc?.scale);
+  // A battle map's fog comes from where the heroes' tokens stand and what they can see from there.
+  const heroesQuery = useCached(['characters', campaign.id], () => charactersApi.list(campaign.id), { enabled: doc?.kind === 'local' });
+  const heroes = heroesQuery.data ?? NO_HEROES;
+  const battleFog = useBattleFog(doc?.kind === 'local' ? doc.terrain : null, objects, explored, heroes, minutes, weather);
+  const fade = doc?.kind === 'local' ? battleFog.fade : regionFade;
+  // What the heroes see is remembered (and sent to the players' pages) as they move.
+  useEffect(() => {
+    const seen = battleFog.visible;
+    const bits = exploredRef.current;
+    if (!doc || doc.kind !== 'local' || !seen || !bits) return;
+    const next = bits.slice();
+    let changed = false;
+    for (let i = 0; i < seen.length; i++) {
+      if (seen[i] && !getBit(next, i)) {
+        setBit(next, i, true);
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    setExplored(next);
+    mapsApi.saveFog(doc.id, encodeBytes(next)).catch(() => undefined);
+  }, [battleFog.visible, doc, setExplored]);
 
   const roadEdges = useMemo(() => {
     const roads = objects.filter((o): o is PathObject => o.type === 'path' && o.data.kind === 'road').map((o) => o.data.points);
@@ -278,7 +322,10 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
             await mapsApi.saveObjects(doc.id, [{
               type: 'pin', x: tile[0], y: tile[1], hidden: true,
               data: { pinType: 'encounter', name: rolled.creatures[0]?.name ?? 'Encounter', notionLocationId: null, childMapId: null, autoReveal: false },
-            }]).then((saved) => setObjects((prev) => [...prev, ...saved]));
+            }]).then((saved) => {
+              setObjects((prev) => [...prev, ...saved]);
+              if (saved[0]?.type === 'pin') setHalted({ pin: saved[0], encounter: rolled });
+            });
           }
           break;
         }
@@ -387,6 +434,41 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
   if (!doc || !explored) return <FullScreenSpinner label="Setting the table…" />;
 
   const isLive = live?.status === 'live';
+  const isLocal = doc.kind === 'local';
+  const parent = isLocal && doc.parentMapId ? listQuery.data?.find((m) => m.id === doc.parentMapId) ?? null : null;
+
+  /** A prop or monsters from the browser, set down at a square of the battle map. */
+  const placeEntity = (what: EntityDrop, [x, y]: TilePoint) =>
+    act('place-entity', async () => {
+      let fresh: (Partial<MapObject> & Pick<MapObject, 'type'>)[];
+      if (what.kind === 'prop') {
+        const { mapId: _mapId, ...prop } = newProp(what.group, [x, y], doc.id, Date.now() % 100000);
+        fresh = [prop];
+      } else {
+        const props = objects.filter((o): o is PropObject => o.type === 'prop').map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale }));
+        const m = what.monster;
+        fresh = placeFoesAt(tacticalOf(doc.terrain, props), y * doc.terrain.width + x, { id: m.id, name: m.name, quantity: what.count, imageUrl: m.imageUrl, size: m.size }, objects);
+        if (!fresh.length) throw new Error(`No room near there for ${m.name}`);
+      }
+      const saved = await mapsApi.saveObjects(doc.id, fresh);
+      setObjects((prev) => [...prev, ...saved]);
+    });
+
+  /** A token dropped on a square: if it fits there, it moves at once and the Worker tells the players. */
+  const dropToken = (token: TokenObject, [x, y]: TilePoint) => {
+    const props = objects.filter((o): o is PropObject => o.type === 'prop').map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale }));
+    const t = tacticalOf(doc.terrain, props);
+    if (!fits(t, x, y, token.data.cells ?? 1, takenBy(t, objects, token.id))) {
+      setActionError(`${token.data.name} can't stand there`);
+      return;
+    }
+    setActionError(null);
+    setObjects((prev) => prev.map((o) => (o.id === token.id ? { ...token, x, y } : o)));
+    mapsApi.moveToken(doc.id, token.id, x, y).catch((err) => {
+      setObjects((prev) => prev.map((o) => (o.id === token.id ? token : o)));
+      setActionError(err instanceof Error ? err.message : 'The move didn’t save');
+    });
+  };
   const hour = dayFraction(minutes) * 24;
   const fromPin = pinAt(party);
   const toPin = pinAt(destination);
@@ -434,6 +516,11 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
             {WEATHER.map((w) => <option key={w} value={w}>{w}</option>)}
           </select>
         </div>
+        {isLocal && isLive && live?.activeMapId !== doc.id && (
+          <button type="button" className="t-btn t-btn--primary h-10" disabled={pending.has('show')} onClick={() => act('show', async () => setLive(await mapsApi.updateLive(campaign.id, { activeMapId: doc.id })))}>
+            {pending.has('show') ? 'Showing…' : 'Show to players'}
+          </button>
+        )}
         <button type="button" className="t-btn h-10" onClick={() => camera.current && table.send({ type: 'pull', camera: camera.current.getPose() })}>Pull everyone to my view</button>
         {isLive ? (
           <button type="button" className="t-btn t-btn--danger h-10" disabled={pending.has('session')} onClick={() => act('session', async () => {
@@ -459,8 +546,23 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
             fade={fade}
             fogMode="dm"
             isDm
-            party={party}
-            route={route?.path ?? null}
+            party={isLocal ? null : party}
+            route={isLocal ? null : route?.path ?? null}
+            battle={isLocal ? { zones: doc.settings.battle?.zones, cover: battleShow.cover, showZones: battleShow.zones } : undefined}
+            onTokenDrop={dropToken}
+            onTokenSelect={(t) => setSelectedToken((s) => (s === t.id ? null : t.id))}
+            highlight={dropAt ? [dropAt] : undefined}
+            onDragOverTile={isLocal ? (tile, e) => setDropAt(tile && e.dataTransfer.types.includes(ENTITY_DRAG_TYPE) ? tile : null) : undefined}
+            onDropTile={
+              isLocal
+                ? (tile, e) => {
+                    setDropAt(null);
+                    const what = readEntityDrop(e);
+                    if (what) placeEntity(what, tile);
+                  }
+                : undefined
+            }
+            selectedTokenId={selectedToken}
             routeStops={schedule?.camps.map((c) => c.atIndex)}
             worldMinutes={minutes}
             weather={weather}
@@ -472,6 +574,10 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
               if (marking) {
                 table.send({ type: 'ping', x: tile[0], y: tile[1] });
                 setMarking(false);
+              } else if (isLocal && armed) {
+                placeEntity(armed, tile);
+              } else if (isLocal) {
+                setSelectedToken(null);
               } else if (!party) {
                 if (!pending.has('place')) act('place', async () => setLive(await mapsApi.updateLive(campaign.id, { partyMapId: doc.id, partyX: tile[0], partyY: tile[1], activeMapId: doc.id })));
               } else if (!travelling) setDestination(tile);
@@ -485,26 +591,115 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
           <div className="absolute bottom-4 right-4 t-overlay">
             <GraphicsMenu />
           </div>
-          {!party && (
+          {!party && !isLocal && (
             <div className="t-overlay absolute top-4 left-1/2 -translate-x-1/2 px-4 py-2.5">
               {pending.has('place') ? <Loading label="Placing the company…" /> : 'Click a tile to place the company on this map.'}
             </div>
           )}
 
+          {isLocal && armed && (
+            <div className="t-overlay absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-3 py-2 pl-4 pr-2">
+              <span className="text-[15px]">
+                Click a square for {armed.kind === 'prop' ? 'the prop' : `${armed.count > 1 ? `${armed.count}× ` : ''}${armed.monster.name}`}
+              </span>
+              <button type="button" className="t-btn t-btn--quiet h-8" onClick={() => setArmed(null)}>Done</button>
+            </div>
+          )}
           {interrupt && <EncounterPanel interrupt={interrupt} onHalt={() => decide('halt')} onContinue={() => decide('continue')} onReroll={reroll} />}
+          {halted && !interrupt && !travelling && (
+            <div className="t-overlay absolute left-1/2 bottom-5 -translate-x-1/2 flex flex-wrap items-center gap-3 py-2.5 pl-4 pr-2.5">
+              <i className="t-diamond" style={{ background: 'var(--blood)' }} />
+              <span className="text-[15px]">
+                The company halted for <strong className="font-semibold">{halted.encounter.creatures.map((c) => `${c.quantity}× ${c.name}`).join(', ')}</strong>
+              </span>
+              <button type="button" className="t-btn t-btn--primary h-10" onClick={() => setLayingOut(true)}>Lay out the battle</button>
+              <button type="button" aria-label="Dismiss" className="t-btn t-btn--quiet t-btn--icon h-10 w-10" onClick={() => setHalted(null)}>×</button>
+            </div>
+          )}
+          {halted && layingOut && (
+            <BattleDialog
+              open
+              onOpenChange={setLayingOut}
+              campaignId={campaign.id}
+              site={{ parentMapId: doc.id, parentPinId: halted.pin.id }}
+              foes={halted.encounter.creatures}
+              start={battleContextAt(
+                doc.terrain,
+                objects.filter((o): o is PathObject => o.type === 'path').map((p) => p.data),
+                [Math.floor(halted.pin.x), Math.floor(halted.pin.y)]
+              )}
+              onCreated={async (id) => {
+                const [pin] = await mapsApi.saveObjects(doc.id, [{ ...halted.pin, data: { ...halted.pin.data, childMapId: id } }]);
+                setObjects((prev) => prev.map((o) => (o.id === pin.id ? pin : o)));
+                setLayingOut(false);
+                setHalted(null);
+                navigate(`/table?map=${id}`);
+              }}
+            />
+          )}
           {library && <SoundLibrary campaignId={campaign.id} category={library} onCategory={setLibrary} onClose={() => setLibrary(null)} />}
         </div>
 
-        <aside aria-label={panel === 'sound' ? 'Jukebox' : 'Travel planner'} className="t-panel w-[360px] shrink-0 border-y-0 border-r-0 flex flex-col">
-          <div role="tablist" aria-label="Side panel" className="ts ts-panel-tabs shrink-0">
-            <button type="button" role="tab" aria-selected={panel === 'travel'} onClick={() => setPanel('travel')}>Travel</button>
+        <aside aria-label={panel === 'sound' ? 'Jukebox' : isLocal ? 'Battle' : 'Travel planner'} className="t-panel w-[360px] shrink-0 border-y-0 border-r-0 flex flex-col">
+          {isLocal && browsing && (
+              <EntityBrowser
+                tabs={['monsters', 'props']}
+                armed={armed ? (armed.kind === 'prop' ? armed.group : armed.monster.id) : null}
+                onPickProp={(group) => setArmed((a) => (a?.kind === 'prop' && a.group === group ? null : { kind: 'prop', group }))}
+                onPickMonster={(monster, count) => setArmed((a) => (a?.kind === 'monster' && a.monster.id === monster.id && a.count === count ? null : { kind: 'monster', monster, count }))}
+                onClose={() => {
+                  setBrowsing(false);
+                  setArmed(null);
+                }}
+              />
+          )}
+          <div role="tablist" aria-label="Side panel" className={`ts ts-panel-tabs shrink-0 ${isLocal && browsing ? 'hidden' : ''}`}>
+            <button type="button" role="tab" aria-selected={panel === 'travel'} onClick={() => setPanel('travel')}>{isLocal ? 'Battle' : 'Travel'}</button>
             <button type="button" role="tab" aria-selected={panel === 'sound'} onClick={() => setPanel('sound')}>
               Sound{isSounding(audio?.jukebox ?? null) && <Eq on />}
             </button>
           </div>
-          <div className="flex flex-1 flex-col gap-5 p-5 overflow-y-auto">
+          <div className={`flex flex-1 flex-col gap-5 p-5 overflow-y-auto ${isLocal && browsing ? 'hidden' : ''}`}>
             {panel === 'sound' ? (
               <JukeboxPanel campaignId={campaign.id} onOpenLibrary={setLibrary} />
+            ) : isLocal ? (
+              <BattlePanel
+                campaignId={campaign.id}
+                doc={doc}
+                objects={objects}
+                selectedId={selectedToken}
+                onSelect={setSelectedToken}
+                visible={battleFog.visible}
+                onBrowse={() => setBrowsing(true)}
+                onForget={() =>
+                  act('forget', async () => {
+                    const empty = exploredBits(doc.terrain, null);
+                    setExplored(empty);
+                    await mapsApi.saveFog(doc.id, encodeBytes(empty));
+                  })
+                }
+                onSave={async (tokens) => {
+                  const saved = await mapsApi.saveObjects(doc.id, tokens);
+                  setObjects((prev) => [...prev.filter((o) => !saved.some((s) => s.id === o.id)), ...saved]);
+                }}
+                onRemove={async (token) => {
+                  await mapsApi.removeObject(doc.id, token.id);
+                  setObjects((prev) => prev.filter((o) => o.id !== token.id));
+                }}
+                show={battleShow}
+                onShow={(patch) => setBattleShow((s) => ({ ...s, ...patch }))}
+                parentName={parent?.name ?? null}
+                onBack={
+                  doc.parentMapId
+                    ? () =>
+                        act('back', async () => {
+                          // Players come back to the region with the DM.
+                          if (isLive && live?.activeMapId === doc.id) setLive(await mapsApi.updateLive(campaign.id, { activeMapId: doc.parentMapId }));
+                          navigate(`/table?map=${doc.parentMapId}`);
+                        })
+                    : null
+                }
+              />
             ) : (
               <>
                 <h2 className="t-h2">Travel</h2>

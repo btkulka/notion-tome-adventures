@@ -253,6 +253,36 @@ export const mapRoutes = new Hono<AppEnv>()
     return c.json({ objects: saved });
   })
 
+  /**
+   * A token moves to a square. The DM may move any; a player only the token of
+   * the hero they play in this campaign. Only x and y change.
+   */
+  .put('/maps/:id/tokens/:objectId', async (c) => {
+    const mapId = c.req.param('id');
+    const campaignId = await mapCampaign(c, mapId);
+    const { user, role } = await requireMember(c, campaignId);
+    const { x, y } = await c.req.json<{ x: number; y: number }>();
+    const row = await c.env.DB.prepare("SELECT * FROM map_objects WHERE id = ? AND map_id = ? AND type = 'token'").bind(c.req.param('objectId'), mapId).first<ObjectRow>();
+    if (!row) throw new HttpError(404, 'That token is not on this map');
+    const map = await c.env.DB.prepare('SELECT width, height FROM maps WHERE id = ?').bind(mapId).first<{ width: number; height: number }>();
+    const data = parse<{ characterId?: string | null; cells?: number }>(row.data, {});
+    const cells = Math.max(1, data.cells ?? 1);
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x + cells > (map?.width ?? 0) || y + cells > (map?.height ?? 0)) {
+      throw new HttpError(400, 'That square is off the map');
+    }
+    if (role !== 'dm') {
+      const seat = await c.env.DB.prepare('SELECT character_id FROM campaign_members WHERE campaign_id = ? AND user_id = ?').bind(campaignId, user.id).first<{ character_id: string | null }>();
+      if (row.hidden || !seat?.character_id || seat.character_id !== data.characterId) throw new HttpError(403, 'You can only move your own hero');
+    }
+    await c.env.DB.prepare('UPDATE map_objects SET x = ?, y = ?, updated_at = unixepoch() WHERE id = ?').bind(x, y, row.id).run();
+    const moved = object({ ...row, x, y });
+    await Promise.all([
+      broadcast(c.env, campaignId, 'dm', { type: 'objects', mapId, upsert: [moved], remove: [] }),
+      moved.hidden ? Promise.resolve() : broadcast(c.env, campaignId, 'players', { type: 'objects', mapId, upsert: [moved], remove: [] }),
+    ]);
+    return c.json({ object: moved });
+  })
+
   .delete('/maps/:id/objects/:objectId', async (c) => {
     const mapId = c.req.param('id');
     const campaignId = await mapCampaign(c, mapId);

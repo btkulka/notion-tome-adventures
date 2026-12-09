@@ -114,6 +114,8 @@ export function ViewMenu({ settings, onChange }: { settings: ViewSettings; onCha
       <Toggle label="Region names" hint="The Gloamwood, the Greyspine…" checked={settings.regionNames} onChange={(regionNames) => onChange({ regionNames })} />
       <Toggle label="Place labels" checked={settings.pinLabels} onChange={(pinLabels) => onChange({ pinLabels })} />
       <Toggle label="Scenery" hint="Hide trees and rocks to sculpt" checked={settings.scenery} onChange={(scenery) => onChange({ scenery })} />
+      <Toggle label="Cover" hint="Battle maps: cover and rough ground on the squares" checked={settings.cover} onChange={(cover) => onChange({ cover })} />
+      <Toggle label="Starting ground" hint="Battle maps: where the party and the foes begin" checked={settings.zones} onChange={(zones) => onChange({ zones })} />
       <span className="t-label mt-1">Help</span>
       <Toggle label="Hover details" hint="Region, ground, roads under the cursor" checked={settings.tooltips} onChange={(tooltips) => onChange({ tooltips })} />
       <Toggle label="Overview map" checked={settings.minimap} onChange={(minimap) => onChange({ minimap })} />

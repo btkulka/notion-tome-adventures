@@ -18,6 +18,13 @@ export interface TerrainGrid {
    * water tiles hold their surface. Absent means the ground is drawn from the steps.
    */
   elevation?: Uint16Array;
+  /**
+   * A battle map (MapKind 'local', 5 ft a cell): the ground is drawn calmer and
+   * without mist. Set where the terrain is made or loaded, not stored with it.
+   */
+  local?: boolean;
+  /** Paved cells on a battle map: 0 bare ground, 1 a worn track, 2 cobbles. */
+  paving?: Uint8Array;
 }
 
 /** Terrain as stored in `maps.terrain` (base64-packed byte arrays; elevation is little-endian 16-bit). */
@@ -25,6 +32,7 @@ export interface StoredTerrain {
   heights: string;
   biomes: string;
   elevation?: string;
+  paving?: string;
 }
 
 export type LandShape =
@@ -55,6 +63,45 @@ export interface OverworldGenParams {
   biomes?: number[];
   /** Miles per cell. Absent means MILES_PER_CELL. Features (hills, lakes, spacing) are sized in miles. */
   cellMiles?: number;
+}
+
+// --- Battle maps ------------------------------------------------------------
+
+/** How a battle map's ground is laid out (gen/battlemap.ts). */
+export type BattleLayout = 'open' | 'clearing' | 'road' | 'ford' | 'ridge' | 'ruin';
+
+/** Cells a side: 120, 160 or 240 ft. */
+export type BattleSize = 24 | 32 | 48;
+
+/** What the region tile a fight happens on brings to its battle map (battleContextAt). */
+export interface BattleContext {
+  /** Sides (0..7, terrain/roads.ts DIRECTIONS) the road enters and leaves by. */
+  road?: [number, number];
+  /** Sides the river enters and leaves by. */
+  river?: [number, number];
+  /** The side the ground falls toward, and how many steps it drops across the map. */
+  slope?: { toward: number; drop: number };
+}
+
+export interface BattleGenParams {
+  seed: number;
+  size: BattleSize;
+  /** BiomeId of the ground the fight is on. */
+  biome: number;
+  layout: BattleLayout;
+  context?: BattleContext;
+  /** 0..1 — how much stands on the field: sparse to thick. */
+  density: number;
+}
+
+/** Where each side starts, as cell indices. */
+export interface BattleZones {
+  party: number[];
+  foes: number[];
+}
+
+export interface BattleSettings {
+  zones: BattleZones;
 }
 
 export type EncounterDifficulty = 'easy' | 'medium' | 'hard' | 'deadly';
@@ -96,6 +143,8 @@ export interface MapSettings {
   encounters: EncounterRules;
   /** Missing on maps saved before the sky existed; see resolveSky. */
   sky?: Partial<SkySettings>;
+  /** Battle maps only. */
+  battle?: BattleSettings;
 }
 
 export interface MapDoc {
@@ -110,7 +159,7 @@ export interface MapDoc {
   /** Miles per tile (overworld) or feet per cell (local). */
   scale: number;
   seed: number;
-  genParams: OverworldGenParams | null;
+  genParams: OverworldGenParams | BattleGenParams | null;
   terrain: TerrainGrid;
   settings: MapSettings;
   version: number;
@@ -163,12 +212,27 @@ export interface LabelData {
   size: number;
 }
 
-/** Reserved for the combat layer; not rendered yet. */
+/** A tree, rock or ruin standing on a battle map: one of the catalog's models (render/catalog.ts), scaled up to 5 ft cells. */
+export interface PropData {
+  model: string;
+  /** Times the model's region-map size. */
+  scale: number;
+}
+
+/** A hero or a foe standing on a battle map: x and y are its top-left square. */
 export interface TokenData {
   name: string;
   notionCreatureId: string | null;
+  /** The hero it is (characters table); a player moves their own. */
   characterId: string | null;
   size: string;
+  /** Portrait: a D&D Beyond avatar, or the bestiary picture. */
+  imageUrl?: string | null;
+  side?: 'party' | 'foe' | 'npc';
+  /** A model from the library (render/library.ts) to stand on the base, when the creature's own isn't the one wanted. */
+  modelId?: string;
+  /** Squares a side: 1 for Medium and smaller, 2 Large, 3 Huge, 4 Gargantuan. */
+  cells?: number;
   stats?: { hp: number; maxHp: number; ac: number; conditions: string[]; initiative: number | null };
 }
 
@@ -188,9 +252,11 @@ export type PinObject = MapObjectBase<'pin', PinData>;
 export type PathObject = MapObjectBase<'path', PathData>;
 export type LabelObject = MapObjectBase<'label', LabelData>;
 export type TokenObject = MapObjectBase<'token', TokenData>;
-export type GenericObject = MapObjectBase<'prop' | 'light' | 'wall' | 'door', Record<string, unknown>>;
+/** x and y are in cells with fractions (a prop needn't stand at a cell's middle); rot is radians. */
+export type PropObject = MapObjectBase<'prop', PropData>;
+export type GenericObject = MapObjectBase<'light' | 'wall' | 'door', Record<string, unknown>>;
 
-export type MapObject = PinObject | PathObject | LabelObject | TokenObject | GenericObject;
+export type MapObject = PinObject | PathObject | LabelObject | TokenObject | PropObject | GenericObject;
 
 // --- Live table -----------------------------------------------------------
 
