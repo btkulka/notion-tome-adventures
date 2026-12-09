@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { tacticalOf, type Tactical } from './battle/tactical';
+import { useLibrary } from './render/library';
 import { isNight } from './travel/travel';
 import type { MapObject, PropObject, TerrainGrid, TokenObject, Weather } from './types';
 import { battleVisibility, type Viewer } from './vision/battle';
@@ -24,7 +25,7 @@ export function partyViewers(objects: MapObject[], heroes: Sighted[]): Viewer[] 
 }
 
 export const tacticalOfObjects = (terrain: TerrainGrid, objects: MapObject[]): Tactical =>
-  tacticalOf(terrain, objects.filter((o): o is PropObject => o.type === 'prop').map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale })));
+  tacticalOf(terrain, objects.filter((o): o is PropObject => o.type === 'prop').map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale, rot: p.rot })));
 
 /**
  * A battle map's fog: what the party's heroes see now from their tokens (line
@@ -41,7 +42,10 @@ export function useBattleFog(
   weather: Weather
 ): { fade: Float32Array | null; visible: Uint8Array | null } {
   const props = useMemo(() => objects.filter((o) => o.type === 'prop'), [objects]);
-  const tactical = useMemo(() => (terrain?.local ? tacticalOfObjects(terrain, props) : null), [terrain, props]);
+  // Library props block sight once the library's index has loaded.
+  const library = useLibrary();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const tactical = useMemo(() => (terrain?.local ? tacticalOfObjects(terrain, props) : null), [terrain, props, library]);
   // Only where the heroes stand moves the sight; foes moving doesn't.
   const viewers = useMemo(() => partyViewers(objects, heroes), [objects, heroes]);
   const key = viewers.map((v) => `${v.x},${v.y},${v.cells},${v.darkvision},${v.light}`).join('|');

@@ -52,7 +52,7 @@ export function BattlePanel({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const tactical = () => tacticalOf(doc.terrain, objects.filter((o): o is PropObject => o.type === 'prop').map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale })));
+  const tactical = () => tacticalOf(doc.terrain, objects.filter((o): o is PropObject => o.type === 'prop').map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale, rot: p.rot })));
   const zones = doc.settings.battle?.zones ?? { party: [], foes: [] };
 
   const run = async (key: string, work: () => Promise<unknown>) => {

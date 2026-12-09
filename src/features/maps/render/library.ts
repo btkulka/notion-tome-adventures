@@ -5,6 +5,7 @@
  * Creature models are sized for a one-cell space: a token scales them up by its cells.
  */
 import { useEffect, useState } from 'react';
+import { registerLibraryProps } from '../battle/libraryProps';
 
 export const LIBRARY_URL = '/models/library/';
 /** A placed prop's `data.model` starts with this when it comes from the library. */
@@ -39,6 +40,9 @@ export interface LibraryModel {
   cover?: 'none' | 'half' | 'full';
   /** Props: squares it covers, width by depth, when unturned. */
   footprint?: [number, number];
+  /** Building pieces: floor, wall, door, doorway, window, corner, roof, stairs or trim, and wood or stone. */
+  part?: string;
+  material?: 'wood' | 'stone';
 }
 
 const FIT_RANK: Record<string, number> = { exact: 0, close: 1, loose: 2 };
@@ -91,7 +95,11 @@ export function loadLibrary(): Promise<Library> {
   loading ??= fetch(`${LIBRARY_URL}index.json`)
     .then((r) => (r.ok ? r.json() : { models: [] }))
     .catch(() => ({ models: [] }))
-    .then((j: { models: LibraryModel[] }) => new Library(j.models));
+    .then((j: { models: LibraryModel[] }) => {
+      const library = new Library(j.models);
+      registerLibraryProps((model) => library.get(model));
+      return library;
+    });
   return loading;
 }
 

@@ -107,6 +107,29 @@ for (const [dir, pack] of Object.entries(PACKS)) {
     );
   }
 }
+// --- Kenney (CC0): the town kit's building pieces (walls, doors, windows, floorboards, roofs) and
+// the furniture kit's homely pieces (none of its modern appliances).
+const KEN = path.join(ROOT, "prop-library/kenney");
+const KEN_CREDIT = { author: "Kenney (kenney.nl)", license: "CC0", url: "https://kenney.nl" };
+const BUILDING = /^(wall|planks|roof|stairs|chimney|pillar|overhang|balcony|poles)/;
+const townDir = path.join(KEN, "fantasy-town-kit/Models/GLB format");
+if (fs.existsSync(townDir)) for (const f of fs.readdirSync(townDir).filter((f) => f.endsWith(".glb"))) {
+  const stem = f.replace(/.glb$/, "");
+  const building = BUILDING.test(stem);
+  add(
+    { id: `k-${building ? "build" : "town"}-${slug(stem)}`, kind: "prop", name: stem.replace(/-/g, " "), group: building ? "building" : "town", credit: KEN_CREDIT },
+    { src: path.join(townDir, f), mode: building ? "tile" : "prop", scale: 1, budget: 6000 },
+  );
+}
+const HOMELY = /^(bed|bench|bookcase|books|cabinetBed|chair$|chairCushion|chairRounded|coatRack|desk|kitchenBar|kitchenCabinet|kitchenSink|pillow|plantSmall|pottedPlant|rug|sideTable|stoolBar|table(?!Glass|CoffeeGlass)|cardboardBox)/;
+const homeDir = path.join(KEN, "furniture-kit/Models/GLTF format");
+if (fs.existsSync(homeDir)) for (const f of fs.readdirSync(homeDir).filter((f) => /.(glb|gltf)$/.test(f))) {
+  const stem = f.replace(/.(glb|gltf)$/, "");
+  if (!HOMELY.test(stem)) continue;
+  const name = stem.replace(/([a-z])([A-Z0-9])/g, "$1 $2").toLowerCase();
+  add({ id: `k-home-${slug(stem)}`, kind: "prop", name, group: "home", credit: KEN_CREDIT }, { src: path.join(homeDir, f), mode: "prop", scale: 0.66, budget: 6000 });
+}
+
 for (const f of walk(path.join(KAY, "KayKit-Character-Pack-Adventures-1.0")).filter((f) => /\/Characters\/gltf\/[^/]+\.glb$/.test(f.replace(/\\/g, "/")))) {
   const stem = path.basename(f, ".glb");
   add({ id: `a-kaykit-${slug(stem)}`, kind: "adventurer", name: stem.replace(/_/g, " "), for: [stem.toLowerCase().replace(/_.*/, "")], fit: ["exact"], credit: KAY_CREDIT }, { src: f, mode: "creature", budget: 8000 });
@@ -135,7 +158,7 @@ for (const [cat, list] of Object.entries(CAT)) for (const item of list) {
 }
 function propMeta(e, size) {
   const [w, h, d] = size;
-  let cat = "decor", where = e.group === "dungeon" || e.group === "tavern" || e.group === "furniture" ? "in" : e.group === "graveyard" ? "out" : "any";
+  let cat = "decor", where = e.group === "dungeon" || e.group === "tavern" || e.group === "furniture" || e.group === "home" ? "in" : e.group === "building" ? "any" : e.group === "graveyard" ? "out" : "any";
   if (e.group === "found") {
     const t = FOUND.get(e.name);
     if (t) { cat = t.cat; where = t.where; }
@@ -149,9 +172,17 @@ function propMeta(e, size) {
     else if (/tree|bush|pumpkin|plant|rock|mushroom/.test(n)) cat = "nature";
     else if (/pit|spike|trap|web/.test(n)) cat = "hazard";
   }
-  const solid = SOLID.has(cat) || (cat === "container" && Math.max(w, d) >= 0.6) || (cat === "furniture" && /table|shelf|bed|desk|cabinet/.test(e.name.toLowerCase()));
+  // Building pieces: what part of a building each is and what it's made of, for the builder (dress/build.ts).
+  let part, material;
+  if (e.group === "building") {
+    const n = e.name;
+    cat = "structure";
+    material = /wood|planks/.test(n) ? "wood" : "stone";
+    part = /^planks/.test(n) ? "floor" : /^roof/.test(n) ? "roof" : /^stairs/.test(n) ? "stairs" : / door$/.test(n) ? "door" : /doorway/.test(n) ? "doorway" : /window/.test(n) ? "window" : /corner/.test(n) ? "corner" : /^wall/.test(n) ? "wall" : "trim";
+  }
+  const solid = !part && (SOLID.has(cat) || (cat === "container" && Math.max(w, d) >= 0.6) || (cat === "furniture" && /table|shelf|bed|desk|cabinet/.test(e.name.toLowerCase())));
   const cover = solid ? (h >= 1.3 ? "full" : "half") : "none";
-  return { cat, where, solid, cover, footprint: [Math.max(1, Math.ceil(w - 0.15)), Math.max(1, Math.ceil(d - 0.15))] };
+  return { cat, where, solid, cover, ...(part ? { part, material } : {}), footprint: [Math.max(1, Math.ceil(w - 0.15)), Math.max(1, Math.ceil(d - 0.15))] };
 }
 
 if (process.argv.includes("--index")) {

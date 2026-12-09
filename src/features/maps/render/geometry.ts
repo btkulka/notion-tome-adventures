@@ -68,6 +68,8 @@ const DECK = { thick: 0.06, parapet: 0.035, widen: 1.35 };
  * million per 128 × 128, and a step fewer again at low detail.
  */
 export function subdivisions(terrain: TerrainGrid, detail: 'low' | 'normal' = 'normal'): number {
+  // A battle map is small and its faces sheer: twice as fine, so a ledge stands nearly upright.
+  if (terrain.local) return detail === 'low' ? 6 : 8;
   const big = Math.max(terrain.width, terrain.height) > 160;
   return detail === 'low' ? (big ? 2 : 3) : big ? 3 : 4;
 }

@@ -83,6 +83,25 @@ const LIBRARY_GROUPS: { id: string; label: string }[] = [
   { id: 'found', label: 'Other' },
 ];
 
+/** Each library set's tier colour, the edge of its cards. */
+const GROUP_TIER: Record<string, string> = { dungeon: 'tier-ash', tavern: 'tier-ember', furniture: 'tier-bone', graveyard: 'tier-verdant', found: 'tier-azure' };
+
+/** A model's footprint in 5 ft squares (size is in squares), drawn small: the card's picture until thumbnails come. */
+function Footprint({ w, d }: { w: number; d: number }) {
+  const sw = Math.min(6, Math.max(1, Math.round(w)));
+  const sd = Math.min(6, Math.max(1, Math.round(d)));
+  const c = 4;
+  const side = Math.max(sw, sd) * c;
+  const cells = [];
+  for (let x = 0; x < sw; x++) for (let y = 0; y < sd; y++) cells.push(<rect key={`${x}.${y}`} x={x * c} y={y * c} width={c} height={c} />);
+  return (
+    <svg width="22" height="22" viewBox={`-1 -1 ${side + 2} ${side + 2}`} aria-hidden="true">
+      <g fill="none" stroke="var(--gilt-deep)" strokeWidth="0.4">{cells}</g>
+      <rect width={sw * c} height={sd * c} fill="rgba(196,163,90,0.12)" stroke="var(--gilt)" strokeWidth="0.6" />
+    </svg>
+  );
+}
+
 /** The model library's props (dungeon pieces, furniture, graveyard, and the rest), as cards to click or drag onto the map. */
 function LibraryTab({ armed, onPick }: { armed?: string | null; onPick?: (group: string) => void }) {
   const library = useLibrary();
@@ -117,10 +136,11 @@ function LibraryTab({ armed, onPick }: { armed?: string | null; onPick?: (group:
               }}
               onClick={() => onPick?.(id)}
               title={`${m.title ?? m.name} · by ${m.credit.author} (${m.credit.license})`}
-              className={`t-panel flex flex-col gap-0.5 p-2.5 text-left cursor-grab ${armed === id ? 'border-gilt' : ''}`}
-              style={armed === id ? { borderColor: 'var(--gilt)', boxShadow: 'inset 0 0 0 1px var(--gilt)' } : undefined}
+              aria-pressed={armed === id}
+              className={`t-libcard ${GROUP_TIER[m.group] ?? 'tier-ash'}`}
             >
-              <span className="text-[12.5px] leading-tight text-bone capitalize">{m.name}</span>
+              <span className="text-[12.5px] leading-tight text-bone capitalize truncate">{m.name}</span>
+              <Footprint w={m.size[0]} d={m.size[2]} />
               <span className="t-small text-[11.5px]">{feet(m.size[0])} × {feet(m.size[2])} ft · {feet(m.size[1])} ft high</span>
             </button>
           );

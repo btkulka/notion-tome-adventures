@@ -445,7 +445,7 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
         const { mapId: _mapId, ...prop } = newProp(what.group, [x, y], doc.id, Date.now() % 100000);
         fresh = [prop];
       } else {
-        const props = objects.filter((o): o is PropObject => o.type === 'prop').map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale }));
+        const props = objects.filter((o): o is PropObject => o.type === 'prop').map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale, rot: p.rot }));
         const m = what.monster;
         fresh = placeFoesAt(tacticalOf(doc.terrain, props), y * doc.terrain.width + x, { id: m.id, name: m.name, quantity: what.count, imageUrl: m.imageUrl, size: m.size }, objects);
         if (!fresh.length) throw new Error(`No room near there for ${m.name}`);
@@ -456,7 +456,7 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
 
   /** A token dropped on a square: if it fits there, it moves at once and the Worker tells the players. */
   const dropToken = (token: TokenObject, [x, y]: TilePoint) => {
-    const props = objects.filter((o): o is PropObject => o.type === 'prop').map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale }));
+    const props = objects.filter((o): o is PropObject => o.type === 'prop').map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale, rot: p.rot }));
     const t = tacticalOf(doc.terrain, props);
     if (!fits(t, x, y, token.data.cells ?? 1, takenBy(t, objects, token.id))) {
       setActionError(`${token.data.name} can't stand there`);
@@ -565,6 +565,7 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
             selectedTokenId={selectedToken}
             routeStops={schedule?.camps.map((c) => c.atIndex)}
             worldMinutes={minutes}
+            heroLights={heroes}
             weather={weather}
             sky={doc.settings.sky}
             pings={pings}

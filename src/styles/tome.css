@@ -24,6 +24,11 @@
   --t-blood: #B03E3A;
   --display: 'Cinzel', 'Trajan Pro', serif;
   --text: 'Spectral', Georgia, serif;
+  /* The tapestry (.t-tapestry): a heraldic diaper, gilt stars in a lattice, drifting a tile at a time. */
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23C4A35A'%3E%3Cpath d='M0 36L36 0L72 36L36 72Z' stroke-opacity='.55'/%3E%3Cpath d='M36 22L39 33L50 36L39 39L36 50L33 39L22 36L33 33Z'/%3E%3Cpath d='M0 -6L6 0L0 6L-6 0ZM72 -6L78 0L72 6L66 0ZM0 66L6 72L0 78L-6 72ZM72 66L78 72L72 78L66 72Z'/%3E%3C/g%3E%3Cg fill='%23C4A35A'%3E%3Cpath d='M36 34L38 36L36 38L34 36Z'/%3E%3Cpath d='M18 17L19 18L18 19L17 18ZM54 17L55 18L54 19L53 18ZM18 53L19 54L18 55L17 54ZM54 53L55 54L54 55L53 54Z' fill-opacity='.6'/%3E%3C/g%3E%3C/svg%3E");
+  --tile-size: 60px;
+  --tile-drift: 90s;
+  --tile-alpha: 0.12;
 }
 
 .tier-ash { --tier: var(--t-ash); }
@@ -44,6 +49,8 @@
   background-image: linear-gradient(180deg, rgba(10,10,11,0.72), rgba(10,10,11,0.94)), url('../assets/dark-parchment.jpg');
   background-size: cover;
 }
+/* Inside the suite: no parchment of its own, so the suite's tapestry shows through. */
+.t-root--clear { background: none; }
 .t-root *, .t-root *::before, .t-root *::after { box-sizing: border-box; }
 .t-root a { color: var(--gilt); text-decoration: none; }
 .t-root a:hover { color: var(--gilt-hi); }
@@ -100,6 +107,14 @@
   clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
   padding: 0 28px;
 }
+.t-btn--primary { position: relative; }
+/* an inner hairline that follows the cut, like a struck coin's rim */
+.t-btn--primary::after {
+  content: ''; position: absolute; inset: 3px 5px; pointer-events: none;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
+  box-shadow: inset 0 0 0 1px rgba(23,19,11,0.3);
+}
+.t-btn--primary:hover:not(:disabled) { background: linear-gradient(180deg, #EBD397, var(--gilt-hi)); }
 .t-btn--quiet { background: transparent; border-color: transparent; color: var(--bone-2); }
 .t-btn--danger { background: transparent; border-color: rgba(166,58,53,0.6); color: var(--blood-text); }
 .t-btn--icon { width: 44px; padding: 0; }
@@ -110,13 +125,16 @@
 .t-input {
   height: 44px; padding: 0 14px; border-radius: 0; width: 100%;
   font-family: var(--text); font-size: 16px; color: var(--bone);
-  background: var(--ink-0); border: 1px solid var(--rule);
+  background: var(--ink-0); border: 1px solid var(--rule); border-bottom-color: var(--gilt-deep);
+  transition: border-color 0.2s;
 }
+.t-input:focus { outline: none; border-color: var(--gilt-deep); border-bottom-color: var(--gilt); }
 .t-input--focus { border-color: var(--gilt); box-shadow: 0 0 0 1px var(--gilt) inset; }
 
 .t-chip {
   display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px;
   font-size: 14px; color: var(--bone-2); border: 1px solid var(--rule); background: rgba(10,10,11,0.6);
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
 }
 .t-chip--tier { color: var(--bone); border-color: color-mix(in srgb, var(--tier) 55%, transparent); }
 .t-chip--on { color: var(--gilt-hi); border-color: var(--gilt); background: rgba(196,163,90,0.08); }
@@ -128,6 +146,17 @@
 }
 .t-seg > button:first-child { border-left: 0; }
 .t-seg > button[aria-checked='true'] { color: var(--gilt-hi); background: var(--ink-2); box-shadow: inset 0 -2px 0 var(--gilt); }
+/* With --n (options) and --at (the chosen one) set, the choice is a gilt thumb that slides between equal columns. */
+.t-seg--slide { position: relative; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.t-seg--slide > button { position: relative; z-index: 1; transition: color 0.25s; }
+.t-seg--slide > button[aria-checked='true'] { background: transparent; box-shadow: none; }
+.t-seg--slide::after {
+  content: ''; position: absolute; top: 0; bottom: 0; pointer-events: none;
+  left: calc(var(--at, 0) * 100% / var(--n, 1)); width: calc(100% / var(--n, 1));
+  background: linear-gradient(180deg, rgba(196,163,90,0.12), rgba(196,163,90,0.03));
+  box-shadow: inset 0 -2px 0 var(--gilt);
+  transition: left 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
 
 .t-tabs { display: flex; align-items: stretch; gap: 0; }
 .t-tab {
@@ -165,6 +194,88 @@
   background-size: 200% 100%;
   animation: t-sheen 1.8s ease-in-out infinite;
 }
+/* The tapestry: the diaper tile drifting behind chrome and dialogs, weighted dark at the edges.
+   One composited layer moved by transform (no repaints); oversized by two tiles so the seam never shows.
+   Children paint over it; anything that must stay clear (the map) brings its own opaque background. */
+.t-tapestry { isolation: isolate; overflow: hidden; }
+:where(.t-tapestry) { position: relative; } /* no weight, so a fixed dialog stays fixed */
+.t-tapestry::before, .t-tapestry::after { content: ''; position: absolute; pointer-events: none; z-index: -1; }
+.t-tapestry::before {
+  inset: calc(var(--tile-size) * -2) 0 0 calc(var(--tile-size) * -2);
+  background: var(--tile) 0 0 / var(--tile-size) var(--tile-size);
+  opacity: var(--tile-alpha);
+  animation: t-drift var(--tile-drift) linear infinite;
+  will-change: transform;
+}
+.t-tapestry::after {
+  inset: 0;
+  background: radial-gradient(ellipse 120% 90% at 50% 0%, transparent 35%, rgba(10,10,11,0.75) 100%);
+}
+@keyframes t-drift { to { transform: translate3d(var(--tile-size), var(--tile-size), 0); } }
+
+/* Chrome over the tapestry (bars, rails, side panels): ink that lets the tile through. */
+.t-chrome { background: rgba(18,17,19,0.62); }
+
+/* A floating surface over the map: solid ink, a gilt crown rule along its top edge. */
+.t-regal {
+  background: linear-gradient(180deg, rgba(26,24,27,0.96), rgba(14,13,15,0.97));
+  border: 1px solid var(--rule);
+  box-shadow: inset 0 0 0 1px rgba(196,163,90,0.06), 0 24px 48px -24px rgba(0,0,0,0.95);
+}
+.t-regal::before {
+  content: ''; position: absolute; left: 16px; right: 16px; top: -1px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--gilt-deep) 20%, var(--gilt) 50%, var(--gilt-deep) 80%, transparent);
+}
+
+/* An angular switch on a checkbox: a square track and a diamond that travels. */
+.t-switch {
+  -webkit-appearance: none; appearance: none; flex: none; margin: 0; cursor: pointer;
+  width: 40px; height: 20px; border: 1px solid var(--gilt-deep); border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%238F8572'/%3E%3C/svg%3E") no-repeat 5px 50% / 9px 9px, var(--ink-0);
+  transition: background-position 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s;
+}
+.t-switch:checked {
+  border-color: var(--gilt);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23DEC27F'/%3E%3C/svg%3E") no-repeat calc(100% - 5px) 50% / 9px 9px, rgba(196,163,90,0.12);
+}
+.t-switch:focus-visible { outline: 1px solid var(--gilt); outline-offset: 2px; }
+
+/* The one-line ask: a glyph, the words, an engraved send. */
+.t-ask { display: flex; align-items: stretch; border: 1px solid var(--gilt-deep); background: var(--ink-0); }
+.t-ask > i { display: flex; align-items: center; justify-content: center; width: 32px; border-right: 1px solid var(--rule); color: var(--gilt); }
+.t-ask > input { flex: 1; min-width: 0; padding: 0 10px; border: 0; background: none; color: var(--bone); font: italic 14px var(--text); }
+.t-ask > input::placeholder { color: var(--bone-3); }
+.t-ask > input:focus { outline: none; }
+.t-ask:focus-within { border-color: var(--gilt); }
+.t-ask > button {
+  padding: 0 12px; border: 0; border-left: 1px solid var(--rule); background: rgba(196,163,90,0.08); cursor: pointer;
+  font: 600 11px var(--display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gilt-hi);
+}
+.t-ask > button:disabled { color: var(--bone-3); background: none; cursor: not-allowed; }
+
+/* Work under way: a gilt bar sweeping along the bottom edge. */
+.t-busy { position: relative; }
+.t-busy::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--gilt) 40%, var(--gilt-hi) 50%, var(--gilt) 60%, transparent) 0 0 / 50% 100% no-repeat;
+  animation: t-sweep 1.6s ease-in-out infinite;
+}
+@keyframes t-sweep { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+
+/* A library model's card: a tier edge for its set, and its footprint drawn in squares. */
+.t-libcard {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px;
+  padding: 9px 9px 9px 11px; text-align: left; cursor: grab;
+  background: linear-gradient(160deg, var(--ink-2), var(--ink-1)); border: 1px solid var(--rule);
+  transition: border-color 0.2s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.t-libcard::before { content: ''; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 2px; background: var(--tier, var(--gilt-deep)); }
+.t-libcard:hover { border-color: var(--gilt-deep); transform: translateY(-1px); }
+.t-libcard:active { cursor: grabbing; }
+.t-libcard[aria-pressed='true'] { border-color: var(--gilt); box-shadow: inset 0 0 0 1px var(--gilt); }
+.t-libcard > svg { grid-row: 1 / span 2; grid-column: 2; }
+
 @media (prefers-reduced-motion: reduce) {
-  .t-diamond--busy, .t-skel, .t-loading { animation: none; }
+  .t-diamond--busy, .t-skel, .t-loading, .t-tapestry::before, .t-busy::before { animation: none; }
+  .t-seg--slide::after, .t-switch, .t-libcard { transition: none; }
 }

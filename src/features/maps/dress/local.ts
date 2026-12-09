@@ -1,6 +1,6 @@
 /**
  * The scene dresser on Ben's own PC, through his Claude Code subscription: Tome's dev server
- * (scripts/dress/vite-plugin.ts) runs this in Node. Each scene is one headless `claude -p --model haiku`
+ * (scripts/dress/vite-plugin.ts) runs this in Node. Each scene is one headless `claude -p --model sonnet`
  * run whose only tools are the scene's dresser tools (tools.ts), served to it as an MCP server over
  * HTTP from the same dev server, so every tool call lands on the live board. No API key: the CLI
  * signs in with the subscription, and ANTHROPIC_API_KEY is kept out of its environment so it can't
@@ -19,7 +19,7 @@ import type { BattleZones, PropObject, StoredTerrain, TokenObject } from '../typ
 import { SYSTEM } from './brief';
 import { dressMap } from './dress';
 import { TOOL_DEFS, type SceneTools } from './tools';
-import type { Dressing, Scene } from './types';
+import type { Dressing, Example, Scene } from './types';
 
 /** What the browser sends: the map as stored, so typed arrays travel as base64. */
 export interface LocalDressRequest {
@@ -36,9 +36,11 @@ export interface LocalDressRequest {
   tokens: TokenObject[];
   /** A request in the DM's words, instead of the scene walk. */
   request?: string;
+  /** Well-rated scenes from earlier dressings, for the brief. */
+  examples?: Example[];
 }
 
-const SCENE_TIMEOUT_MS = 150_000;
+const SCENE_TIMEOUT_MS = 240_000; // Sonnet lays a scene out better than Haiku did, but takes longer
 const MAX_TURNS = 16;
 
 /** Scenes being dressed right now, by run id, for the MCP endpoint to find their tools. */
@@ -70,7 +72,7 @@ function runSceneWithClaude(origin: string) {
         claudeExe(),
         [
           '-p',
-          '--model', 'haiku',
+          '--model', 'sonnet',
           '--system-prompt', SYSTEM,
           '--mcp-config', JSON.stringify(mcp),
           '--strict-mcp-config',
@@ -144,9 +146,9 @@ export function handleMcp(runId: string, body: unknown): { status: number; json?
 export async function dressLocally(req: LocalDressRequest, origin: string, onProgress: (n: number, total: number, scene: Scene) => void): Promise<Dressing> {
   const terrain = decodeTerrain(req.terrain, req.width, req.height, true);
   const library: LibraryModel[] = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'models', 'library', 'index.json'), 'utf8')).models;
-  const tactical = tacticalOf(terrain, req.props.map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale })));
+  const tactical = tacticalOf(terrain, req.props.map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale, rot: p.rot })));
   return dressMap(
-    { mapId: req.mapId, terrain, tactical, zones: req.zones, biome: req.biome, layout: req.layout, density: req.density, seed: req.seed, props: req.props, tokens: req.tokens, library },
+    { mapId: req.mapId, terrain, tactical, zones: req.zones, biome: req.biome, layout: req.layout, density: req.density, seed: req.seed, props: req.props, tokens: req.tokens, library, examples: req.examples },
     { runScene: runSceneWithClaude(origin), onProgress, request: req.request }
   );
 }

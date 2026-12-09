@@ -8,6 +8,7 @@ import { isWater } from '../terrain/biomes';
 import { NEIGHBORS_8 } from '../gen/pathfind';
 import type { TerrainGrid } from '../types';
 import { kitOf } from './kit';
+import { libraryCells, libraryPropOf } from './libraryProps';
 
 /** 0 none, 1 half, 2 three-quarters or better. */
 export type Cover = 0 | 1 | 2;
@@ -26,6 +27,51 @@ export interface Tactical {
   heights: Uint8Array;
   /** Steps of something solid standing on the square that sight can't pass: a tree's crown, a great rock, a ruin's wall. */
   tall: Uint8Array;
+  /**
+   * Walls on a square's edges (building pieces, dress/build.ts), as bits: EDGE.e, n, w, s. `wallMove`
+   * stops a step across the edge (walls, windows, closed doors); `wallSight` stops sight (walls and
+   * closed doors, not windows). Open doors and doorways set neither. Kept on both squares an edge parts.
+   */
+  wallMove: Uint8Array;
+  wallSight: Uint8Array;
+}
+
+/** Edge bits, and the step each points along. A turn of a quarter (rot π/2) takes a wall from the east edge to the north. */
+export const EDGE = { e: 1, n: 2, w: 4, s: 8 } as const;
+const SIDES: [number, number, number, number][] = [
+  [EDGE.e, 1, 0, EDGE.w],
+  [EDGE.n, 0, -1, EDGE.s],
+  [EDGE.w, -1, 0, EDGE.e],
+  [EDGE.s, 0, 1, EDGE.n],
+];
+
+/** The edge (0 east, 1 north, 2 west, 3 south) a building piece stands on, from its turn. */
+export const sideOf = (rot = 0) => ((Math.round(rot / (Math.PI / 2)) % 4) + 4) % 4;
+
+/** The edge bit a step from one square to the next crosses, or 0 if they don't share an edge. */
+function edgeBit(t: { width: number }, from: number, to: number): number {
+  const d = to - from;
+  if (d === 1) return EDGE.e;
+  if (d === -1) return EDGE.w;
+  if (d === t.width) return EDGE.s;
+  if (d === -t.width) return EDGE.n;
+  return 0;
+}
+
+/** Whether a step from one square to a neighbour (diagonals included) passes a wall in `mask`. */
+export function wallBetween(t: { width: number }, mask: Uint8Array, from: number, to: number): boolean {
+  const bit = edgeBit(t, from, to);
+  if (bit) return (mask[from] & bit) !== 0;
+  // A diagonal goes round a corner: blocked if either way round it meets a wall.
+  const W = t.width;
+  const dx = (to % W) - (from % W);
+  const dy = Math.round((to - from - dx) / W);
+  if (Math.abs(dx) > 1 || Math.abs(dy) > 1) return false;
+  const viaX = from + dx;
+  const viaY = from + dy * W;
+  const xFirst = (mask[from] & (dx > 0 ? EDGE.e : EDGE.w)) || (mask[viaX] & (dy > 0 ? EDGE.s : EDGE.n));
+  const yFirst = (mask[from] & (dy > 0 ? EDGE.s : EDGE.n)) || (mask[viaY] & (dx > 0 ? EDGE.e : EDGE.w));
+  return !!(xFirst && yFirst) || !!(xFirst && (mask[to] & (dy > 0 ? EDGE.n : EDGE.s))) || !!(yFirst && (mask[to] & (dx > 0 ? EDGE.w : EDGE.e)));
 }
 
 /** How tall, in steps, what blocks sight stands: a tree about 25 ft, a great rock 7½ ft, a ruin's wall 15 ft. */
@@ -44,6 +90,8 @@ export interface PropLike {
   /** The model's name. */
   model: string;
   scale: number;
+  /** Radians; turns a library prop's footprint. */
+  rot?: number;
 }
 
 /** A rock this big or more fills its cell and stands taller than a crouching man. */
@@ -60,6 +108,8 @@ export function tacticalOf(terrain: TerrainGrid, props: PropLike[]): Tactical {
   const blocked = new Uint8Array(size);
   const ledge = new Uint8Array(size);
   const tall = new Uint8Array(size);
+  const wallMove = new Uint8Array(size);
+  const wallSight = new Uint8Array(size);
   const cell = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? y * W + x : -1);
 
   // Squares from each water cell to the nearest bank: the shallows wade, the middle swims.
@@ -100,6 +150,15 @@ export function tacticalOf(terrain: TerrainGrid, props: PropLike[]): Tactical {
   }
 
   for (const p of props) {
+    const lib = libraryPropOf(p.model);
+    if (lib?.part) {
+      markBuildingPiece(lib.part, p);
+      continue;
+    }
+    if (lib) {
+      markLibraryProp(lib, p);
+      continue;
+    }
     const kind = kitOf(p.model)?.kind;
     const i = cell(Math.floor(p.x), Math.floor(p.y));
     if (i < 0 || !kind) continue;
@@ -127,7 +186,40 @@ export function tacticalOf(terrain: TerrainGrid, props: PropLike[]): Tactical {
       }
     }
   }
-  return { width: W, height: H, cover, rough, blocked, ledge, heights: heights.slice(), tall };
+  return { width: W, height: H, cover, rough, blocked, ledge, heights: heights.slice(), tall, wallMove, wallSight };
+
+  /** A building piece: floors and roofs are walked on or over; walls, windows and doors stand on an edge of their square. */
+  function markBuildingPiece(part: string, p: PropLike) {
+    if (!['wall', 'corner', 'window', 'door'].includes(part)) return;
+    const i = cell(Math.floor(p.x), Math.floor(p.y));
+    if (i < 0) return;
+    const [bit, dx, dy, back] = SIDES[sideOf(p.rot)];
+    const n = cell(Math.floor(p.x) + dx, Math.floor(p.y) + dy);
+    const sight = part !== 'window';
+    wallMove[i] |= bit;
+    if (sight) wallSight[i] |= bit;
+    if (n >= 0) {
+      wallMove[n] |= back;
+      if (sight) wallSight[n] |= back;
+    }
+  }
+
+  /**
+   * A library prop marks the squares of its footprint: solid ones can't be entered, cover is
+   * as its index says, and what gives full cover blocks sight up to its height (a cell is 2 steps).
+   */
+  function markLibraryProp(lib: NonNullable<ReturnType<typeof libraryPropOf>>, p: PropLike) {
+    const give: Cover = lib.cover === 'full' ? 2 : lib.cover === 'half' ? 1 : 0;
+    const stands = Math.max(1, Math.round((lib.size[1] ?? 1) * 2 * (p.scale || 1)));
+    for (const [cx, cy] of libraryCells(lib, p.x, p.y, p.rot)) {
+      const c = cell(cx, cy);
+      if (c < 0) continue;
+      if (lib.solid) blocked[c] = 1;
+      else if (give > 0) rough[c] = 1;
+      if (give > cover[c]) cover[c] = give;
+      if (give === 2) tall[c] = Math.max(tall[c], stands);
+    }
+  }
 }
 
 /**
@@ -136,6 +228,7 @@ export function tacticalOf(terrain: TerrainGrid, props: PropLike[]): Tactical {
  */
 export const battleStepCost = (t: Tactical) => (from: number, to: number, diagonal: boolean) => {
   if (t.blocked[to]) return Infinity;
+  if (wallBetween(t, t.wallMove, from, to)) return Infinity;
   const rise = Math.abs(t.heights[to] - t.heights[from]);
   if (rise >= CLIMB) return Infinity;
   return (t.rough[to] || rise >= 2 ? 2 : 1) * (diagonal ? 1.5 : 1);

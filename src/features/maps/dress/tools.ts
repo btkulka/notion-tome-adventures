@@ -13,7 +13,8 @@ import { footprintOf, type Board } from './board';
 import { picture } from './brief';
 import { describe, scatterable } from './catalog';
 import { placeOne } from './place';
-import type { Scene, ToolDef } from './types';
+import { SIDE_INDEX, structurePieces, wallPieces, type Material, type Opening, type Side } from './build';
+import type { Call, Scene, ToolDef } from './types';
 
 type Prop = Omit<PropObject, 'id'>;
 
@@ -25,6 +26,8 @@ interface Placed {
   y: number;
   fw: number;
   fd: number;
+  /** A building piece (floor, wall, door, window): doesn't count against the scene's props. */
+  piece?: boolean;
 }
 
 const MAX_USES = 4;
@@ -35,7 +38,7 @@ const ids = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : typeof
 export const TOOL_DEFS: ToolDef[] = [
   {
     name: 'look',
-    description: 'Show the ground as text, one character per square: . open, "," rough but open, # blocked or water, z party start, Z foe start, t token, r the route, o existing prop, O dressing placed so far. Whole scene by default, or a window of it.',
+    description: 'Show the ground as text, one character per square: . open, "," rough but open, _ floor inside a building, # blocked or water, z party start, Z foe start, t token, r the route, o existing prop, O dressing placed so far. Whole scene by default, or a window of it.',
     input_schema: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' } } },
   },
   {
@@ -69,6 +72,16 @@ export const TOOL_DEFS: ToolDef[] = [
     input_schema: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' } }, required: ['x', 'y'] },
   },
   {
+    name: 'build_structure',
+    description: 'Build a cabin, house, shop or any building: floorboards on every square of a w by h rectangle at (x, y), and walls all round its outside edges. openings sets doors, doorways and windows into those walls: side is n, e, s or w, at counts squares along that side from its west or north end (0 = the first), kind is door (shuts), doorway (always open) or window. Floor squares show as _ in look. Rooms go in with add_wall; furnish with indoor props (search_library with indoor: true), which may only stand on floor squares. material: wood or stone.',
+    input_schema: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' }, material: { type: 'string', enum: ['wood', 'stone'] }, openings: { type: 'array', items: { type: 'object', properties: { side: { type: 'string', enum: ['n', 'e', 's', 'w'] }, at: { type: 'number' }, kind: { type: 'string', enum: ['door', 'doorway', 'window'] } }, required: ['side', 'at'] } } }, required: ['x', 'y', 'w', 'h'] },
+  },
+  {
+    name: 'add_wall',
+    description: 'Put an interior wall inside a building to make rooms, along a grid line between squares: from corner (x0, y0) to corner (x1, y1), vertical when x0 = x1 (it runs between columns x0-1 and x0), horizontal when y0 = y1 (between rows y0-1 and y0). doorways: offsets along the wall (0 = first square) left open so the rooms connect.',
+    input_schema: { type: 'object', properties: { x0: { type: 'number' }, y0: { type: 'number' }, x1: { type: 'number' }, y1: { type: 'number' }, doorways: { type: 'array', items: { type: 'number' } }, material: { type: 'string', enum: ['wood', 'stone'] } }, required: ['x0', 'y0', 'x1', 'y1'] },
+  },
+  {
     name: 'remove_props',
     description: 'Take away props that were already on the map (o) inside a rectangle (x, y, w, h): trees, rocks, earlier dressing. Only when the DM asks for it.',
     input_schema: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' } }, required: ['x', 'y', 'w', 'h'] },
@@ -90,6 +103,8 @@ export class SceneTools {
   story = '';
   rejected = 0;
   readonly placed: Placed[] = [];
+  /** Every call made, in order, for the training record. */
+  readonly log: Call[] = [];
   private readonly rnd: () => number;
   private readonly byId: Map<string, LibraryModel>;
   private readonly allowed: Set<string>;
@@ -106,7 +121,8 @@ export class SceneTools {
   ) {
     this.rnd = mulberry32(seed >>> 0);
     this.byId = new Map(library.map((m) => [m.id, m]));
-    this.allowed = new Set(scatterable(library).map((m) => m.id));
+    // Outdoor props anywhere, indoor ones (furniture, kitchenware) on floor squares; building pieces only through the build tools.
+    this.allowed = new Set([...scatterable(library), ...library.filter((m) => m.kind === 'prop' && m.where === 'in' && !m.part && Math.max(...(m.footprint ?? [1, 1])) <= 3)].map((m) => m.id));
     this.cap = Math.ceil(scene.budget * 1.5);
   }
 
@@ -123,10 +139,18 @@ export class SceneTools {
 
   /** Tries to place; returns undefined on success, or why not. */
   private put(id: string, x: number, y: number, turns: number): string | undefined {
-    if (this.placed.length >= this.cap) return `the scene already has ${this.placed.length} props, the most it should get`;
-    if (!this.allowed.has(id)) return `${id} is not an outdoor library prop (use search_library)`;
+    if (this.props() >= this.cap) return `the scene already has ${this.props()} props, the most it should get`;
+    if (!this.allowed.has(id)) return `${id} isn't a prop that can be placed (use search_library; buildings go up with build_structure)`;
     if ((this.used.get(id) ?? 0) >= MAX_USES) return `${id} has been used ${MAX_USES} times already; vary the set`;
     const model = this.byId.get(id)!;
+    if (model.cat === 'camp' && !/brazier|lantern|banner/i.test(model.name)) {
+      const [fw1, fd1] = footprintOf(model, ((turns % 4) + 4) % 4);
+      for (let cy = 0; cy < fd1; cy++) for (let cx = 0; cx < fw1; cx++) if (this.board.isIndoor(this.scene.x0 + x + cx, this.scene.y0 + y + cy)) return `${model.name} belongs outdoors, not on a building's floor`;
+    }
+    if (model.where === 'in') {
+      const [fw0, fd0] = footprintOf(model, ((turns % 4) + 4) % 4);
+      for (let cy = 0; cy < fd0; cy++) for (let cx = 0; cx < fw0; cx++) if (!this.board.isIndoor(this.scene.x0 + x + cx, this.scene.y0 + y + cy)) return `${id} is indoor furniture: it can only stand on floor squares (_) inside a building`;
+    }
     const result = placeOne(this.board, this.scene, model, { id, x, y, turns }, this.board.input.mapId);
     if ('why' in result) {
       this.rejected++;
@@ -158,12 +182,33 @@ export class SceneTools {
     return undefined;
   }
 
+  /** Props placed, building pieces not counted. */
+  private props(): number {
+    return this.placed.filter((p) => !p.piece).length;
+  }
+
   private status(): string {
-    return `${this.placed.length} placed (aim for about ${this.scene.budget}).`;
+    return `${this.props()} props placed (aim for about ${this.scene.budget}).`;
+  }
+
+  /** Puts building pieces down: floors make squares indoor, walls go on the board's edges. */
+  private build(pieces: { prop: Prop; x: number; y: number; side?: Side; kind: string }[]) {
+    for (const p of pieces) {
+      const model = this.byId.get(String(p.prop.data.model).slice(4))!;
+      if (p.kind === 'floor') this.board.addFloor(p.x, p.y);
+      else if (p.side && (p.kind === 'wall' || p.kind === 'window' || p.kind === 'door')) this.board.addWall(p.x, p.y, SIDE_INDEX[p.side]);
+      this.placed.push({ prop: p.prop, model, x: p.x, y: p.y, fw: 1, fd: 1, piece: true });
+    }
   }
 
   /** Runs a tool; the text goes back to the model, `error` marks a call that did nothing. */
   run(name: string, input: Record<string, unknown> = {}): { text: string; error?: boolean } {
+    const r = this.call(name, input);
+    this.log.push({ name, input, result: r.text.slice(0, 600), ...(r.error ? { error: true } : {}) });
+    return r;
+  }
+
+  private call(name: string, input: Record<string, unknown>): { text: string; error?: boolean } {
     try {
       switch (name) {
         case 'look': {
@@ -274,6 +319,36 @@ export class SceneTools {
             n++;
           }
           return n ? { text: `Took away ${n} props.` } : { text: 'No props stand there.', error: true };
+        }
+        case 'build_structure': {
+          const x = num(input.x, 0);
+          const y = num(input.y, 0);
+          const w = Math.max(2, Math.min(16, num(input.w, 4)));
+          const h = Math.max(2, Math.min(16, num(input.h, 4)));
+          if (x < 0 || y < 0 || x + w > this.width || y + h > this.height) return { text: `A ${w} by ${h} building at (${x}, ${y}) runs off the scene (it is ${this.width} by ${this.height}).`, error: true };
+          if (!this.board.isOpen(this.scene.x0 + x, this.scene.y0 + y, w, h)) return { text: "That ground isn't all open: a building needs clear squares (. or ,), off the route and the starting zones. Look again and move it.", error: true };
+          const material: Material = input.material === 'stone' ? 'stone' : 'wood';
+          const openings: Opening[] = (Array.isArray(input.openings) ? input.openings : [])
+            .map((o) => o as Record<string, unknown>)
+            .filter((o) => ['n', 'e', 's', 'w'].includes(String(o.side)))
+            .map((o) => ({ side: String(o.side) as Side, at: num(o.at, 0), kind: (['door', 'doorway', 'window'].includes(String(o.kind)) ? o.kind : 'door') as Opening['kind'] }));
+          if (!openings.some((o) => o.kind !== 'window')) return { text: 'A building needs at least one door or doorway in openings, or nobody can get in.', error: true };
+          this.build(structurePieces(this.library, this.board.input.mapId, this.scene.x0 + x, this.scene.y0 + y, w, h, material, openings));
+          return { text: `Built a ${material} building ${w} by ${h} squares at (${x}, ${y}) with ${openings.length} openings. Its floor is x ${x}..${x + w - 1}, y ${y}..${y + h - 1}. Add rooms with add_wall, then furnish.` };
+        }
+        case 'add_wall': {
+          const x0 = num(input.x0, 0);
+          const y0 = num(input.y0, 0);
+          const x1 = num(input.x1, x0);
+          const y1 = num(input.y1, y0);
+          if (x0 !== x1 && y0 !== y1) return { text: 'A wall runs straight: give the same x for a vertical one or the same y for a horizontal one.', error: true };
+          const material: Material = input.material === 'stone' ? 'stone' : 'wood';
+          const doorways = (Array.isArray(input.doorways) ? input.doorways : []).map((d) => num(d, -1));
+          const pieces = wallPieces(this.library, this.board.input.mapId, this.scene.x0 + x0, this.scene.y0 + y0, this.scene.x0 + x1, this.scene.y0 + y1, material, doorways);
+          const inside = pieces.filter((p) => this.board.isIndoor(p.x, p.y) && this.board.isIndoor(p.side === 'e' ? p.x + 1 : p.x, p.side === 's' ? p.y + 1 : p.y));
+          if (!inside.length) return { text: "That wall isn't inside a building: interior walls go between floor squares.", error: true };
+          this.build(inside);
+          return { text: `Put up a wall of ${inside.length} squares with ${doorways.filter((d) => d >= 0).length} doorways.` };
         }
         case 'check_route': {
           const r = this.board.routeOpen();

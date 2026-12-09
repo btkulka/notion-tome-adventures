@@ -18,7 +18,9 @@ import { pickTile } from './pick';
 import { isSettlement, type Site } from './props';
 import { PlacedProps, Props3D } from './Props3D';
 import { LibraryProps } from './LibraryModels';
-import { isLibraryModel } from './library';
+import { GroundDetail } from './GroundDetail';
+import { BattleLights, type HeroLight } from './BattleLights';
+import { isLibraryModel, useLibrary } from './library';
 import { Tokens } from './Tokens';
 import { dprFor, useRenderQuality } from './quality';
 import { SkyRig } from './SkyRig';
@@ -51,6 +53,8 @@ export interface MapViewProps {
   routeColor?: string;
   /** World time; sets the sun, moon and light. Null keeps the fixed daylight. */
   worldMinutes?: number | null;
+  /** What each hero carries for light (Character.lightSource): their tokens light a battle map after dark. */
+  heroLights?: HeroLight[];
   weather?: Weather;
   /** The map's sky (MapSettings.sky). */
   sky?: Partial<SkySettings>;
@@ -125,6 +129,8 @@ function Loaded({ onLoad }: { onLoad: () => void }) {
 
 /** How long (ms) after the last touch, wheel or key a map counts as quiet. */
 const QUIET_AFTER = 2500;
+const NO_LIGHTS: HeroLight[] = [];
+
 /** Frames a second a quiet map draws at on Standard quality. */
 const QUIET_FPS = 30;
 
@@ -211,7 +217,7 @@ function TilePicker({ terrain, pickRef, pointer, onRepick }: { terrain: TerrainG
 
 export function MapView(props: MapViewProps) {
   const {
-    terrain, seed, objects, fade = null, fogMode = 'dm', isDm = false, party, route, routeStops, routeColor, worldMinutes = null, weather, sky,
+    terrain, seed, objects, fade = null, fogMode = 'dm', isDm = false, party, route, routeStops, routeColor, worldMinutes = null, heroLights, weather, sky,
     pings = [], selectedPinId, selectedLabelId, highlight, marks, traces, showProps = true, showRegionNames = true, showPinLabels = true,
     panButton = 2, cameraRef, initialCamera, onCameraChange, className,
   } = props;
@@ -276,9 +282,12 @@ export function MapView(props: MapViewProps) {
   }, [overlay, grid]);
   // A battle map's cover, rough ground and starting zones, under the page's own marks.
   const battle = props.battle;
+  // Library props count once the library's index has loaded.
+  const library = useLibrary();
   const battleMarked = useMemo(
-    () => (terrain.local && battle ? battleMarks(tacticalOf(terrain, placed.map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale }))), battle.zones, { cover: battle.cover, zones: battle.showZones }) : []),
-    [terrain, placed, battle]
+    () => (terrain.local && battle ? battleMarks(tacticalOf(terrain, placed.map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale, rot: p.rot }))), battle.zones, { cover: battle.cover, zones: battle.showZones }) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [terrain, placed, battle, library]
   );
   useEffect(() => {
     const all: TileMark[] = [...battleMarked];
@@ -422,12 +431,14 @@ export function MapView(props: MapViewProps) {
         <CameraRig width={terrain.width} height={terrain.height} panButton={panButton} apiRef={cameraRef} initial={initialCamera} onPoseChange={onCameraChange} onGrab={setGrab} />
         <TilePicker terrain={terrain} pickRef={ownPick} pointer={pointer} onRepick={repick} />
         <SkyRig minutes={worldMinutes} weather={weather} settings={sky} terrain={terrain} party={party} shadows={shadows} />
+        {terrain.local && <BattleLights terrain={terrain} objects={objects} heroes={heroLights ?? NO_LIGHTS} minutes={worldMinutes} />}
         <Suspense fallback={null}>
           <Terrain terrain={terrain} extras={extras} fade={fade} fogMode={fogMode} overlay={overlay} />
           <WeatherLayer terrain={terrain} weather={weather} />
           {terrain.local ? (
             <>
               <PlacedProps terrain={terrain} props={placed} fade={fade} fogMode={fogMode} visible={showProps} />
+              <GroundDetail terrain={terrain} fade={fade} fogMode={fogMode} density={quality === 'standard' ? 0.45 : 1} />
               <LibraryProps terrain={terrain} props={placed.filter((p) => isLibraryModel(p.data.model))} fade={fade} fogMode={fogMode} visible={showProps} />
             </>
           ) : (

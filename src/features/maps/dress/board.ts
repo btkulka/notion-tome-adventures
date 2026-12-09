@@ -2,7 +2,7 @@
  * The dresser's view of a battle map: which cells a prop may stand on, and what is on the ones it
  * may not. Built once per dressing and updated as props go down, so no two scenes overlap.
  */
-import { battleStepCost } from '../battle/tactical';
+import { battleStepCost, EDGE, wallBetween } from '../battle/tactical';
 import { tokenCells } from '../battle/tokens';
 import { aStar } from '../gen/pathfind';
 import { isWater } from '../terrain/biomes';
@@ -30,12 +30,18 @@ export class Board {
   /** The ground before any dressing, so a prop taken away leaves what was there. */
   private readonly base: Uint8Array;
   private ends: { from: [number, number]; to: [number, number] } | undefined;
+  /** Floor squares inside buildings: indoor furniture may stand only here. */
+  readonly indoor: Uint8Array;
+  /** Walls on square edges (tactical's EDGE bits), the map's own and those built while dressing. */
+  readonly walls: Uint8Array;
 
   constructor(readonly input: DressInput) {
     const { terrain, tactical, zones, tokens, props, library } = input;
     this.width = terrain.width;
     this.height = terrain.height;
     this.cells = new Uint8Array(this.width * this.height);
+    this.indoor = new Uint8Array(this.width * this.height);
+    this.walls = tactical.wallMove ? tactical.wallMove.slice() : new Uint8Array(this.width * this.height);
     const { cells } = this;
     for (let i = 0; i < cells.length; i++) {
       if (tactical.blocked[i] || isWater(terrain.biomes[i])) cells[i] = CELL.blocked;
@@ -49,6 +55,11 @@ export class Board {
       const x = Math.floor(p.x);
       const y = Math.floor(p.y);
       const model = isLibraryModel(p.data.model) ? byId.get(p.data.model.slice(4)) : undefined;
+      // Building pieces don't fill their square: a floor is somewhere to stand, a wall stands on an edge.
+      if (model?.part) {
+        if (model.part === 'floor' && x >= 0 && y >= 0 && x < this.width && y < this.height) this.indoor[y * this.width + x] = 1;
+        continue;
+      }
       if (model) {
         const [fw, fd] = footprintOf(model, Math.round(p.rot / (Math.PI / 2)));
         this.fill(Math.floor(p.x - fw / 2 + 0.01), Math.floor(p.y - fd / 2 + 0.01), fw, fd, CELL.prop);
@@ -105,13 +116,31 @@ export class Board {
     this.base[i] = this.cells[i];
   }
 
+  /** Lays a floor square: indoor from now on. */
+  addFloor(x: number, y: number) {
+    if (x >= 0 && y >= 0 && x < this.width && y < this.height) this.indoor[y * this.width + x] = 1;
+  }
+
+  /** Puts a wall on the edge of square (x, y) on side (0 east, 1 north, 2 west, 3 south), on both squares it parts. */
+  addWall(x: number, y: number, side: number) {
+    const sides: [number, number, number, number][] = [[EDGE.e, 1, 0, EDGE.w], [EDGE.n, 0, -1, EDGE.s], [EDGE.w, -1, 0, EDGE.e], [EDGE.s, 0, 1, EDGE.n]];
+    const [bit, dx, dy, back] = sides[side];
+    const inMap = (cx: number, cy: number) => cx >= 0 && cy >= 0 && cx < this.width && cy < this.height;
+    if (inMap(x, y)) this.walls[y * this.width + x] |= bit;
+    if (inMap(x + dx, y + dy)) this.walls[(y + dy) * this.width + x + dx] |= back;
+  }
+
+  isIndoor(x: number, y: number) {
+    return x >= 0 && y >= 0 && x < this.width && y < this.height && this.indoor[y * this.width + x] === 1;
+  }
+
   /** Whether the fight can still get from the party's ground to the foes' with the solid dressing in place. */
   routeOpen(): { open: boolean; length: number } {
     if (!this.ends) return { open: true, length: 0 };
     const step = battleStepCost(this.input.tactical);
     const found = aStar({
       width: this.width, height: this.height, start: this.ends.from, goal: this.ends.to, minStepCost: 1,
-      stepCost: (from, to, diagonal) => (this.solid.has(to) ? Infinity : step(from, to, diagonal)),
+      stepCost: (from, to, diagonal) => (this.solid.has(to) || wallBetween(this, this.walls, from, to) ? Infinity : step(from, to, diagonal)),
     });
     return { open: !!found, length: found ? found.path.length : 0 };
   }

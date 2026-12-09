@@ -39,6 +39,25 @@ export function shortlist(library: LibraryModel[], role: Role, used: ReadonlyMap
     .slice(0, MAX_LINES);
 }
 
+/** Furniture for inside buildings, one of each kind, homely first: what a request that builds gets on its menu. */
+export function furnishings(library: LibraryModel[], used: ReadonlyMap<string, number>): LibraryModel[] {
+  const order = ['home', 'furniture', 'tavern', 'dungeon'];
+  const seen = new Map<string, number>();
+  const rank = (m: LibraryModel) => (order.includes(m.group ?? '') ? order.indexOf(m.group ?? '') : order.length);
+  return library
+    .filter((m) => m.kind === 'prop' && m.where === 'in' && !m.part && (used.get(m.id) ?? 0) < 4 && Math.max(...(m.footprint ?? [1, 1])) <= 3)
+    .filter((m) => ['furniture', 'container', 'light', 'decor'].includes(m.cat ?? 'decor') && !/cardboard|cactus|computer|television|laptop/i.test(m.name))
+    .sort((a, b) => rank(a) - rank(b))
+    .filter((m) => {
+      // At most two of each kind of thing (the name's first word): the menu is for choosing kinds, not variants.
+      const key = m.name.split(' ')[0];
+      const n = seen.get(key) ?? 0;
+      seen.set(key, n + 1);
+      return n < 2;
+    })
+    .slice(0, 40);
+}
+
 const feet = (cells: number) => Math.round(cells * 5);
 
 /** One line of the model's menu: id, name, kind, footprint, height. */

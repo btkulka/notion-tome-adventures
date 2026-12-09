@@ -24,7 +24,8 @@ import { describeTile, pathsThrough, pinsAt, regionNameIndex, sameTile, type Fog
 import { MapSettingsPanel } from './MapSettingsPanel';
 import { SkySettingsPanel } from './SkySettingsPanel';
 import { PinInspector } from './PinInspector';
-import { applyPaving, newProp, PALETTE, propsAt, type PaveMode } from './battle/editing';
+import { applyPaving, newProp, PALETTE, propsAt, turnProp, type PaveMode } from './battle/editing';
+import { libraryPropOf, snapLibraryProp } from './battle/libraryProps';
 import { battleStepCost, tacticalOf } from './battle/tactical';
 import { aStar } from './gen/pathfind';
 import { FEET_PER_CELL } from './constants';
@@ -43,7 +44,8 @@ import { connectionMasks } from './terrain/roads';
 import { formatDuration, MINUTES_PER_DAY, planRoute } from './travel/travel';
 import { exploredBits, useFog } from './useFog';
 import type { BattleGenParams, LabelObject, LiveSession, MapDoc, MapObject, PathObject, PinObject, PinType, PropObject, TerrainGrid, TilePoint, TokenObject } from './types';
-import { dressingSummary, runDresser } from './dress/run';
+import { DRESSER, dressingSummary, rateDressing, recordDressing, runDresser } from './dress/run';
+import { doorsAt, toggleDoor } from './dress/build';
 import { useLibrary } from './render/library';
 
 type Selection = { kind: 'pin' | 'path' | 'label'; id: string } | { kind: 'tile'; tile: TilePoint } | null;
@@ -267,8 +269,16 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
       if (!d) return;
       setDoc({ ...d, terrain: direction === 'undo' ? change.before : change.after });
       scheduleSave();
-    } else if (direction === 'undo') persist(change.after, change.before);
-    else persist(change.before, change.after);
+    } else if (direction === 'undo') {
+      persist(change.after, change.before);
+      // Undoing a whole dressing is a verdict on it, for Marmadas's training record.
+      const run = dressRuns.current.get(change.after);
+      if (run) rateDressing(run, { undone: true });
+    } else {
+      persist(change.before, change.after);
+      const run = dressRuns.current.get(change.after);
+      if (run) rateDressing(run, { undone: false });
+    }
   };
 
   // --- Terrain ---------------------------------------------------------------
@@ -348,30 +358,40 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
 
   // A battle map's tools, cover and measuring in feet.
   const tools = toolsFor(doc?.kind ?? 'overworld');
+  const library = useLibrary();
   const tactical = useMemo(
-    () => (doc?.kind === 'local' ? tacticalOf(doc.terrain, props.map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale }))) : null),
-    [doc, props]
+    () => (doc?.kind === 'local' ? tacticalOf(doc.terrain, props.map((p) => ({ x: p.x, y: p.y, model: p.data.model, scale: p.data.scale, rot: p.rot }))) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [doc, props, library]
   );
   // The scene dresser: a model walks the map scene by scene placing library props; one Undo takes them all back.
-  const library = useLibrary();
   const [dressing, setDressing] = useState<string | null>(null);
-  // With a request (the Ask Haiku box), one pass over the whole map doing what was asked, which may take props away too.
+  // The last dressing, to rate, and which history entries are dressings (their `after` list), so an Undo of one is recorded.
+  const [lastDressing, setLastDressing] = useState<{ id: string; label: string; rating?: 1 | -1 } | null>(null);
+  const dressRuns = useRef(new Map<MapObject[], string>());
+  // With a request (the Ask Marmadas box), one pass over the whole map doing what was asked, which may take props away too.
   const runDress = async (request?: string) => {
     if (doc?.kind !== 'local' || !library || dressing) return;
     const gen = doc.genParams as BattleGenParams | null;
-    setDressing(request ? 'Haiku is on it…' : 'Starting…');
+    setDressing(request ? `${DRESSER} is on it…` : 'Starting…');
     try {
-      const result = await runDresser(
-        {
-          mapId, terrain: doc.terrain, zones: doc.settings.battle?.zones ?? { party: [], foes: [] },
-          biome: gen?.biome ?? doc.terrain.biomes[0], layout: gen?.layout ?? 'open', density: gen?.density ?? 0.5, seed: doc.seed,
-          props, tokens: objects.filter((o): o is TokenObject => o.type === 'token'), request,
-        },
-        (n, total, scene) => !request && setDressing(`Dressing ${scene} (${Math.min(n + 1, total)} of ${total})…`)
-      );
+      const req = {
+        mapId, terrain: doc.terrain, zones: doc.settings.battle?.zones ?? { party: [], foes: [] },
+        biome: gen?.biome ?? doc.terrain.biomes[0], layout: gen?.layout ?? 'open', density: gen?.density ?? 0.5, seed: doc.seed,
+        props, tokens: objects.filter((o): o is TokenObject => o.type === 'token'), request,
+      };
+      const result = await runDresser(req, (n, total, scene) => !request && setDressing(`Dressing ${scene} (${Math.min(n + 1, total)} of ${total})…`));
       const made = result.objects.map((o) => ({ ...o, id: newId() })) as MapObject[];
       const gone = props.filter((p) => result.removed.includes(p.id));
-      if (made.length || gone.length) commit(request ? `Haiku: ${request}` : `Dress the map (${made.length} props)`, gone, made);
+      const label = request ? `${DRESSER}: ${request}` : `${DRESSER} dressed the map (${made.length} props)`;
+      if (made.length || gone.length) {
+        commit(label, gone, made);
+        recordDressing(mapId, request ? 'request' : 'walk', req, result, made, gone).then((id) => {
+          if (!id) return;
+          dressRuns.current.set(made, id);
+          setLastDressing({ id, label });
+        });
+      }
       setStatus(dressingSummary(result, request));
     } catch (err) {
       setStatus(err instanceof Error ? err.message : 'Could not dress the map');
@@ -520,8 +540,8 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
   // --- Battle map props ---------------------------------------------------------
 
 
-  /** The prop tool's click: place, pick up and set down, or clear. */
-  const propAt = (tile: TilePoint) => {
+  /** The prop tool's click: place, pick up and set down, turn and size, or clear. */
+  const propAt = (tile: TilePoint, info?: { shift: boolean; alt: boolean }) => {
     const here = propsAt(props, tile);
     if (propMode === 'place') {
       const prop: PropObject = { ...newProp(propGroup, tile, mapId, ++placedCount.current), id: newId() };
@@ -529,8 +549,26 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
     } else if (propMode === 'remove') {
       if (!here.length) return setStatus('Nothing stands there');
       commit(here.length > 1 ? `Clear ${here.length} props` : 'Clear a prop', here, []);
+    } else if (propMode === 'doors') {
+      // Open or shut the doors on the square's edges: a shut door and an open doorway swap models.
+      const all = library?.models ?? [];
+      const doors = doorsAt(props, (m) => libraryPropOf(m), tile[0], tile[1]);
+      if (!doors.length) return setStatus('No door on that square');
+      const next = doors.map((d) => {
+        const other = toggleDoor(all, libraryPropOf(d.data.model)!);
+        return other ? { ...d, data: { ...d.data, model: `lib:${other.id}` } } : d;
+      });
+      const opening = libraryPropOf(next[0].data.model)?.part === 'doorway';
+      commit(opening ? 'Open a door' : 'Shut a door', doors, next);
+    } else if (propMode === 'turn') {
+      if (!here.length) return setStatus('Nothing stands there to turn');
+      const p = here[here.length - 1];
+      const next = turnProp(p, info?.shift ? 'grow' : info?.alt ? 'shrink' : 'turn');
+      commit(info?.shift ? 'Grow a prop' : info?.alt ? 'Shrink a prop' : 'Turn a prop', [p], [next]);
     } else if (carrying) {
-      const moved = { ...carrying, x: tile[0] + (carrying.x % 1), y: tile[1] + (carrying.y % 1) };
+      const lib = libraryPropOf(carrying.data.model);
+      const [sx, sy] = lib ? snapLibraryProp(lib, tile[0], tile[1], carrying.rot) : [tile[0] + (carrying.x % 1), tile[1] + (carrying.y % 1)];
+      const moved = { ...carrying, x: sx, y: sy };
       commit('Move a prop', [carrying], [moved]);
       setCarrying(null);
     } else if (here.length) setCarrying(here[here.length - 1]);
@@ -596,7 +634,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
       if (river) createPath('river', river);
       else setStatus('Water can’t run from there');
     } else if (tool === 'pin') createPin(pinType, tile);
-    else if (tool === 'prop') propAt(tile);
+    else if (tool === 'prop') propAt(tile, mods);
     else if (tool === 'party') moveParty(tile);
     else if (tool === 'measure') setMeasure((m) => (m.length >= 2 ? [tile] : [...m, tile]));
   };
@@ -740,8 +778,8 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
   const labelsLive = tool === 'select';
 
   return (
-    <div className="t-editor flex h-svh flex-col bg-ink-0 text-bone font-text">
-      <header className="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-2.5 border-b border-rule bg-ink-1">
+    <div className="t-editor flex h-svh flex-col text-bone font-text">
+      <header className="t-chrome flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-2.5 border-b border-rule">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2.5">
           <Link to="/maps" className="t-label" style={{ color: 'var(--bone-3)' }}>Atlas</Link>
           <i className="t-diamond t-diamond--hollow" style={{ width: 6, height: 6, ['--tier' as string]: 'var(--rule)' }} />
@@ -762,7 +800,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" aria-hidden="true"><path d="m15 14 5-5-5-5" /><path d="M20 9H9a5 5 0 0 0 0 10h2" /></svg>
           </button>
         </div>
-        <div role="radiogroup" aria-label="View as" className="t-seg ml-auto" style={{ gridTemplateColumns: 'repeat(2, auto)' }}>
+        <div role="radiogroup" aria-label="View as" className="t-seg t-seg--slide ml-auto" style={{ '--n': 2, '--at': viewAs === 'dm' ? 0 : 1 } as React.CSSProperties}>
           <button type="button" role="radio" aria-checked={viewAs === 'dm'} className="px-3.5 h-[38px]" onClick={() => setViewAs('dm')}>DM view</button>
           <button type="button" role="radio" aria-checked={viewAs === 'player'} className="px-3.5 h-[38px]" onClick={() => setViewAs('player')}>As players see it</button>
         </div>
@@ -770,7 +808,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
       </header>
 
       <div className="flex flex-1 min-h-0">
-        <div role="toolbar" aria-label="Map tools" aria-orientation="vertical" className="w-[68px] shrink-0 flex flex-col items-center gap-1 py-3 border-r border-rule bg-ink-1">
+        <div role="toolbar" aria-label="Map tools" aria-orientation="vertical" className="w-[68px] shrink-0 flex flex-col items-center gap-1 py-3 border-r border-rule t-chrome">
           {tools.map((t, n) => (
             <button
               key={t.key}
@@ -904,6 +942,13 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
             onDress={doc?.kind === 'local' && library ? () => runDress() : undefined}
             onAsk={doc?.kind === 'local' && library ? (text) => runDress(text) : undefined}
             dressing={dressing}
+            lastDressing={lastDressing}
+            onRate={(rating, comment) => {
+              if (!lastDressing) return;
+              setLastDressing({ ...lastDressing, rating });
+              rateDressing(lastDressing.id, { rating, comment });
+              setStatus(rating === 1 ? `${DRESSER} will remember that one` : `${DRESSER} will steer away from that`);
+            }}
           />
 
           {view.minimap && doc.kind !== 'local' && (
@@ -917,7 +962,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
           <MapTooltip container={viewport} info={tooltip} compact={BRUSH_TOOLS.has(tool)} />
         </div>
 
-        <aside aria-label="Inspector" className="t-panel w-[340px] shrink-0 border-y-0 border-r-0 flex flex-col overflow-y-auto">
+        <aside aria-label="Inspector" className="t-chrome w-[340px] shrink-0 border-l border-rule flex flex-col overflow-y-auto">
           {browsingProps && <EntityBrowser tabs={['props', 'library']} armed={propGroup} onPickProp={setPropGroup} onClose={() => setPropBrowser(false)} />}
           <div role="tablist" className={`t-tabs border-b border-rule ${browsingProps ? 'hidden' : ''}`}>
             <button type="button" role="tab" aria-selected={panel === 'inspect'} className="t-tab flex-1 justify-center" onClick={() => setPanel('inspect')}>Inspect</button>

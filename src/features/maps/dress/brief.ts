@@ -4,9 +4,9 @@
  */
 import { BIOMES, type BiomeId } from '../terrain/biomes';
 import { CELL, type Board } from './board';
-import { describe } from './catalog';
+import { describe, furnishings } from './catalog';
 import type { LibraryModel } from '../render/library';
-import type { Scene } from './types';
+import type { Example, Scene } from './types';
 
 export const SYSTEM = `You are the set dresser for a Dungeons & Dragons battle map. Squares are 5 ft. You dress one scene of the map at a time, in the order a fight moves through it, with tools that place props from a library. Make each scene tell a small story and give the fight something to use: cover to dive behind, a feature to fight over, a reason the ground looks the way it does.
 
@@ -17,6 +17,7 @@ How to work:
 - Vary the props; use search_library when the menu lacks what the story needs.
 - Aim for about the number of props asked for.
 - Call check_route, fix anything it reports, then finish with one sentence describing the scene.
+- Buildings: build_structure lays the floor and outer walls with doors and windows, add_wall splits it into rooms with doorways, then furnish each room for its purpose with the indoor furniture: a bedroom gets beds, a chest or wardrobe, a rug; a kitchen or hall a table and chairs or benches, cabinets, barrels; a study bookcases and a desk. Two to five pieces a room, against the walls, leaving a way from door to door. Camp gear (campfires, tents, carts, wagons) stays outside. Face doors toward a road or path.
 - When the DM asks for something, do exactly that first. Only take away props that were already on the map (o) with remove_props when the DM asks for it.`;
 
 const GLYPH: Record<number, string> = {
@@ -38,13 +39,16 @@ export function picture(board: Board, scene: Scene, win?: { x: number; y: number
   const rows: string[] = [`    ${ruler}`];
   for (let ly = y; ly < y + h; ly++) {
     let row = '';
-    for (let lx = x; lx < x + w; lx++) row += GLYPH[board.at(scene.x0 + lx, scene.y0 + ly)] ?? '#';
+    for (let lx = x; lx < x + w; lx++) {
+      const c = board.at(scene.x0 + lx, scene.y0 + ly);
+      row += c === CELL.free && board.isIndoor(scene.x0 + lx, scene.y0 + ly) ? '_' : GLYPH[c] ?? '#';
+    }
     rows.push(`${String(ly).padStart(3)} ${row}`);
   }
   return rows.join('\n');
 }
 
-export function brief(board: Board, scene: Scene, menu: LibraryModel[], story: string[], request?: string): string {
+export function brief(board: Board, scene: Scene, menu: LibraryModel[], story: string[], request?: string, examples: Example[] = []): string {
   const { input } = board;
   const biome = BIOMES[input.biome as BiomeId]?.name ?? 'open country';
   const w = scene.x1 - scene.x0;
@@ -54,10 +58,16 @@ export function brief(board: Board, scene: Scene, menu: LibraryModel[], story: s
     request ? `The whole map, ${w} by ${h} squares. Place what the request needs, up to about ${scene.budget} props.` : `Scene: ${scene.name} (${scene.role}), ${w} by ${h} squares. Place about ${scene.budget} props.`,
     ...(request ? [`The DM asks: "${request}"`, 'Do what they ask, in this one pass over the whole map.'] : [story.length ? `So far: ${story.join(' ')}` : 'This is the first scene.']),
     '',
-    'Ground (. open, , rough but open, # blocked or water, z party start, Z foe start, t token, r the route, o existing prop, O dressing already placed):',
+    'Ground (. open, , rough but open, _ floor inside a building, # blocked or water, z party start, Z foe start, t token, r the route, o existing prop, O dressing already placed):',
     picture(board, scene),
     '',
     'Menu (id | name | kind | footprint, height), more with search_library:',
     ...menu.map(describe),
+    ...(request
+      ? ['', 'Indoor furniture, for floor squares (_) only, more with search_library indoor: true:', ...furnishings(input.library, new Map()).map(describe)]
+      : []),
+    ...(examples.length
+      ? ['', 'Scenes like this the DM liked before (for their feel, not their coordinates):', ...examples.map((e) => `- ${e.story}\n  ${e.calls.join('\n  ')}`)]
+      : []),
   ].join('\n');
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { HeightMode } from '../editing';
 import { BIOMES, type BiomeId } from '../terrain/biomes';
 import type { PinType } from '../types';
@@ -10,7 +10,7 @@ const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function Seg<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string; title?: string }[]; onChange: (v: T) => void }) {
   return (
-    <div role="radiogroup" aria-label={label} className="t-seg" style={{ gridTemplateColumns: `repeat(${options.length}, auto)` }}>
+    <div role="radiogroup" aria-label={label} className="t-seg t-seg--slide" style={{ '--n': options.length, '--at': Math.max(0, options.findIndex((o) => o.value === value)) } as CSSProperties}>
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={value === o.value} title={o.title} className="px-3 h-[34px]" onClick={() => onChange(o.value)}>
           {o.label}
@@ -59,9 +59,12 @@ export interface ToolOptionsProps {
   /** Sends a request in the DM's words to Haiku, which changes the map to suit. */
   onAsk?: (request: string) => void;
   dressing?: string | null;
+  /** The last dressing, to rate (dress_runs: the training record). */
+  lastDressing?: { id: string; label: string; rating?: 1 | -1 } | null;
+  onRate?: (rating: 1 | -1, comment: string) => void;
 }
 
-export type PropMode = 'place' | 'move' | 'remove';
+export type PropMode = 'place' | 'move' | 'turn' | 'remove' | 'doors';
 
 /** The bar across the top of the map with the current tool's settings. */
 export function ToolOptions(p: ToolOptionsProps) {
@@ -205,7 +208,9 @@ export function ToolOptions(p: ToolOptionsProps) {
           options={[
             { value: 'place', label: 'Place' },
             { value: 'move', label: 'Move' },
+            { value: 'turn', label: 'Turn' },
             { value: 'remove', label: 'Remove' },
+            { value: 'doors', label: 'Doors' },
           ]}
         />
         {(p.propMode ?? 'place') === 'place' && (
@@ -217,18 +222,16 @@ export function ToolOptions(p: ToolOptionsProps) {
             {p.onBrowse && <button type="button" className="t-btn h-[34px]" onClick={p.onBrowse}>Browse</button>}
           </>
         )}
-        {p.onAsk && <AskHaiku onAsk={p.onAsk} busy={!!p.dressing} />}
-        {p.onDress && (
-          <button type="button" className="t-btn h-[34px]" disabled={!!p.dressing} onClick={p.onDress} title="Walks the map scene by scene and places library props: camps, cover, ruins. One Undo takes it all back.">
-            {p.dressing ?? 'Dress the map'}
-          </button>
-        )}
         <Hint>
           {(p.propMode ?? 'place') === 'place'
             ? 'Click a square to set one there'
             : p.propMode === 'move'
               ? p.carrying ? `Click where the ${p.carrying} goes · Esc to drop it` : 'Click a prop to pick it up'
-              : 'Click a square to clear what stands there'}
+              : p.propMode === 'turn'
+                ? 'Click a prop to turn it · Shift-click to grow it, Alt-click to shrink it'
+                : p.propMode === 'doors'
+                  ? 'Click a square beside a door to open or shut it'
+                  : 'Click a square to clear what stands there'}
         </Hint>
       </>
     );
@@ -250,6 +253,20 @@ export function ToolOptions(p: ToolOptionsProps) {
         <Hint>Shift clears</Hint>
       </>
     );
+  } else if (p.tool === 'marmadas') {
+    body = (
+      <>
+        <Title>Marmadas</Title>
+        {p.onAsk && <AskHaiku onAsk={p.onAsk} busy={!!p.dressing} />}
+        {p.onDress && (
+          <button type="button" className={`t-btn t-btn--primary h-[34px] px-5 text-[11.5px] ${p.dressing ? 't-busy' : ''}`} disabled={!!p.dressing} onClick={p.onDress} title="Walks the map scene by scene and places library props: camps, cover, ruins. One Undo takes it all back.">
+            {p.dressing && !p.dressing.startsWith('Marmadas is') ? p.dressing : 'Dress the whole map'}
+          </button>
+        )}
+        {p.lastDressing && p.onRate && <RateDressing key={p.lastDressing.id} label={p.lastDressing.label} rated={p.lastDressing.rating} onRate={p.onRate} />}
+        <Hint>{p.dressing?.startsWith('Marmadas is') ? p.dressing : 'Ask for a change in your own words, or dress the whole map · rate what he does so he learns'}</Hint>
+      </>
+    );
   } else if (p.tool === 'measure') {
     body = (
       <>
@@ -259,10 +276,28 @@ export function ToolOptions(p: ToolOptionsProps) {
     );
   }
   if (!body) return null;
-  return <div className="t-overlay t-toolbar absolute top-4 left-1/2 -translate-x-1/2 z-10 flex flex-wrap items-center justify-center gap-3 px-3.5 py-2 max-w-[calc(100%-32px)]">{body}</div>;
+  return <div className="t-regal t-toolbar absolute top-4 left-1/2 -translate-x-1/2 z-10 flex flex-wrap items-center justify-center gap-3 px-3.5 py-2 max-w-[calc(100%-32px)]">{body}</div>;
 }
 
-/** A line to ask Haiku for a change in your own words: "a ruined shrine on the hill", "clear the trees by the ford". */
+/** Thumbs up or down on Marmadas's last change, with a word on why: his training record. */
+function RateDressing({ label, rated, onRate }: { label: string; rated?: 1 | -1; onRate: (rating: 1 | -1, comment: string) => void }) {
+  const [comment, setComment] = useState('');
+  const [sent, setSent] = useState<1 | -1 | undefined>(rated);
+  const rate = (r: 1 | -1) => {
+    setSent(r);
+    onRate(r, comment.trim());
+  };
+  return (
+    <span className="flex items-center gap-1.5" title={label}>
+      <span className="t-small text-[12px] max-w-[160px] truncate">{label}</span>
+      <input className="t-input h-[30px] w-[170px]" placeholder="Why? (optional)" value={comment} onChange={(e) => setComment(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="What you thought of it" />
+      <button type="button" className={`t-btn h-[30px] px-2.5 ${sent === 1 ? 't-btn--primary' : ''}`} aria-label="Good" onClick={() => rate(1)}>▲</button>
+      <button type="button" className={`t-btn h-[30px] px-2.5 ${sent === -1 ? 't-btn--primary' : ''}`} aria-label="Not good" onClick={() => rate(-1)}>▼</button>
+    </span>
+  );
+}
+
+/** A line to ask Marmadas for a change in your own words: "a ruined shrine on the hill", "clear the trees by the ford". */
 function AskHaiku({ onAsk, busy }: { onAsk: (request: string) => void; busy: boolean }) {
   const [text, setText] = useState('');
   const send = () => {
@@ -273,22 +308,24 @@ function AskHaiku({ onAsk, busy }: { onAsk: (request: string) => void; busy: boo
   };
   return (
     <form
-      className="flex items-center gap-1.5"
+      className={`t-ask h-[34px] w-[330px] ${busy ? 't-busy' : ''}`}
       onSubmit={(e) => {
         e.preventDefault();
         send();
       }}
     >
+      <i aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor"><path d="M7 0 8.6 5.4 14 7 8.6 8.6 7 14 5.4 8.6 0 7 5.4 5.4Z" /></svg>
+      </i>
       <input
-        className="t-input h-[34px] w-[260px]"
-        placeholder="Ask Haiku: a ruined shrine by the road…"
+        placeholder="Ask Marmadas: a ruined shrine by the road…"
         value={text}
         disabled={busy}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => e.stopPropagation()}
-        aria-label="Ask Haiku to change the map"
+        aria-label="Ask Marmadas to change the map"
       />
-      <button type="submit" className="t-btn h-[34px]" disabled={busy || !text.trim()}>Ask</button>
+      <button type="submit" disabled={busy || !text.trim()}>Ask</button>
     </form>
   );
 }

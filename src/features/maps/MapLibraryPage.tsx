@@ -78,7 +78,7 @@ function Library({ campaign }: { campaign: SelectedCampaign }) {
   const childrenOf = (id: string) => (maps ?? []).filter((m) => m.parentMapId === id);
 
   return (
-    <div className="t-root min-h-svh flex flex-col">
+    <div className="t-root t-root--clear min-h-svh flex flex-col">
       <header className="flex flex-wrap items-end justify-between gap-4 px-11 pt-7 pb-6 border-b border-rule">
         <div className="flex flex-col gap-2">
           <span className="t-label">{campaign.name}</span>

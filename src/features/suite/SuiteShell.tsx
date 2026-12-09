@@ -138,8 +138,9 @@ export default function SuiteShell() {
 
   return (
     <TableAudioProvider campaignId={campaign?.id ?? null} role="dm">
-      <div className="flex h-svh w-full flex-col overflow-hidden" style={{ '--suite-bar': BAR } as React.CSSProperties}>
-        <header className="flex shrink-0 items-center gap-4 border-b border-rule bg-ink-0 pl-3 pr-4 sm:gap-6" style={{ height: BAR }}>
+      {/* One tapestry for the whole suite: it shows through the bar, the rail and any tool's chrome that lets it. */}
+      <div className="t-tapestry flex h-svh w-full flex-col overflow-hidden bg-ink-0" style={{ '--suite-bar': BAR } as React.CSSProperties}>
+        <header className="flex shrink-0 items-center gap-4 border-b border-rule pl-3 pr-4 sm:gap-6" style={{ height: BAR }}>
           <Link to="/" aria-label="Tome" className="flex items-center gap-4 text-bone">
             <span className="t-sigil m-1" style={{ width: 40, height: 40 }}>
               <svg width="26" height="26" viewBox="0 0 256 256" aria-hidden="true">
@@ -165,7 +166,7 @@ export default function SuiteShell() {
 
         <div className="flex min-h-0 flex-1">
           {/* No overflow on the rail: it would clip the Tools flyout. */}
-          <nav aria-label="Suite" className="relative z-40 w-16 shrink-0 flex flex-col items-center gap-1.5 py-4 border-r border-rule bg-ink-0">
+          <nav aria-label="Suite" className="relative z-40 w-16 shrink-0 flex flex-col items-center gap-1.5 py-4 border-r border-rule">
             <RailLink {...TABLE} />
             <ToolsFlyout />
             {SECTIONS.map((s) => <RailLink key={s.to} {...s} />)}

@@ -18,6 +18,23 @@ export interface DressInput {
   props: PropObject[];
   tokens: TokenObject[];
   library: LibraryModel[];
+  /** Scenes the DM rated well before, shown to the model as examples (dress_runs). */
+  examples?: Example[];
+}
+
+/** A well-rated scene from an earlier dressing: what it became and the calls that made it. */
+export interface Example {
+  role: Role;
+  story: string;
+  calls: string[];
+}
+
+/** One tool call a model made, kept for training. */
+export interface Call {
+  name: string;
+  input: Record<string, unknown>;
+  result: string;
+  error?: boolean;
 }
 
 /** The part a scene plays in the fight, which decides what suits it. */
@@ -74,6 +91,9 @@ export interface SceneResult {
   story: string;
   /** Why the model's answer wasn't used, when it wasn't. */
   note?: string;
+  /** What the model was shown and every tool call it made (ai scenes), for the training record. */
+  brief?: string;
+  calls?: Call[];
 }
 
 export interface Dressing {

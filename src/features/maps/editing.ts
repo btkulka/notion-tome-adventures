@@ -1,6 +1,6 @@
 // Pure terrain edits used by the editor's brushes. Each returns the tiles it
 // changed so callers can skip no-op saves.
-import { ELEVATION_PER_STEP, MAX_STEP, SEA_STEP } from './constants';
+import { BATTLE_MAX_STEP, BATTLE_MIN_STEP, ELEVATION_PER_STEP, MAX_STEP, SEA_STEP } from './constants';
 import { Biome, isWater, type BiomeId } from './terrain/biomes';
 import { ensureElevation, setElevation } from './terrain/elevation';
 import type { TerrainGrid, TilePoint } from './types';
@@ -25,6 +25,8 @@ export function applyHeight(terrain: TerrainGrid, tiles: TilePoint[], mode: Heig
   const fine = ensureElevation(terrain);
   // Smoothing averages the ground as it was, not as this pass leaves it.
   const before = mode === 'smooth' ? fine.slice() : fine;
+  // A battle map keeps to its own range of steps.
+  const [lo, hi] = terrain.local ? [BATTLE_MIN_STEP, BATTLE_MAX_STEP] : [SEA_STEP + 1, MAX_STEP];
   let changed = 0;
   for (const [x, y] of tiles) {
     const i = y * W + x;
@@ -32,7 +34,7 @@ export function applyHeight(terrain: TerrainGrid, tiles: TilePoint[], mode: Heig
     let next = fine[i];
     if (mode === 'raise' || mode === 'lower') {
       // A whole step, keeping the ground's fine shape; nothing at the shore or the top.
-      const step = Math.max(SEA_STEP + 1, Math.min(MAX_STEP, heights[i] + (mode === 'raise' ? 1 : -1)));
+      const step = Math.max(lo, Math.min(hi, heights[i] + (mode === 'raise' ? 1 : -1)));
       if (step === heights[i]) continue;
       next += (step - heights[i]) * ELEVATION_PER_STEP;
     } else if (mode === 'flatten' && flattenTo !== undefined) next = flattenTo * ELEVATION_PER_STEP;
@@ -50,6 +52,7 @@ export function applyHeight(terrain: TerrainGrid, tiles: TilePoint[], mode: Heig
       }
       next = sum / n;
     }
+    if (terrain.local) next = Math.max((lo - 0.49) * ELEVATION_PER_STEP, Math.min((hi + 0.49) * ELEVATION_PER_STEP, next));
     const was = [heights[i], fine[i]];
     setElevation(terrain, i, next);
     if (heights[i] !== was[0] || fine[i] !== was[1]) changed++;
@@ -57,16 +60,24 @@ export function applyHeight(terrain: TerrainGrid, tiles: TilePoint[], mode: Heig
   return changed;
 }
 
-/** Paints a biome. Turning land to water sinks it; turning water to land raises it to the shore. */
-export function applyBiome(terrain: TerrainGrid, tiles: TilePoint[], biome: BiomeId): number {
+/**
+ * Paints a biome. Turning land to water sinks it; turning water to land raises it to the shore.
+ * A battle map has no sea: any water painted there is a pool or stream a step below its ground,
+ * and land painted over water rises a step, all within the battle range.
+ */
+export function applyBiome(terrain: TerrainGrid, tiles: TilePoint[], paint: BiomeId): number {
   const { width: W, heights, biomes } = terrain;
+  const biome = terrain.local && isWater(paint) ? Biome.Lake : paint;
   let changed = 0;
   for (const [x, y] of tiles) {
     const i = y * W + x;
     if (biomes[i] === biome) continue;
     const wasWater = isWater(biomes[i]);
     biomes[i] = biome;
-    if (biome === Biome.Ocean || biome === Biome.Shallows) heights[i] = SEA_STEP;
+    if (terrain.local) {
+      if (isWater(biome) && !wasWater) heights[i] = Math.max(BATTLE_MIN_STEP, heights[i] - 1);
+      else if (wasWater && !isWater(biome)) heights[i] = Math.min(BATTLE_MAX_STEP, heights[i] + 1);
+    } else if (biome === Biome.Ocean || biome === Biome.Shallows) heights[i] = SEA_STEP;
     else if (biome === Biome.Lake) heights[i] = Math.max(SEA_STEP, heights[i] - 1);
     else if (wasWater) heights[i] = SEA_STEP + 1;
     if (terrain.elevation && (wasWater || isWater(biome))) terrain.elevation[i] = heights[i] * ELEVATION_PER_STEP;

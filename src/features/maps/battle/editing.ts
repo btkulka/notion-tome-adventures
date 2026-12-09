@@ -2,9 +2,10 @@
  * Editing a battle map: paving cells, and placing, moving and removing the
  * props that stand on it. Pure helpers; the editor wires them to its undo.
  */
-import { kitEntry, kitModels, type KitEntry } from './kit';
+import { kitEntry, kitModels, kitOf, type KitEntry } from './kit';
 import { hash2 } from '../gen/prng';
 import type { PropObject, TerrainGrid, TilePoint } from '../types';
+import { libraryPropOf, snapLibraryProp } from './libraryProps';
 
 export type PaveMode = 'track' | 'cobble' | 'clear';
 
@@ -63,9 +64,11 @@ export const PALETTE: { group: string; label: string }[] = [
  * Set pieces stand square to the grid.
  */
 export function newProp(group: string, tile: TilePoint, mapId: string, salt: number): Omit<PropObject, 'id'> {
-  // A library model (render/library.ts) stands square to the grid at its own size.
+  // A library model (render/library.ts) stands square to the grid at its own size, its footprint on whole squares.
   if (group.startsWith('lib:')) {
-    return { mapId, type: 'prop', x: tile[0] + 0.5, y: tile[1] + 0.5, z: 0, rot: 0, hidden: false, data: { model: group, scale: 1 } };
+    const lib = libraryPropOf(group);
+    const [x, y] = lib ? snapLibraryProp(lib, tile[0], tile[1]) : [tile[0] + 0.5, tile[1] + 0.5];
+    return { mapId, type: 'prop', x, y, z: 0, rot: 0, hidden: false, data: { model: group, scale: 1 } };
   }
   const entry: KitEntry = kitEntry(group);
   const models = kitModels(entry);
@@ -85,3 +88,28 @@ export function newProp(group: string, tile: TilePoint, mapId: string, salt: num
 
 /** Props standing on a tile (their middle inside it). */
 export const propsAt = (props: PropObject[], [x, y]: TilePoint) => props.filter((p) => Math.floor(p.x) === x && Math.floor(p.y) === y);
+
+/** How much a click grows or shrinks a prop. */
+const SIZE_STEP = 1.15;
+
+/**
+ * A prop turned a quarter (library models and set pieces, which stand square
+ * to the grid) or an eighth (trees, rocks and growth), or grown or shrunk a step:
+ * a library model between 0.4 and 3 times its size, a kit prop between half its
+ * group's smallest and half again its largest. A library prop keeps its
+ * footprint on whole squares as it turns.
+ */
+export function turnProp(p: PropObject, how: 'turn' | 'grow' | 'shrink'): PropObject {
+  const lib = libraryPropOf(p.data.model);
+  const kit = lib ? undefined : kitOf(p.data.model);
+  if (how !== 'turn') {
+    const [lo, hi] = lib ? [0.4, 3] : kit ? [kit.scale[0] * 0.5, kit.scale[1] * 1.5] : [0.2, 20];
+    const scale = Math.min(hi, Math.max(lo, p.data.scale * (how === 'grow' ? SIZE_STEP : 1 / SIZE_STEP)));
+    return { ...p, data: { ...p.data, scale: Math.round(scale * 1000) / 1000 } };
+  }
+  const square = !!lib || kit?.kind === 'piece' || !kit;
+  const rot = (p.rot + (square ? Math.PI / 2 : Math.PI / 4)) % (Math.PI * 2);
+  if (!lib) return { ...p, rot };
+  const [x, y] = snapLibraryProp(lib, Math.floor(p.x), Math.floor(p.y), rot);
+  return { ...p, rot, x, y };
+}

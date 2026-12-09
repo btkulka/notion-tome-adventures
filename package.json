@@ -30,7 +30,8 @@
     "test:watch": "vitest",
     "fix:alignments": "node scripts/debug/debug-fix-alignments.js",
     "fix:creature-types": "node scripts/debug/debug-fix-creature-types.js",
-    "fix:all": "node scripts/run-all-fixes.js"
+    "fix:all": "node scripts/run-all-fixes.js",
+    "dress:export": "node scripts/dress/export.mjs"
   },
   "dependencies": {
     "@notionhq/client": "^5.0.0",

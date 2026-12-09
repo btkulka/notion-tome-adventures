@@ -254,6 +254,7 @@ function PlayerTable({ campaignId }: { campaignId: string }) {
           fogMode="player"
           party={party}
           worldMinutes={minutes}
+          heroLights={characters ?? NO_HEROES}
           weather={weather}
           sky={doc.settings.sky}
           pings={pings}

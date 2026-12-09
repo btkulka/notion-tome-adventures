@@ -11,6 +11,8 @@ write <out>/<id>.glb (Draco) plus <id>.json with its size. Resumable: finished i
 Modes
   creature  scaled so a Medium creature's space is one cell: an upright figure to 1.15 cells tall,
             anything wider than tall to 0.9 cells across. The token scales it up for Large and bigger.
+  tile      a building piece on a 1-unit tile (Kenney's town kit): scaled by `scale`, origin kept so
+            walls stay on their tile's edge.
   prop      scaled by `scale` (a factor on the source units, KayKit's metres to cells) or, when the
             job has `feet`, so its longest side is that many feet (5 ft = one cell).
 """
@@ -154,6 +156,9 @@ def process(job, outdir):
         s = (job['feet'] / 5.0) / max(size[0], size[1], size[2], 1e-6)
     else:
         s = job.get('scale', 1.0)
+    if job['mode'] == 'tile':
+        # Building pieces keep their origin: a wall stands on its tile's edge, and the tile is one cell.
+        centre = np.array([0.0, 0.0, 0.0])
     co = (co - centre) * s
     obj.data.vertices.foreach_set('co', co.astype(np.float32).ravel())
     obj.data.update()

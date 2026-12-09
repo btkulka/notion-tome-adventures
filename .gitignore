@@ -41,3 +41,6 @@ scripts/models/minis/concept/
 # Cloud models and their concept art, likewise (Meshy, from the concept art; 2026-11-22).
 public/models/clouds/
 scripts/models/clouds/
+
+# Marmadas training exports (scripts/dress/export.mjs)
+.dress-training

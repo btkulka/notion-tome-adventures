@@ -10,7 +10,7 @@ import { buildMeshesInBackground, canBuildInBackground, IN_PLACE_CHUNKS } from '
 import { LAYER_TEXTURE } from './layers';
 import { fogMistMaterial, fogMistUniforms, updateFogMist } from './clouds';
 import { fadeMarks, withOverlay, type OverlayUniforms } from './overlay';
-import { groundMaterial, groundUniforms, layerArray, updateBed, updateCells, waterMaterial, waterUniforms } from './terrainMaterial';
+import { groundMaterial, groundUniforms, layerArray, updateBed, updateCells, streamDrift, waterMaterial, waterUniforms } from './terrainMaterial';
 import { fogTint, type FogMode } from './tint';
 
 /** The ground's looks (one texture array) plus the road and the plinth's earth. */
@@ -243,6 +243,7 @@ export function Terrain({
   }, [textures]);
 
   const chunks = useTerrainChunks(terrain, extras);
+  const local = !!terrain.local;
 
   // The ground's looks as one texture array, built once from the loaded images.
   const layers = useMemo(() => layerArray(textures), [textures]);
@@ -256,12 +257,13 @@ export function Terrain({
   ground.uLayers.value = layers;
   useMemo(() => updateCells(ground, terrain, extras.paved), [ground, terrain, extras.paved]);
   useMemo(() => updateBed(water, terrain, extras.channels), [water, terrain, extras.channels]);
+  useMemo(() => water.uDrift.value.copy(streamDrift(terrain)), [water, terrain]);
 
   const materials = useMemo(() => {
     const out: Partial<Record<SurfaceKey, THREE.Material>> = {};
     // Roads and rivers lie on the ground: nudge them toward the camera so the ground's swells never poke through.
     const draped = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
-    out.ground = groundMaterial(overlay, ground);
+    out.ground = groundMaterial(overlay, ground, local);
     out.water = waterMaterial(overlay, water);
     out.river = Object.assign(waterMaterial(overlay, water, true), draped);
     out.road = withOverlay(new THREE.MeshLambertMaterial({ map: textures.road, vertexColors: true, ...draped }), overlay);
@@ -269,7 +271,7 @@ export function Terrain({
     out.bridge = withOverlay(new THREE.MeshLambertMaterial({ map: textures.cliff, vertexColors: true }), overlay);
     out.waterSide = withOverlay(new THREE.MeshLambertMaterial({ color: '#14283A', vertexColors: true }), overlay);
     return out;
-  }, [textures, overlay, ground, water]);
+  }, [textures, overlay, ground, water, local]);
 
   useEffect(() => () => Object.values(materials).forEach((m) => m?.dispose()), [materials]);
 

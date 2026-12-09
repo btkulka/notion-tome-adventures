@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Slider } from '@/components/ui/slider';
 import { charactersApi } from '@/features/characters/api';
 import { mapsApi } from './api';
 import { tacticalOf } from './battle/tactical';
@@ -11,7 +10,8 @@ import { BATTLE_BIOMES, BATTLE_LAYOUTS, battleName, DEFAULT_BATTLE_PARAMS, gener
 import { randomSeed } from './gen/prng';
 import { BIOMES } from './terrain/biomes';
 import type { BattleGenParams, BattleLayout, BattleSize, PropObject, TokenObject } from './types';
-import { runDresser } from './dress/run';
+import { DRESSER, recordDressing, runDresser } from './dress/run';
+import './maps.css';
 
 /** Where a new battle map hangs: under a region, at one of its pins. */
 export interface BattleSite {
@@ -68,7 +68,10 @@ export function BattleDialog({
             },
             (n, total, scene) => setDressing(`Dressing ${scene} (${Math.min(n + 1, total)} of ${total})…`)
           );
-          if (result.objects.length) await mapsApi.saveObjects(mapId, result.objects);
+          if (result.objects.length) {
+            const saved = await mapsApi.saveObjects(mapId, result.objects);
+            await recordDressing(mapId, 'generate', params, result, saved, []);
+          }
         } catch {
           // The map is made either way; it can be dressed from the editor.
         }
@@ -83,7 +86,7 @@ export function BattleDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl t-frame border-0">
+      <DialogContent className="max-w-4xl t-frame t-tapestry border-0">
         <DialogHeader>
           <DialogTitle className="t-h1">Generate a battle map</DialogTitle>
           <DialogDescription className="t-body">The ground for one fight, five feet a square. The same seed always makes the same field.</DialogDescription>
@@ -137,7 +140,7 @@ export function BattleDialog({
             </div>
             <div className="flex flex-col gap-2">
               <span className="t-label">Cover</span>
-              <Slider value={[params.density * 100]} min={0} max={100} step={1} onValueChange={([v]) => set('density', v / 100)} aria-label="Cover" />
+              <input type="range" className="t-range w-full" value={Math.round(params.density * 100)} min={0} max={100} step={1} onChange={(e) => set('density', Number(e.target.value) / 100)} aria-label="Cover" />
               <div className="flex justify-between t-small text-[12px]"><span>Bare</span><span>Thick</span></div>
             </div>
             <label className="flex items-center justify-between gap-3 min-h-[44px] border-t border-rule">
@@ -147,12 +150,12 @@ export function BattleDialog({
                   {foes.length ? `And ${foes.map((f) => `${f.quantity}× ${f.name}`).join(', ')}, hidden until you show them` : 'Each hero in the party gets a token in their starting ground'}
                 </span>
               </span>
-              <input type="checkbox" checked={withParty} onChange={(e) => setWithParty(e.target.checked)} className="h-[18px] w-[18px] accent-[#C4A35A]" />
+              <input type="checkbox" checked={withParty} onChange={(e) => setWithParty(e.target.checked)} className="t-switch" />
             </label>
             <label className="flex items-center justify-between gap-3 min-h-[44px] border-t border-rule">
               <span className="flex flex-col">
-                <span>Dress it with Haiku</span>
-                <span className="t-small text-[12px]">Camps, cover and ruins from the model library, scene by scene · about a minute</span>
+                <span>Have {DRESSER} dress it</span>
+                <span className="t-small text-[12px]">Camps, cover and ruins from the model library, scene by scene · a minute or two</span>
               </span>
               <input
                 type="checkbox"
@@ -161,11 +164,11 @@ export function BattleDialog({
                   setDress(e.target.checked);
                   localStorage.setItem('tome.dressNewMaps', e.target.checked ? '1' : '0');
                 }}
-                className="h-[18px] w-[18px] accent-[#C4A35A]"
+                className="t-switch"
               />
             </label>
             {error && <span className="text-blood-text">{error}</span>}
-            <button type="button" className="t-btn t-btn--primary t-btn--lg" disabled={saving} onClick={create}>
+            <button type="button" className={`t-btn t-btn--primary t-btn--lg ${dressing ? 't-busy' : ''}`} disabled={saving} onClick={create}>
               {dressing ?? (saving ? 'Creating…' : 'Create battle map')}
             </button>
           </div>

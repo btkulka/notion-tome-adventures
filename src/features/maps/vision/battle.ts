@@ -11,7 +11,7 @@
  *   whichever reaches further. Fog, storm and snow close sight in.
  */
 import { FEET_PER_CELL } from '../constants';
-import type { Tactical } from '../battle/tactical';
+import { wallBetween, type Tactical } from '../battle/tactical';
 import type { Weather } from '../types';
 
 /** Feet a light reaches (bright and dim together), by the light sources a character carries. */
@@ -56,12 +56,16 @@ function clear(t: Tactical, ex: number, ey: number, eh: number, tx: number, ty: 
   const { width: W } = t;
   const dist = Math.hypot(tx - ex, ty - ey);
   const steps = Math.ceil(dist * 4);
-  for (let s = 1; s < steps; s++) {
+  let prev = Math.floor(ey) * W + Math.floor(ex);
+  for (let s = 1; s <= steps; s++) {
     const k = s / steps;
     const x = ex + (tx - ex) * k;
     const y = ey + (ty - ey) * k;
     const i = Math.floor(y) * W + Math.floor(x);
-    if (i === target) continue;
+    // A wall or a shut door on the edge the line crosses stops it, whatever the heights.
+    if (i !== prev && t.wallSight && wallBetween(t, t.wallSight, prev, i)) return false;
+    prev = i;
+    if (s === steps || i === target) continue;
     const line = eh + (th - eh) * k;
     if (t.heights[i] + t.tall[i] > line) return false;
   }

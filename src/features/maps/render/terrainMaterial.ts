@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { MAX_STEP, STEP_HEIGHT } from '../constants';
 import type { TerrainGrid } from '../types';
+import { isWater } from '../terrain/biomes';
 import { BLEND } from './fray';
 import { cellLayers, GROUND_LAYERS, layerIndex } from './layers';
 import { withOverlay, type OverlayUniforms } from './overlay';
@@ -64,14 +65,19 @@ vec3 groundLook(float layer, vec2 uv, vec2 dx, vec2 dy) {
 }
 `;
 
-const GROUND_FRAGMENT_BODY = /* glsl */ `
+/** Tiles per repeat of the ground's looks on a battle map: about a stride's worth of grass, stones a foot across. */
+const LOCAL_TOP_REPEAT = 1.6;
+/** How much of the clouds' shadow a battle map keeps: there the whole field sits under one cloud or another. */
+const LOCAL_CLOUD_SHADOW = 0.18;
+
+const groundFragmentBody = (repeat: number, cloudShadow: number) => /* glsl */ `
 {
   vec2 p = vGroundPos.xz;
   // Fray where the cells are read, like the ground's own shape (surface.ts); soft marks read the same way.
   vec2 c = tomeFray(p) - 0.5;
   vec2 i0 = floor(c);
   vec2 s = smoothstep(0.5 - ${BLEND.toFixed(3)}, 0.5 + ${BLEND.toFixed(3)}, c - i0);
-  vec2 uv = p / ${TOP_REPEAT.toFixed(2)};
+  vec2 uv = p / ${repeat.toFixed(2)};
   vec2 dx = dFdx(uv);
   vec2 dy = dFdy(uv);
   vec3 look =
@@ -100,14 +106,18 @@ const GROUND_FRAGMENT_BODY = /* glsl */ `
   look = mix(look, groundLook(${layerIndex('snow').toFixed(1)}, uv, dx, dy), snow);
 
   // Shadows of the clouds drifting over.
-  look *= 1.0 - ${CLOUD_SHADOW.toFixed(2)} * cloudShade(p);
+  look *= 1.0 - ${cloudShadow.toFixed(2)} * cloudShade(p);
 
   diffuseColor.rgb *= look;
 }
 `;
 
-/** The ground's material: Lambert, vertex colours for fog, the overlay, and the blended looks. */
-export function groundMaterial(overlay: OverlayUniforms, ground: GroundUniforms): THREE.MeshLambertMaterial {
+/**
+ * The ground's material: Lambert, vertex colours for fog, the overlay, and the blended looks.
+ * A battle map (`local`) draws its looks finer and its cloud shadows fainter.
+ */
+export function groundMaterial(overlay: OverlayUniforms, ground: GroundUniforms, local = false): THREE.MeshLambertMaterial {
+  const body = local ? groundFragmentBody(LOCAL_TOP_REPEAT, LOCAL_CLOUD_SHADOW) : groundFragmentBody(TOP_REPEAT, CLOUD_SHADOW);
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
   return withOverlay(
     material,
@@ -119,9 +129,9 @@ export function groundMaterial(overlay: OverlayUniforms, ground: GroundUniforms)
         .replace('#include <begin_vertex>', `#include <begin_vertex>\n${GROUND_VERTEX_BODY}`);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${GROUND_FRAGMENT_HEAD}`)
-        .replace('#include <map_fragment>', `#include <map_fragment>\n${GROUND_FRAGMENT_BODY}`);
+        .replace('#include <map_fragment>', `#include <map_fragment>\n${body}`);
     },
-    '-ground-1'
+    local ? '-ground-local-1' : '-ground-1'
   );
 }
 
@@ -180,6 +190,8 @@ export interface WaterUniforms {
   uShallow: { value: THREE.Color };
   uDeep: { value: THREE.Color };
   uFoam: { value: THREE.Color };
+  /** Tiles a second standing water's ripples drift: a stream's flow on a battle map, still elsewhere. */
+  uDrift: { value: THREE.Vector2 };
 }
 
 const WATER_VERTEX_HEAD = /* glsl */ `
@@ -203,6 +215,7 @@ uniform float uTime;
 uniform vec3 uShallow;
 uniform vec3 uDeep;
 uniform vec3 uFoam;
+uniform vec2 uDrift;
 varying vec3 vWaterPos;
 #ifdef TOME_RIVER
   varying vec2 vRiver;
@@ -224,8 +237,9 @@ vec2 waterRipple(vec2 p) {
     vec2 f = vec2(vRiver.x - uTime * 0.35, vRiver.y * 0.6);
     return vec2(tomeNoise(f * vec2(3.0, 2.0)), tomeNoise(f * vec2(7.0, 4.0) + 3.1));
   #else
-    float a = tomeNoise(p * 2.6 + vec2(uTime * 0.13, uTime * 0.09));
-    float b = tomeNoise(p * 6.1 - vec2(uTime * 0.21, -uTime * 0.16));
+    vec2 q = p - uDrift * uTime;
+    float a = tomeNoise(q * 2.6 + vec2(uTime * 0.13, uTime * 0.09));
+    float b = tomeNoise(q * 6.1 - vec2(uTime * 0.21, -uTime * 0.16));
     return vec2(a, b);
   #endif
 }
@@ -245,7 +259,7 @@ const WATER_FRAGMENT_BODY = /* glsl */ `
   #else
     // Foam where the water laps the shore, broken up and drifting.
     float lap = 1.0 - smoothstep(0.0, 0.075, depth);
-    float froth = smoothstep(-0.15, 0.55, tomeNoise(p * 5.5 + vec2(uTime * 0.25, -uTime * 0.1)) + 0.45 * sin(depth * 70.0 - uTime * 1.4));
+    float froth = smoothstep(-0.15, 0.55, tomeNoise((p - uDrift * uTime) * 5.5 + vec2(uTime * 0.25, -uTime * 0.1)) + 0.45 * sin(depth * 70.0 - uTime * 1.4));
     water = mix(water, uFoam, lap * froth * 0.85);
   #endif
   water *= 1.0 - ${CLOUD_SHADOW.toFixed(2)} * cloudShade(p);
@@ -283,7 +297,7 @@ export function waterMaterial(overlay: OverlayUniforms, water: WaterUniforms, ri
         .replace('#include <map_fragment>', `#include <map_fragment>\n${WATER_FRAGMENT_BODY}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${WATER_NORMAL}`);
     },
-    river ? '-river-1' : '-water-1'
+    river ? '-river-2' : '-water-2'
   );
 }
 
@@ -296,6 +310,7 @@ export function waterUniforms(width: number, height: number): WaterUniforms {
     uShallow: { value: new THREE.Color('#4E9A93') },
     uDeep: { value: new THREE.Color('#0D2740') },
     uFoam: { value: new THREE.Color('#D9E4DF') },
+    uDrift: { value: new THREE.Vector2() },
   };
 }
 
@@ -325,4 +340,42 @@ export function updateBed(uniforms: WaterUniforms, terrain: TerrainGrid, channel
     }
   }
   texture.needsUpdate = true;
+}
+
+/**
+ * Which way a battle map's stream runs, in tiles a second: along the long axis of
+ * its standing water when that is clearly longer than it is wide (a ford's
+ * stream), else still. Region maps' lakes stay still.
+ */
+export function streamDrift(terrain: TerrainGrid, speed = 0.45): THREE.Vector2 {
+  const out = new THREE.Vector2();
+  if (!terrain.local) return out;
+  let n = 0, mx = 0, my = 0;
+  const cells: [number, number][] = [];
+  for (let i = 0; i < terrain.biomes.length; i++) {
+    if (!isWater(terrain.biomes[i])) continue;
+    const x = i % terrain.width;
+    const y = (i - x) / terrain.width;
+    cells.push([x, y]);
+    mx += x;
+    my += y;
+    n++;
+  }
+  if (n < 6) return out;
+  mx /= n;
+  my /= n;
+  let xx = 0, yy = 0, xy = 0;
+  for (const [x, y] of cells) {
+    xx += (x - mx) ** 2;
+    yy += (y - my) ** 2;
+    xy += (x - mx) * (y - my);
+  }
+  // The covariance's larger eigenvector is the stream's axis; its eigenvalues say how elongated it is.
+  const tr = (xx + yy) / 2;
+  const det = Math.sqrt(((xx - yy) / 2) ** 2 + xy * xy);
+  const long = tr + det;
+  const short = Math.max(1e-6, tr - det);
+  if (long / short < 4) return out;
+  const angle = 0.5 * Math.atan2(2 * xy, xx - yy);
+  return out.set(Math.cos(angle) * speed, Math.sin(angle) * speed);
 }

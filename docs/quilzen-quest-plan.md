@@ -120,6 +120,23 @@ painted images) and maps with tokens first. Nothing is committed.
   and past what stands on it (trees, great rocks and walls block by their height; a ridge hides what
   is behind it); at night as far as darkvision or a carried light, less in fog or storm. The DM's
   table remembers what they have seen in `map_fog`; players never see a foe out of sight.
+- Map polish (2026-12-08):
+  - **Ground.** A battle map's ground is drawn on the board's own steps
+    (`render/surface.ts` `terraced`). The tops are flat, a one-step change is a slope, and two or
+    more is a sheer rock face; the mesh is 8 quads a cell.
+  - **Library props in the rules.** They count in `tacticalOf` by their index's `solid`, `cover`
+    and `footprint` (`battle/libraryProps.ts`, which the library registers on load). Their
+    footprint snaps to whole squares.
+  - **Turn tool.** The Props tool's Turn mode turns a prop (Shift-click grows it, Alt-click
+    shrinks it).
+  - **Look.** Library props take the kit's Lambert shading and the fog tint. The looks are drawn
+    finer, with fainter cloud shadows. A ford's stream flows (`streamDrift`).
+  - **Ground detail.** Grass tufts and pebbles cover the ground (`render/detailScatter.ts`,
+    `GroundDetail.tsx`).
+  - **Firelight.** After dark the heroes' torches and lanterns and the light props burn
+    (`render/BattleLights.tsx`, six point lights always mounted).
+  - **Brushes.** The height and water brushes keep to the battle range.
+  - **Not yet.** A step is still drawn 0.4 high, not the true 0.5.
 - Still to come for step 3: turn groups and deadlines, the chart image for Discord, the top-down
   toggle for phones, and a quest site opening its battle map.
   Walls and interiors need a new model kit.

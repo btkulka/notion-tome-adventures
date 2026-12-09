@@ -128,7 +128,8 @@ function buildSurface(terrain: TerrainGrid): Surface {
       level[i] = water[i] - (biomes[i] === Biome.Lake ? 0.45 + 0.3 * d : 0.4 + 0.45 * d);
       continue;
     }
-    level[i] = levelOf(terrain, i);
+    // A battle map's ground stands on the whole step the rules read, so a ledge is drawn where it counts.
+    level[i] = terrain.local ? terrain.heights[i] : levelOf(terrain, i);
     const x = i % W;
     const y = (i - x) / W;
     for (const [dx, dy] of NEIGHBOURS_8) {
@@ -209,6 +210,59 @@ export function frayed(fx: number, fy: number): [number, number] {
   return [fx + ox, fy + oy];
 }
 
+/** Steps of noise left on a battle map's ground: grain underfoot, never enough to blur a step. */
+const BATTLE_GRAIN = 0.06;
+
+/**
+ * Tiles from a cell's edge over which it slopes toward its neighbour: wide where
+ * they differ by a step (a walkable slope), narrow where they differ by two or
+ * more (a bank, then a sheer face), so the drawn ground keeps the board's ledges.
+ */
+function edgeBand(diff: number): number {
+  if (diff < 0.01) return 0;
+  if (diff <= 1.01) return 0.45;
+  return diff <= 2.01 ? 0.16 : 0.07;
+}
+
+const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+/** How far toward a neighbour a spot `d` tiles inside its cell's edge leans: half at the edge, none past the band. */
+function lean(d: number, diff: number): number {
+  const band = edgeBand(diff);
+  return band === 0 ? 0 : 0.5 * (1 - smooth(d / band));
+}
+
+/** A cell's level, clamped to the map. */
+function levelAt(s: Surface, x: number, y: number): number {
+  const { width: W, height: H } = s.terrain;
+  return s.level[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))];
+}
+
+/** One row's level at fx: its cell's, leaning toward the cell across the nearer edge. */
+function rowLevel(s: Surface, fx: number, y: number): number {
+  const x = Math.floor(fx);
+  const u = fx - x;
+  const own = levelAt(s, x, y);
+  const other = levelAt(s, u < 0.5 ? x - 1 : x + 1, y);
+  return own + (other - own) * lean(u < 0.5 ? u : 1 - u, Math.abs(other - own));
+}
+
+/**
+ * A battle map's ground in steps: flat cell tops at their own level, joined by
+ * slopes or faces as `edgeBand` says. Not smooth at corners, which a mesh sampled
+ * on the grid never shows as more than a crease.
+ */
+function terraced(s: Surface, fx: number, fy: number): number {
+  const x = Math.floor(fx);
+  const y = Math.floor(fy);
+  const v = fy - y;
+  const own = rowLevel(s, fx, y);
+  const ny = v < 0.5 ? y - 1 : y + 1;
+  const other = rowLevel(s, fx, ny);
+  const diff = Math.abs(levelAt(s, x, ny) - levelAt(s, x, y));
+  return own + (other - own) * lean(v < 0.5 ? v : 1 - v, diff);
+}
+
 /**
  * Ground (or river- and sea-bed) height in steps at fractional tile coordinates.
  * The cells are read through the same fraying as the biomes, so shorelines and
@@ -216,6 +270,7 @@ export function frayed(fx: number, fy: number): [number, number] {
  * changes where its ground does.
  */
 export function groundLevel(s: Surface, fx: number, fy: number): number {
+  if (s.terrain.local) return terraced(s, fx, fy) + detail(fx * 2, fy * 2) * BATTLE_GRAIN;
   const [wx, wy] = frayed(fx, fy);
   return sample(s, s.level, wx, wy) + detail(fx, fy) * sample(s, s.rough, wx, wy);
 }

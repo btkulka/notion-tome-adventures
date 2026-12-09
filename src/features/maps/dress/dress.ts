@@ -56,7 +56,7 @@ function keepRouteOpen(tools: SceneTools) {
 export async function dressMap(input: DressInput, options: DressOptions = {}): Promise<Dressing> {
   const board = new Board(input);
   const scenes: Scene[] = options.request
-    ? [{ name: 'Your request', role: 'request', x0: 0, y0: 0, x1: board.width, y1: board.height, budget: 20 }]
+    ? [{ name: 'Your request', role: 'request', x0: 0, y0: 0, x1: board.width, y1: board.height, budget: 30 }]
     : planScenes(board, input.density);
   const removed = new Set<string>();
   const used = new Map<string, number>();
@@ -75,11 +75,13 @@ export async function dressMap(input: DressInput, options: DressOptions = {}): P
     let by: SceneResult['by'] = 'rules';
     let note: string | undefined;
     let line = '';
+    let trace: Pick<SceneResult, 'brief' | 'calls'> = {};
 
     const menu = shortlist(input.library, scene.role, used);
     if ((options.converse || options.runScene) && !modelDown && menu.length) {
       const tools = new SceneTools(board, scene, input.library, used, seed, removed);
-      const opening = brief(board, scene, menu, story, options.request);
+      const examples = (input.examples ?? []).filter((e) => e.role === scene.role).slice(0, 2);
+      const opening = brief(board, scene, menu, story, options.request, examples);
       try {
         if (options.runScene) await options.runScene(tools, opening);
         else await dressWithModel(options.converse!, tools, opening, options.signal);
@@ -89,6 +91,7 @@ export async function dressMap(input: DressInput, options: DressOptions = {}): P
       }
       keepRouteOpen(tools);
       rejected = tools.rejected;
+      trace = { brief: opening, calls: tools.log };
       if (tools.placed.length) {
         placed = tools.placed.map((p) => p.prop);
         by = 'ai';
@@ -103,7 +106,7 @@ export async function dressMap(input: DressInput, options: DressOptions = {}): P
     }
     objects.push(...placed);
     if (line) story.push(line);
-    results.push({ name: scene.name, role: scene.role, placed: placed.length, rejected, by, story: line, note });
+    results.push({ name: scene.name, role: scene.role, placed: placed.length, rejected, by, story: line, note, ...(by === 'ai' ? trace : {}) });
   }
   return { objects, removed: [...removed], scenes: results };
 }

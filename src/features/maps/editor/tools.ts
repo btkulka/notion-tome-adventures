@@ -3,7 +3,7 @@ import { Biome, BIOMES, type BiomeId } from '../terrain/biomes';
 import type { HeightMode } from '../editing';
 import type { PinType } from '../types';
 
-export type Tool = 'select' | 'height' | 'biome' | 'road' | 'river' | 'pin' | 'fog' | 'party' | 'measure' | 'prop' | 'pave';
+export type Tool = 'select' | 'height' | 'biome' | 'road' | 'river' | 'pin' | 'fog' | 'party' | 'measure' | 'prop' | 'pave' | 'marmadas';
 
 /** Road and river tools: route or flow on their own, draw by hand, or erase. */
 export type PathMode = 'auto' | 'draw' | 'erase';
@@ -38,6 +38,8 @@ const LOCAL_TOOLS: ToolDef[] = ([
   { key: 'prop', label: 'Place trees, rocks and ruins', short: 'Props', icon: 'M12 3 6 13h4l-3 6h10l-3-6h4z M12 19v2', hotkey: '' },
   { key: 'pave', label: 'Pave a track or cobbles', short: 'Pave', icon: 'M3 9h18 M3 15h18 M8 9v6 M16 9v6 M12 3v6 M12 15v6', hotkey: '' },
   TOOLS[8],
+  // Marmadas, the scene dresser (dress/): a model that dresses the map, or changes it as asked.
+  { key: 'marmadas', label: 'Ask Marmadas to dress or change the map', short: 'Marmadas', icon: 'M12 2l2.4 5.6L20 8l-4.2 3.9L17 18l-5-3-5 3 1.2-6.1L4 8l5.6-.4z M12 9v3', hotkey: '' },
 ] as ToolDef[]).map((t, n) => ({ ...t, hotkey: String(n + 1) }));
 
 /** The tools for a map of this kind. */
