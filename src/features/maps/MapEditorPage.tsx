@@ -19,7 +19,7 @@ import { ShortcutsMenu, ViewMenu } from './editor/ViewMenu';
 import { useViewSettings } from './editor/viewSettings';
 import { pinName, regionName, riverName, roadName } from './gen/names';
 import { collectEdges } from './gen/pathfind';
-import { mulberry32 } from './gen/prng';
+import { mulberry32 } from '@btkulka/map-engine/core';
 import { describeTile, pathsThrough, pinsAt, regionNameIndex, sameTile, type FogState } from './inspect';
 import { MapSettingsPanel } from './MapSettingsPanel';
 import { SkySettingsPanel } from './SkySettingsPanel';

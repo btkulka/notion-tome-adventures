@@ -18,7 +18,7 @@ import type { BattleContext, BattleGenParams, BattleLayout, BattleZones, Terrain
 import { placeName } from './names';
 import { fbm, limitSlopes, smoothstep } from './overworld';
 import { aStar, NEIGHBORS_8 } from './pathfind';
-import { mulberry32 } from './prng';
+import { mulberry32 } from '@btkulka/map-engine/core';
 
 /** A prop as generated: where it stands (cells, with fractions), which model, how big, turned how far. */
 export interface PropSpec {

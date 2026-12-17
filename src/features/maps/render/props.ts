@@ -6,7 +6,7 @@
  * Models come from the catalog (Blender-built, see scripts/models); a group like
  * 'oak' picks one of its variants per prop.
  */
-import { hash2 } from '../gen/prng';
+import { hash2 } from '@btkulka/map-engine/core';
 import { nearest, type Channels } from './channels';
 import { blendAt, tomeNoise } from './fray';
 import { groundNormal, surfaceOf, waterLevel } from './surface';

@@ -20,7 +20,7 @@
  * Pure and deterministic, so every client draws the same, and testable without WebGL.
  */
 import { createNoise2D } from 'simplex-noise';
-import { mulberry32 } from '../gen/prng';
+import { mulberry32 } from '@btkulka/map-engine/core';
 import { STEP_HEIGHT } from '../constants';
 import { isStairStep } from '../terrain/roadSteps';
 import type { TerrainGrid, TilePoint } from '../types';

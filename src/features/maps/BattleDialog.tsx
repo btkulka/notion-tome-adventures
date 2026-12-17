@@ -7,7 +7,7 @@ import { startingTokens, type FoeLike } from './battle/tokens';
 import { BattlePreview } from './BattlePreview';
 import { BATTLE_SIZES, FEET_PER_CELL } from './constants';
 import { BATTLE_BIOMES, BATTLE_LAYOUTS, battleName, DEFAULT_BATTLE_PARAMS, generateBattlemap } from './gen/battlemap';
-import { randomSeed } from './gen/prng';
+import { randomSeed } from '@btkulka/map-engine/core';
 import { BIOMES } from './terrain/biomes';
 import type { BattleGenParams, BattleLayout, BattleSize, PropObject, TokenObject } from './types';
 import { DRESSER, recordDressing, runDresser } from './dress/run';

@@ -6,7 +6,7 @@
  *
  * Coordinates are scene-local: x counts right and y down from the scene's top-left square.
  */
-import { mulberry32 } from '../gen/prng';
+import { mulberry32 } from '@btkulka/map-engine/core';
 import type { PropObject } from '../types';
 import type { LibraryModel } from '../render/library';
 import { footprintOf, type Board } from './board';

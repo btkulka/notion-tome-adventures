@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_GEN_PARAMS, generateOverworld } from '../gen/overworld';
 import { pinName, regionName, riverName } from '../gen/names';
-import { mulberry32 } from '../gen/prng';
+import { mulberry32 } from '@btkulka/map-engine/core';
 import { describePath, describeTile, regionNameIndex, type InspectContext } from '../inspect';
 import { Biome } from '../terrain/biomes';
 import { createTerrain } from '../terrain/codec';

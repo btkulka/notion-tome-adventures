@@ -13,7 +13,7 @@
  */
 import { createNoise2D, type NoiseFunction2D } from 'simplex-noise';
 import { SEA_STEP, STEP_HEIGHT } from '../constants';
-import { mulberry32 } from '../gen/prng';
+import { mulberry32 } from '@btkulka/map-engine/core';
 import { Biome, isWater } from '../terrain/biomes';
 import { levelOf } from '../terrain/elevation';
 import type { TerrainGrid } from '../types';
