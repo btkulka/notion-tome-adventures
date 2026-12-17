@@ -15,7 +15,8 @@ import type { LandShape, OverworldGenParams, PinType, TerrainGrid, TilePoint } f
 import { MinHeap } from './heap';
 import { labelRegions, labelSpot } from '../terrain/regions';
 import { placeName, regionName, riverName } from './names';
-import { aStar, NEIGHBORS_8 } from './pathfind';
+import { NEIGHBORS_8 } from './pathfind';
+import { layRoads } from './roadNetwork';
 import { mulberry32 } from './prng';
 
 export interface GeneratedSettlement {
@@ -98,19 +99,8 @@ const WATER_FRACTION: Record<LandShape, number> = {
   landlocked: 0,
 };
 
-/** How much a road prefers each biome (lower is easier). Water is impassable. */
-export const ROAD_COST: Partial<Record<BiomeId, number>> = {
-  [Biome.Beach]: 1.2,
-  [Biome.Grassland]: 1,
-  [Biome.Forest]: 1.8,
-  [Biome.Taiga]: 2,
-  [Biome.Jungle]: 3,
-  [Biome.Swamp]: 3.5,
-  [Biome.Desert]: 1.6,
-  [Biome.Hills]: 2.2,
-  [Biome.Mountain]: 6,
-  [Biome.Snow]: 3,
-};
+/** How much a road prefers each biome (lower is easier); the road network prices ground by it. */
+export { ROAD_COST } from './roadNetwork';
 
 /** Land biomes the DM can switch off when generating. Water follows the land shape. */
 export const PICKABLE_BIOMES: BiomeId[] = [
@@ -377,32 +367,10 @@ export function generateOverworld(params: OverworldGenParams): GeneratedOverworl
   // 7. Settlements.
   const settlements = placeSettlements(params, terrain, h, riverTile, isWaterTile, rand);
 
-  // 8. Roads: a minimum spanning tree over settlements, routed with A*.
-  const roads: TilePoint[][] = [];
-  if (params.roads && settlements.length > 1) {
-    const roadTile = new Uint8Array(size);
-    for (const [a, b] of spanningTree(settlements)) {
-      const route = aStar({
-        width: W,
-        height: H,
-        start: [settlements[a].x, settlements[a].y],
-        goal: [settlements[b].x, settlements[b].y],
-        minStepCost: 0.35,
-        stepCost: (from, to, diagonal) => {
-          if (isWaterTile(to)) return Infinity;
-          const base = ROAD_COST[terrain.biomes[to] as BiomeId] ?? 1;
-          let cost = base * (diagonal ? Math.SQRT2 : 1);
-          cost += Math.abs(terrain.heights[to] - terrain.heights[from]) * 0.8;
-          if (riverTile[to] && !riverTile[from]) cost += 3;
-          if (roadTile[to]) cost = Math.max(0.35, cost * 0.35);
-          return cost;
-        },
-      });
-      if (!route) continue; // different landmasses
-      for (const [x, y] of route.path) roadTile[y * W + x] = 1;
-      roads.push(route.path);
-    }
-  }
+  // 8. Roads: one network over the settlements (the map engine's path network),
+  //    nearest the hub first, each road merging into those already laid, with
+  //    bridges over rivers and lakes and stairs up steep steps.
+  const roads: TilePoint[][] = params.roads && settlements.length > 1 ? layRoads(terrain, settlements, riverTile).roads : [];
 
   // 9. Names for the rivers and the larger regions. Drawn last so they never
   // change the land a seed makes.
@@ -609,30 +577,6 @@ function placeSettlements(
     }
     return { x: p.x, y: p.y, pinType, name: placeName(rand, taken) };
   });
-}
-
-/** Prim's minimum spanning tree over straight-line distance. Returns index pairs. */
-function spanningTree(points: { x: number; y: number }[]): [number, number][] {
-  const inTree = new Set<number>([0]);
-  const edges: [number, number][] = [];
-  while (inTree.size < points.length) {
-    let best: [number, number] | null = null;
-    let bestDist = Infinity;
-    for (const a of inTree) {
-      for (let b = 0; b < points.length; b++) {
-        if (inTree.has(b)) continue;
-        const d = Math.hypot(points[a].x - points[b].x, points[a].y - points[b].y);
-        if (d < bestDist) {
-          bestDist = d;
-          best = [a, b];
-        }
-      }
-    }
-    if (!best) break;
-    inTree.add(best[1]);
-    edges.push(best);
-  }
-  return edges;
 }
 
 /** Breadth-first distance (in tiles) to the nearest tile matching `isSource`, capped at `cap`. */

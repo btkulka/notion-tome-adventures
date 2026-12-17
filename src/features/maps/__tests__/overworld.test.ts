@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ELEVATION_PER_STEP, MILES_PER_CELL, SEA_STEP } from '../constants';
 import { DEFAULT_GEN_PARAMS, generateOverworld, PICKABLE_BIOMES } from '../gen/overworld';
+import { MAX_BRIDGE } from '../gen/roadNetwork';
 import { Biome, isWater } from '../terrain/biomes';
 import type { OverworldGenParams } from '../types';
 
@@ -144,7 +145,7 @@ describe('generateOverworld', () => {
     }
   });
 
-  it('places settlements on dry land and connects them by road over land', () => {
+  it('places settlements on dry land and connects them by road, bridging only lakes and rivers', () => {
     const { terrain, settlements, roads } = generateOverworld(params({ seed: 7, landShape: 'landlocked' }));
     const { width: W } = terrain;
     expect(settlements.length).toBeGreaterThan(3);
@@ -155,7 +156,16 @@ describe('generateOverworld', () => {
 
     // A landlocked map is one landmass (lakes aside), so the tree should usually be complete.
     expect(roads.length).toBeGreaterThan(0);
-    for (const road of roads) for (const [x, y] of road) expect(isWater(terrain.biomes[y * W + x])).toBe(false);
+    // Water on a road is a bridge: a lake, never the sea, and never longer than a bridge reaches.
+    for (const road of roads) {
+      let run = 0;
+      for (const [x, y] of road) {
+        const b = terrain.biomes[y * W + x];
+        expect(b === Biome.Ocean || b === Biome.Shallows).toBe(false);
+        run = isWater(b) ? run + 1 : 0;
+        expect(run).toBeLessThanOrEqual(MAX_BRIDGE);
+      }
+    }
   });
 
   it('skips settlements and roads when asked', () => {

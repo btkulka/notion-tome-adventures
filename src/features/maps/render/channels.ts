@@ -13,15 +13,18 @@
  * Rivers widen downstream and where tributaries join, and their water only ever
  * runs downhill: each sample sits a little below its banks and never above the
  * one upstream. The ground is carved into a bed with sloping banks. Roads level
- * the ground across their width, and where one crosses a river it rides a deck
- * above the water instead (a bridge).
+ * the ground across their width, and where one crosses a river or a lake it
+ * rides a deck above the water instead (a bridge). Where a road climbs a steep
+ * step (terrain/roadSteps.ts) its samples are stairs, drawn as stone treads.
  *
  * Pure and deterministic, so every client draws the same, and testable without WebGL.
  */
 import { createNoise2D } from 'simplex-noise';
 import { mulberry32 } from '../gen/prng';
+import { STEP_HEIGHT } from '../constants';
+import { isStairStep } from '../terrain/roadSteps';
 import type { TerrainGrid, TilePoint } from '../types';
-import { surfaceOf, topHeight } from './surface';
+import { bedHeight, surfaceOf, topHeight, waterLevel } from './surface';
 
 export type ChannelKind = 'river' | 'road';
 
@@ -41,8 +44,10 @@ export interface Channel {
   level: number[];
   /** Tiles along the curve from its start. */
   along: number[];
-  /** Road samples that cross a river, on a bridge deck. */
+  /** Road samples that cross a river or a lake, on a bridge deck. */
   bridge: boolean[];
+  /** Road samples on a flight of stairs (between two tiles a steep step apart). */
+  stairs: boolean[];
 }
 
 export interface Channels {
@@ -221,7 +226,14 @@ export function buildChannels(terrain: TerrainGrid, paths: ChannelPath[], still:
         half = curve.x.map(() => ROAD_HALF);
         level = smooth(smooth(bank, 4), 4);
       }
-      list.push({ kind, x: curve.x, y: curve.y, half, level, along, bridge: curve.x.map(() => false) });
+      const stairs = curve.at.map((t) => {
+        if (kind !== 'road') return false;
+        const k = Math.min(cells.length - 2, Math.floor(t));
+        const [ax, ay] = cells[k];
+        const [bx, by] = cells[k + 1];
+        return isStairStep(terrain, ax, ay, bx, by);
+      });
+      list.push({ kind, x: curve.x, y: curve.y, half, level, along, bridge: curve.x.map(() => false), stairs });
     });
   }
 
@@ -238,7 +250,7 @@ export function buildChannels(terrain: TerrainGrid, paths: ChannelPath[], still:
     for (let i = end - 1; i >= 0; i--) c.level[i] = Math.min(c.level[i], c.level[i + 1] + 0.05 * (c.along[i + 1] - c.along[i]));
   }
 
-  // Bridges: road samples over a river's water ride a deck above it; the road ramps up to meet it.
+  // Bridges: road samples over a river's water, or a lake's, ride a deck above it; the road ramps up to meet it.
   for (const c of list) {
     if (c.kind !== 'road') continue;
     let any = false;
@@ -249,6 +261,13 @@ export function buildChannels(terrain: TerrainGrid, paths: ChannelPath[], still:
         c.level[i] = Math.max(c.level[i], r.level + BRIDGE_CLEARANCE);
         any = true;
       }
+      const w = waterLevel(s, c.x[i], c.y[i]) * STEP_HEIGHT;
+      if (!Number.isNaN(w) && bedHeight(s, c.x[i], c.y[i]) < w) {
+        c.bridge[i] = true;
+        c.level[i] = Math.max(c.level[i], w + BRIDGE_CLEARANCE);
+        any = true;
+      }
+      if (c.bridge[i]) c.stairs[i] = false;
     }
     if (!any) continue;
     for (let i = 1; i < c.x.length; i++) c.level[i] = Math.max(c.level[i], c.level[i - 1] - RAMP * (c.along[i] - c.along[i - 1]));
@@ -261,7 +280,7 @@ export function buildChannels(terrain: TerrainGrid, paths: ChannelPath[], still:
     for (const ref of refs) {
       const c = list[Math.floor(ref / 65536)];
       const i = ref % 65536;
-      code = (code * 31 + Math.round(c.half[i] * 997) + Math.round(c.level[i] * 1009) + (c.bridge[i] ? 7 : 0) + c.x.length) % 251;
+      code = (code * 31 + Math.round(c.half[i] * 997) + Math.round(c.level[i] * 1009) + (c.bridge[i] ? 7 : 0) + (c.stairs[i] ? 13 : 0) + c.x.length) % 251;
     }
     ch.signature[cell] = code + 1;
   }

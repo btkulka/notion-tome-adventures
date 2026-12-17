@@ -34,6 +34,7 @@
     "dress:export": "node scripts/dress/export.mjs"
   },
   "dependencies": {
+    "@btkulka/map-engine": "file:../../packages/map-engine",
     "@notionhq/client": "^5.0.0",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",

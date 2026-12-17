@@ -8,7 +8,8 @@
  * the coastline is wherever the ground rises through it; the water shader
  * colours it by depth. Rivers and roads are ribbons along their curves
  * (channels.ts), the ground carved beneath them: water in its bed, roads on
- * level ground, stone decks where roads cross rivers. The map's outer
+ * level ground, stone decks where roads cross rivers and lakes, stone stairs
+ * where they climb a steep step. The map's outer
  * edge drops to an earthen base, like a diorama's plinth. Each vertex remembers
  * its tile so fog can recolour the terrain without rebuilding it.
  *
@@ -62,6 +63,8 @@ const ROAD_LIFT = 0.018;
 const RIVER_LIFT = 0.004;
 /** Bridge deck: thickness under the road, parapet height, and how much wider than the road. */
 const DECK = { thick: 0.06, parapet: 0.035, widen: 1.35 };
+/** Stairs: how much wider than the road the treads are, and how far their sides drop below the lower tread. */
+const STAIR = { widen: 1.25, drop: 0.05 };
 
 /**
  * Quads per cell side: fewer on big maps so the vertex count stays near a quarter
@@ -255,6 +258,10 @@ function addChannel(meshes: TerrainMeshes, terrain: TerrainGrid, c: Channel, n: 
       return { L: [c.x[k] + nx * w, h, c.y[k] + ny * w] as V3, R: [c.x[k] - nx * w, h, c.y[k] - ny * w] as V3 };
     });
     const roadUv = (p: V3): [number, number] => [p[0] / (TOP_REPEAT * 0.4), p[2] / (TOP_REPEAT * 0.4)];
+    if (!bridge && c.stairs[i] && c.stairs[i + 1]) {
+      addTread(meshes, c, i, side, lift, tile);
+      continue;
+    }
     if (!bridge) {
       const top = mesh(meshes, 'road');
       const at = (p: V3) => vertex(top, p, up, roadUv(p), tile);
@@ -282,6 +289,38 @@ function addChannel(meshes: TerrainMeshes, terrain: TerrainGrid, c: Channel, n: 
       triangle(stone, above(p), above(q), qi, tile, sideUv);
       triangle(stone, above(p), qi, pi, tile, sideUv);
     }
+  }
+}
+
+/**
+ * One stone tread of a flight of stairs, for the road segment from sample i to
+ * i + 1: a flat top at the higher end's level, a riser down to the lower end,
+ * and sides dropping below it, so the samples along a steep climb read as steps.
+ */
+function addTread(meshes: TerrainMeshes, c: Channel, i: number, side: (k: number) => [number, number], lift: number, tile: number) {
+  const stone = mesh(meshes, 'bridge');
+  const top = Math.max(c.level[i], c.level[i + 1]) + lift;
+  const low = Math.min(c.level[i], c.level[i + 1]) + lift;
+  const bottom = low - STAIR.drop;
+  const [sx, sy] = side(i);
+  const w = c.half[i] * STAIR.widen;
+  const at = (k: number, h: number, edge: 1 | -1): V3 => [c.x[k] + sx * w * edge, h, c.y[k] + sy * w * edge];
+  const uv = (p: V3): [number, number] => [p[0] / (TOP_REPEAT * 0.4), p[2] / (TOP_REPEAT * 0.4)];
+  const sideUv = (p: V3): [number, number] => [(p[0] + p[2]) / 1.5, p[1] / 1.5];
+  // The top.
+  triangle(stone, at(i, top, 1), at(i, top, -1), at(i + 1, top, -1), tile, uv);
+  triangle(stone, at(i, top, 1), at(i + 1, top, -1), at(i + 1, top, 1), tile, uv);
+  // The riser, on whichever end is lower, facing down the flight.
+  const lowEnd = c.level[i] <= c.level[i + 1] ? i : i + 1;
+  const other = lowEnd === i ? i + 1 : i;
+  const down: V3 = [c.x[lowEnd] - c.x[other], 0, c.y[lowEnd] - c.y[other]];
+  triangle(stone, at(lowEnd, top, 1), at(lowEnd, top, -1), at(lowEnd, bottom, -1), tile, sideUv, down);
+  triangle(stone, at(lowEnd, top, 1), at(lowEnd, bottom, -1), at(lowEnd, bottom, 1), tile, sideUv, down);
+  // The sides.
+  for (const edge of [1, -1] as const) {
+    const out: V3 = [sx * edge, 0, sy * edge];
+    triangle(stone, at(i, top, edge), at(i + 1, top, edge), at(i + 1, bottom, edge), tile, sideUv, out);
+    triangle(stone, at(i, top, edge), at(i + 1, bottom, edge), at(i, bottom, edge), tile, sideUv, out);
   }
 }
 
