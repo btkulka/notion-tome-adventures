@@ -2,6 +2,7 @@
 // board and its tools, and sends each turn of a scene's conversation here, where the key is kept and
 // Sonnet is called. Only a campaign's DM may ask.
 import { Hono } from 'hono';
+import { anthropicMessages, type AnthropicMessage } from '@btkulka/llm-kit/anthropic';
 import { currentUser, HttpError, requireCampaignDm } from '../access';
 import type { AppEnv } from '../types';
 
@@ -31,14 +32,17 @@ export const dressRoutes = new Hono<AppEnv>()
   const key = c.env.ANTHROPIC_API_KEY;
   if (!key) throw new HttpError(500, 'ANTHROPIC_API_KEY is not set for the Worker (add it to .dev.vars, or wrangler secret put)');
 
-  const res = await fetch(`${c.env.ANTHROPIC_API_BASE ?? 'https://api.anthropic.com'}/v1/messages`, {
-    method: 'POST',
-    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 2000, temperature: 0.7, system, messages, ...(Array.isArray(tools) && tools.length ? { tools } : {}) }),
+  // attempts: 1 fails fast, as the bare fetch did: the browser's dresser falls back on its own when a scene's call fails.
+  const r = await anthropicMessages(
+    { apiKey: key, baseUrl: c.env.ANTHROPIC_API_BASE, attempts: 1 },
+    { model: MODEL, maxTokens: 2000, temperature: 0.7, system, messages: messages as AnthropicMessage[], tools: Array.isArray(tools) ? tools : undefined },
+  ).catch((e: unknown) => {
+    // An HTTP failure reads as it did before llm-kit (the /anthropic entry doesn't export LlmError, so by its fields).
+    const { kind, status, body } = (e ?? {}) as { kind?: string; status?: number; body?: string };
+    if (kind === 'http') throw new HttpError(502, `Anthropic answered ${status}: ${(body ?? '').slice(0, 200)}`);
+    throw e;
   });
-  if (!res.ok) throw new HttpError(502, `Anthropic answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  const data = (await res.json()) as { content?: unknown[]; stop_reason?: string };
-  return c.json({ content: data.content ?? [], stop_reason: data.stop_reason ?? 'end_turn' });
+  return c.json({ content: r.content, stop_reason: r.stopReason ?? 'end_turn' });
 })
 
   // The training record (migrations/0009_dress_runs.sql): a dressing as it was committed.
