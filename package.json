@@ -93,6 +93,7 @@
     "zustand": "^5.0.16"
   },
   "devDependencies": {
+    "@btkulka/proc-kit": "file:../../packages/proc-kit",
     "@btkulka/runpod-client": "file:../../packages/runpod-client",
     "@btkulka/trellis-client": "file:../../packages/trellis-client",
     "@cloudflare/workers-types": "^5.20261102.1",
