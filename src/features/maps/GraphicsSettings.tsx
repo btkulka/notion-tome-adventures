@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MODEL_DETAILS, useModelDetail, useRenderQuality } from './render/quality';
+import { useMapAmbience } from './render/ambience';
 
 function Steps<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly T[]; onChange: (v: T) => void }) {
   return (
@@ -13,12 +14,13 @@ function Steps<T extends string>({ label, value, options, onChange }: { label: s
 
 /**
  * Per-browser graphics steps: model detail (which prop GLB loads) and render
- * sharpness. Models start at Medium and render at High; the lower steps are
+ * sharpness, and the map's ambient sound (render/ambience.ts). Models start at Medium and render at High; the lower steps are
  * there for slower machines.
  */
 export function GraphicsSettings() {
   const [detail, setDetail] = useModelDetail();
   const [quality, setQuality] = useRenderQuality();
+  const [ambience, setAmbience] = useMapAmbience();
   return (
     <div className="flex flex-col gap-2.5">
       <span className="t-label">Models</span>
@@ -32,6 +34,9 @@ export function GraphicsSettings() {
       <span className="t-label mt-1">Render</span>
       <Steps label="Render quality" value={quality} options={['standard', 'high'] as const} onChange={setQuality} />
       <span className="t-small text-[12.5px]">High draws at twice the screen's sharpness and steps down by itself if this machine can't keep up.</span>
+      <span className="t-label mt-1">Ambience</span>
+      <Steps label="Ambient sound" value={ambience ? 'on' : 'off'} options={['on', 'off'] as const} onChange={(v) => setAmbience(v === 'on')} />
+      <span className="t-small text-[12.5px]">The land under your view, quietly, on this device only: birds and crickets in the woods, water, wind, a village nearby.</span>
     </div>
   );
 }

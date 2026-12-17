@@ -21,6 +21,7 @@ import { LibraryProps } from './LibraryModels';
 import { GroundDetail } from './GroundDetail';
 import { BattleLights, type HeroLight } from './BattleLights';
 import { isLibraryModel, useLibrary } from './library';
+import { MapAmbience } from './MapAmbience';
 import { Tokens } from './Tokens';
 import { dprFor, useRenderQuality } from './quality';
 import { SkyRig } from './SkyRig';
@@ -478,6 +479,8 @@ export function MapView(props: MapViewProps) {
         {traces && <PathTraces terrain={terrain} traces={traces} />}
         {route && <RouteLine terrain={terrain} path={route} stops={routeStops} color={routeColor} />}
         <Pings terrain={terrain} pings={pings} />
+        {/* The land's own sound under the view, on this device only. */}
+        <MapAmbience terrain={terrain} pins={extras.sites} />
       </Canvas>
       {!loaded && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">

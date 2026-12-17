@@ -16,6 +16,8 @@
  * give the same lights and emitters in the same order on every client.
  */
 import type { LightSource } from '@btkulka/map-engine/fx';
+import { Biome } from '../terrain/biomes';
+import type { TerrainGrid } from '../types';
 import chimneyTable from './chimneys.json';
 import type { Placement, PropPlacements } from './props';
 
@@ -166,4 +168,31 @@ export function chimneyEmitters(placements: PropPlacements, opts: { share?: numb
     }
   }
   return out;
+}
+
+/** How much each biome shows fireflies (woods at night) and snow (0 = none). Tile biomes, terrain/biomes.ts. */
+export const FIREFLY_BIOMES: Readonly<Partial<Record<number, number>>> = { [Biome.Forest]: 1, [Biome.Jungle]: 1, [Biome.Swamp]: 0.9, [Biome.Taiga]: 0.45 };
+export const SNOW_BIOMES: Readonly<Partial<Record<number, number>>> = { [Biome.Snow]: 1, [Biome.Taiga]: 0.35, [Biome.Mountain]: 0.5 };
+
+/**
+ * A mote mask for world (x, z): the biome weight of the tile under it, 0 off the
+ * map and on tiles `hiddenTile` says the viewer has never seen (player fog).
+ */
+export function moteMask(terrain: Pick<TerrainGrid, 'width' | 'height' | 'biomes'>, weights: Readonly<Partial<Record<number, number>>>, hiddenTile?: (tile: number) => boolean): (x: number, z: number) => number {
+  const { width: W, height: H, biomes } = terrain;
+  return (x, z) => {
+    const tx = Math.floor(x);
+    const ty = Math.floor(z);
+    if (tx < 0 || ty < 0 || tx >= W || ty >= H) return 0;
+    const i = ty * W + tx;
+    if (hiddenTile?.(i)) return 0;
+    return weights[biomes[i]] ?? 0;
+  };
+}
+
+/** How many tiles of the map would show these motes at all (weight over 0): none, and they aren't made. */
+export function moteTiles(terrain: Pick<TerrainGrid, 'biomes'>, weights: Readonly<Partial<Record<number, number>>>): number {
+  let n = 0;
+  for (let i = 0; i < terrain.biomes.length; i++) if ((weights[terrain.biomes[i]] ?? 0) > 0) n++;
+  return n;
 }

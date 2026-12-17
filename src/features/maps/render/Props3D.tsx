@@ -328,7 +328,7 @@ export function Props3D({
   return (
     <>
       <primitive object={state.current.root} />
-      <OverworldFx placements={fxProps} fade={fade} fogMode={fogMode} visible={visible} minis={minis} />
+      <OverworldFx terrain={terrain} seed={seed} placements={fxProps} fade={fade} fogMode={fogMode} visible={visible} minis={minis} />
     </>
   );
 }

@@ -2,9 +2,10 @@
  * The overworld after dark and in the wind (map-engine wave 4): settlements glow at
  * night (a warm halo and a pool of light at every building, lamp glows round it, a
  * few real lights near the middle of the view), camp fires burn, the arcane
- * landmarks shine faintly all day, and chimneys smoke. Sources and emitters come
- * from fxSources.ts; drawing is `@btkulka/map-engine/fx` (createLightRig,
- * createSmoke), ticked here.
+ * landmarks shine faintly all day, chimneys smoke (wave 4); fireflies drift over the
+ * woods after dark and snow falls over snowfields (wave 5, MOTES). Sources, emitters
+ * and masks come from fxSources.ts; drawing is `@btkulka/map-engine/fx`
+ * (createLightRig, createSmoke, createMotes), ticked here.
  *
  * The engine's `/react` wrappers are built against React 19 and R3F 9, Tome runs
  * React 18 and R3F 8, so Tome drives the plain fx objects from its own useFrame.
@@ -20,9 +21,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { createLightRig, createSmoke, type LightRig, type Smoke } from '@btkulka/map-engine/fx';
+import { createLightRig, createMotes, createSmoke, type LightRig, type Motes, type Smoke } from '@btkulka/map-engine/fx';
+import type { TerrainGrid } from '../types';
 import { weatherUniforms } from './clouds';
-import { chimneyEmitters, CHIMNEYS, settlementLights, type Hidden } from './fxSources';
+import { chimneyEmitters, CHIMNEYS, FIREFLY_BIOMES, moteMask, moteTiles, settlementLights, SNOW_BIOMES, type Hidden } from './fxSources';
+import { groundHeight } from './geometry';
 import { propUniforms, type PropMini } from './models';
 import type { PropPlacements } from './props';
 import { useRenderQuality } from './quality';
@@ -55,6 +58,19 @@ const GAINS = {
 /** Smoke at the map's scale (a house is a tenth of a tile; Starfall's defaults are for a house a tile wide). */
 const SMOKE = { life: 5, rise: 0.38, drift: 0.32, r0: 0.012, r1: 0.075, peak: 0.42 };
 
+/**
+ * Motes (the engine's Stillfall flow field) round the middle of the view: fireflies
+ * over woods after dark, snow over snowfields and high ground all day. Sized for the
+ * map: a firefly about half a house across, the box about the view at a close zoom
+ * (14 tiles each way), the flow field's eddies a quarter tile (unit 0.01). Standard
+ * has fewer. `lift` keeps them off the ground (fireflies hang round the treetops).
+ */
+const MOTES = {
+  fireflies: { biomes: FIREFLY_BIOMES, high: 420, standard: 160, radius: 14, height: 0.55, pointSize: 0.018, lift: 0.12, dayKeep: 0 },
+  snow: { biomes: SNOW_BIOMES, high: 700, standard: 260, radius: 14, height: 1.6, pointSize: 0.012, lift: 0.02, dayKeep: 1 },
+} as const;
+const MOTE_UNIT = 0.01;
+
 const night = () => propUniforms.uNightGlow.value;
 
 const down = new THREE.Vector3(0, -1, 0);
@@ -77,12 +93,16 @@ function miniSpots(mini: PropMini, spots: readonly (readonly [number, number, nu
 }
 
 export function OverworldFx({
+  terrain,
+  seed,
   placements,
   fade,
   fogMode,
   visible = true,
   minis,
 }: {
+  terrain: TerrainGrid;
+  seed: number;
   placements: PropPlacements;
   fade: Float32Array | null;
   fogMode: FogMode;
@@ -154,6 +174,45 @@ export function OverworldFx({
     };
   }, [scene, emitters, high]);
 
+  // Motes. The mask and ground read refs, so fog moving doesn't rebuild them (the flow keeps going).
+  const moteLook = useRef<{ terrain: TerrainGrid; hiddenTile: (tile: number) => boolean }>({ terrain, hiddenTile: () => false });
+  moteLook.current = { terrain, hiddenTile: fogMode === 'player' && fade ? (i: number) => fade[i] >= 0.999 : () => false };
+  const motes = useRef<Motes[]>([]);
+  const fireflyLand = useMemo(() => moteTiles(terrain, FIREFLY_BIOMES) > 0, [terrain]);
+  const snowLand = useMemo(() => moteTiles(terrain, SNOW_BIOMES) > 0, [terrain]);
+  useEffect(() => {
+    const made: Motes[] = [];
+    for (const kind of ['fireflies', 'snow'] as const) {
+      const m = MOTES[kind];
+      if (!(kind === 'snow' ? snowLand : fireflyLand)) continue;
+      let cached: { terrain: TerrainGrid; mask: (x: number, z: number) => number } | null = null;
+      made.push(
+        createMotes(scene, {
+          kind,
+          seed: seed + (kind === 'snow' ? 7 : 3),
+          count: high ? m.high : m.standard,
+          unit: MOTE_UNIT,
+          radius: m.radius,
+          height: m.height,
+          pointSize: m.pointSize,
+          dayKeep: m.dayKeep,
+          groundAt: (x, z) => groundHeight(moteLook.current.terrain, x, z) + m.lift,
+          mask: (x, z) => {
+            const t = moteLook.current.terrain;
+            if (cached?.terrain !== t) cached = { terrain: t, mask: moteMask(t, m.biomes, (i) => moteLook.current.hiddenTile(i)) };
+            return cached.mask(x, z);
+          },
+        })
+      );
+    }
+    motes.current = made;
+    return () => {
+      made.forEach((m) => m.dispose());
+      motes.current = [];
+    };
+    // Rebuilt when the map gains or loses woods or snow, not on every edit.
+  }, [scene, high, seed, fireflyLand, snowLand]);
+
   // The real lights gather round the point at the middle of the view, a tile up (about the ground's height).
   const focus = useMemo(() => new THREE.Vector3(), []);
   const dir = useMemo(() => new THREE.Vector3(), []);
@@ -170,6 +229,10 @@ export function OverworldFx({
         r.main.update(focus, n, state.clock.elapsedTime);
         r.lamps.update(focus, n, state.clock.elapsedTime);
       }
+    }
+    for (const m of motes.current) {
+      m.points.visible = visible;
+      if (visible) m.update(Math.min(dt, 0.1), focus, n);
     }
     const s = smoke.current;
     if (s) {
