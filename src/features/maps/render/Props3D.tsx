@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { PinType, PropObject, TerrainGrid } from '../types';
@@ -8,6 +8,9 @@ import { propMaterial, propMaterialFar, usePropGeometry, usePropMinis, type Prop
 import { placePropsInBlocks, placeStoredProps, type Placement, type PropOptions, type PropPlacements } from './props';
 import { canBuildInBackground, IN_PLACE_CHUNKS, placePropsInBackground } from './workers';
 import { fogTint, type FogMode } from './tint';
+import { FX_PROP } from './fxSources';
+import { OverworldFx } from './OverworldFx';
+import { swayDepthFor, swayMaterialFor, swayMini, useSwayClock } from './treeSway';
 
 /** Below this zoom (pixels per tile) every prop draws its far version. */
 const FAR_ZOOM = 30;
@@ -40,10 +43,15 @@ function buildBatches(placements: PropPlacements, geometry: (name: string) => TH
     // low-poly versions (hundreds of them), but settlements and landmarks, a handful at their pins, stay minis.
     const mini = far && !PIN_PROP.test(name) ? undefined : minis?.get(name);
     const geo = mini ? mini.geometry : far ? geometry(farName(name as keyof PropPlacements)) ?? hi : hi;
-    const mesh = new THREE.InstancedMesh(geo, mini ? mini.material : far ? propMaterialFar : propMaterial, items.length);
+    // Trees and reeds sway in the wind on their own copies of the prop material (treeSway.ts).
+    if (mini) swayMini(name, mini.material);
+    const material = mini ? mini.material : swayMaterialFor(name, far) ?? (far ? propMaterialFar : propMaterial);
+    const mesh = new THREE.InstancedMesh(geo, material, items.length);
     mesh.raycast = () => {};
-    // Props stand in the sun's shadows and cast their own (when shadows are on; see SkyRig).
+    // Props stand in the sun's shadows and cast their own (when shadows are on; see SkyRig); a swaying one's shadow sways.
     mesh.castShadow = mesh.receiveShadow = true;
+    const depth = swayDepthFor(name);
+    if (depth) mesh.customDepthMaterial = depth;
     group.add(mesh);
     batches.push({ mesh, items });
   }
@@ -106,6 +114,7 @@ export function PlacedProps({
   const built = useRef<Built | null>(null);
   const look = useRef({ fade, fogMode });
   look.current = { fade, fogMode };
+  useSwayClock();
 
   useLayoutEffect(() => {
     const next = buildBatches(placeStoredProps(terrain, props), geometry, false, minis);
@@ -171,6 +180,24 @@ export function Props3D({
   }
   const look = useRef({ fade, fogMode });
   look.current = { fade, fogMode };
+  useSwayClock();
+
+  // The settlements, camps and arcane landmarks among the placements, for their night lights and smoke.
+  const [fxProps, setFxProps] = useState<PropPlacements>({});
+  const fxKey = useRef('');
+  const publishFx = () => {
+    const merged: PropPlacements = {};
+    const ids = [...state.current!.placements.keys()].sort((a, b) => a - b);
+    for (const id of ids) {
+      for (const [name, items] of Object.entries(state.current!.placements.get(id)!)) {
+        if (FX_PROP.test(name) && items?.length) (merged[name as keyof PropPlacements] ??= []).push(...items);
+      }
+    }
+    const key = JSON.stringify(merged);
+    if (key === fxKey.current) return;
+    fxKey.current = key;
+    setFxProps(merged);
+  };
 
   useLayoutEffect(() => {
     const s = state.current!;
@@ -260,6 +287,7 @@ export function Props3D({
         fresh.push(...built.batches);
       }
       dress(fresh, look.current.fade, look.current.fogMode);
+      publishFx();
     }
   }, [terrain, seed, options, geometry, minis]);
 
@@ -297,5 +325,10 @@ export function Props3D({
     s.root.visible = visible;
   });
 
-  return <primitive object={state.current.root} />;
+  return (
+    <>
+      <primitive object={state.current.root} />
+      <OverworldFx placements={fxProps} fade={fade} fogMode={fogMode} visible={visible} minis={minis} />
+    </>
+  );
 }

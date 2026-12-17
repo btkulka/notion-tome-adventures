@@ -98,8 +98,11 @@ if (tomeGlow == ${WINDOW}) totalEmissiveRadiance += vec3(1.0, 0.58, 0.24) * 1.6 
 if (tomeGlow == ${ARCANE}) totalEmissiveRadiance += vec3(0.42, 0.78, 1.0) * (0.45 + 1.35 * uNightGlow);
 `;
 
-/** Colour is baked into the models and form comes from their facets, so every prop shares a material: patterned near, plain far. */
-function propMaterialWith(patterned: boolean) {
+/**
+ * Colour is baked into the models and form comes from their facets, so every prop shares a material: patterned near, plain far.
+ * Swaying trees take their own copies (treeSway.ts), so the wind doesn't move the houses.
+ */
+export function propMaterialWith(patterned: boolean) {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: new THREE.Color(PROP_EXPOSURE, PROP_EXPOSURE, PROP_EXPOSURE) });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, propUniforms);

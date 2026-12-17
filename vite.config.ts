@@ -50,6 +50,9 @@ export default defineConfig(({ mode }) => ({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+    // @btkulka/map-engine is linked from D:/source/packages, whose own node_modules has three too:
+    // one copy, Tome's, for the whole app (its fx objects go into Tome's scenes).
+    dedupe: ["three"],
   },
   optimizeDeps: {
     exclude: [],
