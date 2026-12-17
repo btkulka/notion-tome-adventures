@@ -16,6 +16,7 @@ import { DIRECTIONS } from '../terrain/roads';
 import type { PinType, PropObject, TerrainGrid } from '../types';
 import { MODEL_NAMES, variantsOf, type ModelName } from './catalog';
 import { groundHeight, type TileBounds } from './geometry';
+import { KIND_MODELS, placeEcology, STONE_KINDS, type EcologyKind } from './ecology';
 
 export interface Placement {
   x: number;
@@ -44,8 +45,10 @@ interface Scatter {
   when?: (near: (biome: BiomeId) => boolean) => boolean;
 }
 
+// Boulders on open ground, reeds on banks, deadwood at forest edges and scree at a mountain's foot come
+// from the ecology rules (render/ecology.ts), where they would lie; the scatter here is by biome alone.
 const SCATTER: Partial<Record<BiomeId, Scatter[]>> = {
-  [Biome.Grassland]: [{ group: 'shrub', perTile: 0.6 }, { group: 'oak', perTile: 0.22 }, { group: 'boulder', perTile: 0.1 }],
+  [Biome.Grassland]: [{ group: 'shrub', perTile: 0.6 }, { group: 'oak', perTile: 0.22 }],
   [Biome.Forest]: [
     { group: 'oak', perTile: 2.6 }, { group: 'fir', perTile: 0.4 }, { group: 'fern', perTile: 0.5 },
     { group: 'shrub', perTile: 0.4 }, { group: 'mossrock', perTile: 0.1 },
@@ -59,7 +62,7 @@ const SCATTER: Partial<Record<BiomeId, Scatter[]>> = {
     // Palms only on warm coasts.
     { group: 'palm', perTile: 0.3, when: (near) => near(Biome.Jungle) || near(Biome.Desert) },
   ],
-  [Biome.Hills]: [{ group: 'boulder', perTile: 0.5 }, { group: 'shrub', perTile: 0.5 }, { group: 'oak', perTile: 0.18 }],
+  [Biome.Hills]: [{ group: 'boulder', perTile: 0.15 }, { group: 'shrub', perTile: 0.5 }, { group: 'oak', perTile: 0.18 }],
   [Biome.Mountain]: [{ group: 'crag', perTile: 0.7 }, { group: 'pine', perTile: 0.45 }],
   [Biome.Snow]: [{ group: 'snowfir', perTile: 0.35 }, { group: 'icerock', perTile: 0.3 }],
 };
@@ -316,6 +319,46 @@ export function placePropsInBlocks(terrain: TerrainGrid, seed: number, options: 
     }
   }
 
+  // 3b. Where things would grow (render/ecology.ts): reeds on banks, deadwood at forest edges, boulders on
+  //     slopes, scree at a mountain's foot. Placed across the whole map (clusters spill over chunk edges),
+  //     kept to the blocks by `put`, off carved roads and rivers like the scatter; the scatter then keeps
+  //     its spots clear of them.
+  const ecoSpots = new Map<number, [number, number][]>();
+  /** Tiles with an ecology prop on them or a neighbour, so the scatter only looks where one might be. */
+  const ecoNear = new Uint8Array(W * H);
+  const settlementTiles = (options.sites ?? []).filter((s) => isSettlement(s.pinType) && inside(s.x, s.y)).map((s) => s.y * W + s.x);
+  for (const p of placeEcology(terrain, seed, { roads, rivers, reserved: occupied, settlements: settlementTiles })) {
+    const fx = p.x + 0.5;
+    const fy = p.y + 0.5;
+    const tile = p.ty * W + p.tx;
+    const stone = STONE_KINDS.has(p.kind);
+    // Reeds may stand in the shallows at a shore's edge; the rest stay above the water.
+    const wl = waterLevel(surface, fx, fy);
+    if (p.kind !== 'reeds' && !Number.isNaN(wl) && groundHeight(terrain, fx, fy, channels) <= wl * STEP_HEIGHT + 0.005) continue;
+    if (channels) {
+      const r = nearest(channels, 'river', fx, fy);
+      if (r && r.d < r.half + CHANNEL_CLEARANCE) continue;
+      const q = nearest(channels, 'road', fx, fy);
+      if (q && q.d < q.half + CHANNEL_CLEARANCE) continue;
+    }
+    if (!stone && groundNormal(surface, fx, fy)[1] < STEEP_NORMAL_Y) continue;
+    const variants = variantsOf(KIND_MODELS[p.kind as EcologyKind]);
+    const name = variants[Math.floor(hash2(Math.floor(fx * 1024), Math.floor(fy * 1024), seed + 4111) * variants.length)];
+    put(name, fx, fy, tile, p.scale, p.yaw);
+    const spots = ecoSpots.get(tile);
+    if (spots) spots.push([fx, fy]);
+    else ecoSpots.set(tile, [[fx, fy]]);
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (inside(p.tx + dx, p.ty + dy)) ecoNear[(p.ty + dy) * W + p.tx + dx] = 1;
+  }
+  /** Whether an ecology prop stands within `r` tiles of (fx, fy) on tile (x, y) or its neighbours. */
+  const nearEco = (x: number, y: number, fx: number, fy: number, r: number) => {
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!inside(x + dx, y + dy)) continue;
+      for (const [ex, ey] of ecoSpots.get((y + dy) * W + x + dx) ?? []) if (Math.hypot(ex - fx, ey - fy) < r) return true;
+    }
+    return false;
+  };
+
   // 4. Trees, rocks and undergrowth, spread by density, inside the blocks only. Each tile has
   //    SPOTS × SPOTS jittered spots; a spot takes the biome the ground shader shows there (render/fray.ts),
   //    so props thin out across biome edges where the textures blend. Forests clump around clearings,
@@ -356,6 +399,8 @@ export function placePropsInBlocks(terrain: TerrainGrid, seed: number, options: 
           weight = 1;
         }
         if (isWater(biome)) continue;
+        // Not on top of a reed bed, a boulder or a fallen snag.
+        if (ecoNear[i] && nearEco(x, y, fx, fy, 0.2)) continue;
         // Not under water (a shore's edge), not on a road or river.
         const wl = waterLevel(surface, fx, fy);
         if (!Number.isNaN(wl) && groundHeight(terrain, fx, fy, channels) <= wl * STEP_HEIGHT + 0.005) continue;
