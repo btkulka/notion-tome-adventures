@@ -26,6 +26,7 @@
     "notion:apply:remote": "wrangler d1 execute tome --remote --file .notion-export/import.sql",
     "discord:register": "vite-node scripts/discord/register.ts --",
     "quest:check": "node scripts/quest/check-spine.mjs",
+    "storyboard:check": "node scripts/storyboard/check.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "fix:alignments": "node scripts/debug/debug-fix-alignments.js",
@@ -34,6 +35,7 @@
     "dress:export": "node scripts/dress/export.mjs"
   },
   "dependencies": {
+    "@btkulka/gemini-client": "file:../../packages/gemini-client",
     "@btkulka/map-engine": "file:../../packages/map-engine",
     "@notionhq/client": "^5.0.0",
     "@radix-ui/react-accordion": "^1.2.11",
@@ -66,6 +68,7 @@
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
     "@tanstack/react-query": "^5.83.0",
+    "@xyflow/react": "^13.1.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",

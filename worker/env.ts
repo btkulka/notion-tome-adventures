@@ -27,6 +27,8 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   /** Where to reach Anthropic instead of api.anthropic.com, for tests. Never set in production. */
   ANTHROPIC_API_BASE?: string;
+  /** Draws storyboard portraits and backdrops with Nano Banana Pro (worker/api/storyboards.ts). Without it, pictures are uploaded or linked. */
+  GEMINI_API_KEY?: string;
 
   VERBOSE_LOGGING?: string;
 }

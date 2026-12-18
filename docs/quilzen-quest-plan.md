@@ -23,9 +23,9 @@ sessions, so each session should leave it true.
 
 Things a new session would not guess:
 
-- `migrations/0008_quests.sql` has not been applied to any real database, local or
-  remote, so it has been edited in place as the build grew. Once it is applied
-  anywhere, changes go in a new migration.
+- `migrations/0008_quests.sql` was edited in place as the build grew, but it has since
+  been applied to the local database (found on 2026-12-17, when 0010 was applied after
+  it), so changes to the quest tables now go in a new migration.
 - Nothing here has met the real Discord or the real D&D Beyond yet. Step 0 (deploy,
   the bot, the endpoint address) is Ben's to do, and the first real run will find
   things the stand-ins could not.

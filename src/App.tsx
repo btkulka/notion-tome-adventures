@@ -63,14 +63,17 @@ const CampaignPage = lazyRoute(() => import("@/features/suite/CampaignPage"));
 const SettingsPage = lazyRoute(() => import("@/features/settings/SettingsPage"));
 const DatabasePage = lazyRoute(() => import("@/features/database/DatabasePage"));
 const TreasurePage = lazyRoute(() => import("@/features/tools/TreasurePage"));
+const StoryboardsPage = lazyRoute(() => import("@/features/storyboard/StoryboardsPage"));
+const PagesPage = lazyRoute(() => import("@/features/storyboard/PagesPage"));
 
 /** What the first screen at a path needs, fetched while the session check is out. */
 function firstScreen(path: string) {
   if (path === "/login") return [LoginPage];
   if (path.startsWith("/join/")) return [JoinPage];
-  if (path.startsWith("/play/")) return path.endsWith("/characters") ? [CharactersPage] : [PlayerPage];
+  if (path.startsWith("/play/")) return path.endsWith("/characters") ? [CharactersPage] : path.endsWith("/pages") ? [PagesPage] : [PlayerPage];
   const suite: [string, { preload: () => Promise<unknown> }][] = [
     ["/table", DmTablePage],
+    ["/storyboards", StoryboardsPage],
     ["/tools/encounters", Index],
     ["/generate", Index],
     ["/tools/treasure", TreasurePage],
@@ -87,7 +90,7 @@ function firstScreen(path: string) {
 
 const ALL_ROUTES = [
   Index, LoginPage, JoinPage, HomeRedirect, SuiteShell, MapLibraryPage, MapEditorPage, DmTablePage,
-  PlayerPage, CharactersPage, CampaignPage, SettingsPage, DatabasePage, TreasurePage,
+  PlayerPage, CharactersPage, CampaignPage, SettingsPage, DatabasePage, TreasurePage, StoryboardsPage, PagesPage,
 ];
 
 const ignore = () => undefined;
@@ -150,8 +153,10 @@ const App = () => {
                   <Route path="/" element={<RequireAuth><HomeRedirect /></RequireAuth>} />
                   <Route path="/play/:campaignId" element={<RequireAuth><PlayerPage /></RequireAuth>} />
                   <Route path="/play/:campaignId/characters" element={<RequireAuth><CharactersPage /></RequireAuth>} />
+                  <Route path="/play/:campaignId/pages" element={<RequireAuth><PagesPage /></RequireAuth>} />
                   <Route element={<RequireDm><SuiteShell /></RequireDm>}>
                     <Route path="/table" element={<DmTablePage />} />
+                    <Route path="/storyboards" element={<StoryboardsPage />} />
                     <Route path="/tools/encounters" element={<Index />} />
                     <Route path="/tools/treasure" element={<TreasurePage />} />
                     <Route path="/generate" element={<Navigate to="/tools/encounters" replace />} />

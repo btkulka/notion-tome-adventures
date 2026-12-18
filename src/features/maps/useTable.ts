@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { keepAcrossHmr } from '@/lib/hmr';
 import type { JukeboxCommand, JukeboxState, SoundRef } from '@/features/sound/jukebox';
+import type { StoryCommand, StoryView } from '@/features/storyboard/story';
 import type { LiveSession, MapObject } from './types';
 import type { CameraPose } from './render/CameraRig';
 
@@ -21,14 +22,19 @@ export type TableMessage =
   | { type: 'fog'; mapId: string; explored: string }
   | { type: 'map'; mapId: string; version: number }
   | { type: 'jukebox'; state: JukeboxState; now: number }
-  | { type: 'sfx'; id: string; sound: SoundRef; volume: number };
+  | { type: 'sfx'; id: string; sound: SoundRef; volume: number }
+  /** The storyboard on screen. Only the DM's copy carries the script and hidden widgets. */
+  | { type: 'story'; view: StoryView | null }
+  /** A storyboard or page was saved; open copies reload. */
+  | { type: 'storyboard'; id: string; version: number };
 
 /** What a browser may send. The table ignores the DM-only ones from players. */
 export type TableSend =
   | { type: 'ping'; x: number; y: number }
   | { type: 'pull'; camera: CameraPose }
   | { type: 'jukebox'; command: JukeboxCommand }
-  | { type: 'sfx'; sound: SoundRef; volume?: number };
+  | { type: 'sfx'; sound: SoundRef; volume?: number }
+  | { type: 'story'; command: StoryCommand };
 
 interface Snapshot {
   connected: boolean;
@@ -36,9 +42,10 @@ interface Snapshot {
   opened: boolean;
   people: Seat[];
   jukebox: JukeboxState | null;
+  story: StoryView | null;
 }
 
-const EMPTY: Snapshot = { connected: false, opened: false, people: [], jukebox: null };
+const EMPTY: Snapshot = { connected: false, opened: false, people: [], jukebox: null, story: null };
 /** After the last user lets go, the socket stays open this long in case another picks it up (a route change). */
 const LINGER_MS = 1500;
 const CLOCK_SYNC_AT = [0, 800, 2500];
@@ -131,6 +138,7 @@ class Connection {
         if (this.bestRtt === Infinity) this.offset = msg.now - Date.now();
         this.patch({ jukebox: msg.state });
       }
+      if (msg.type === 'story') this.patch({ story: msg.view });
       for (const fn of this.listeners) fn(msg);
     };
     ws.onclose = () => {
@@ -209,6 +217,7 @@ export function useTable(campaignId: string | null | undefined, onMessage?: (msg
     connecting: !snap.connected && !snap.opened,
     people: snap.people,
     jukebox: snap.jukebox,
+    story: snap.story,
     send,
     serverNow,
   };

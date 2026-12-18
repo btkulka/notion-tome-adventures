@@ -23,6 +23,7 @@ import { useTable, type Seat, type TableMessage } from '@/features/maps/useTable
 import type { LiveSession, MapDoc, MapObject, PinObject, TilePoint } from '@/features/maps/types';
 import { PlayerSoundPrompt, PlayerSoundRow } from '@/features/sound/PlayerSound';
 import { TableAudioProvider } from '@/features/sound/TableAudio';
+import { PlayerStory } from '@/features/storyboard/TableStory';
 import hero from '@/assets/dnd-hero-banner.jpg';
 
 const PING_COLORS = ['#557FBF', '#5A9A6A', '#8D6FBF', '#C27838', '#D6CFBE'];
@@ -303,7 +304,11 @@ function PlayerTable({ campaignId }: { campaignId: string }) {
         <PlayerSoundRow />
       </div>
 
-      <PlayerSoundPrompt className={`absolute left-1/2 -translate-x-1/2 z-10 ${pulled || marking ? 'top-[160px]' : 'top-[104px]'}`} />
+      <PlayerSoundPrompt className={`absolute left-1/2 -translate-x-1/2 z-40 ${pulled || marking ? 'top-[160px]' : 'top-[104px]'}`} />
+
+      <Link to={`/play/${encodeURIComponent(campaignId)}/pages`} className="t-btn t-overlay absolute right-3.5 bottom-6 sm:right-5 h-11 z-10">Pages</Link>
+
+      {table.story && <PlayerStory campaignId={campaignId} view={table.story} userId={profile?.id ?? null} />}
 
       <div className="t-overlay absolute top-3.5 right-3.5 sm:top-5 sm:right-5 flex items-center gap-3.5 py-2.5 pl-4 pr-3">
         <Link

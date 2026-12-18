@@ -46,18 +46,20 @@ import { EntityBrowser } from '@/features/maps/EntityBrowser';
 import { ENTITY_DRAG_TYPE, readEntityDrop, type EntityDrop } from '@/features/maps/battle/entities';
 import { tacticalOf } from '@/features/maps/battle/tactical';
 import { battleContextAt } from '@/features/maps/gen/battlemap';
+import { StoryPanel, TableBoard } from '@/features/storyboard/TableStory';
 
 const WEATHER: Weather[] = ['clear', 'overcast', 'rain', 'storm', 'snow', 'fog'];
 const STEP_MS = 220;
 const NO_OBJECTS: MapObject[] = [];
 const NO_HEROES: Sighted[] = [];
 
-/** The side panel shows travel or the jukebox; the choice is kept per browser. */
-type Panel = 'travel' | 'sound';
+/** The side panel shows travel, the jukebox or storyboards; the choice is kept per browser. */
+type Panel = 'travel' | 'sound' | 'story';
 const PANEL_KEY = 'tome.table.panel';
 function readPanel(): Panel {
   try {
-    return localStorage.getItem(PANEL_KEY) === 'sound' ? 'sound' : 'travel';
+    const saved = localStorage.getItem(PANEL_KEY);
+    return saved === 'sound' || saved === 'story' ? saved : 'travel';
   } catch {
     return 'travel';
   }
@@ -127,6 +129,8 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
   const audio = useTableAudio();
   const [panel, setPanelState] = useState<Panel>(() => (params.get('panel') === 'sound' ? 'sound' : readPanel()));
   const [library, setLibrary] = useState<SoundCategory | null>(null);
+  /** The presented storyboard's board drawn over the map, for the DM to run. */
+  const [storyBoard, setStoryBoard] = useState(false);
   const setPanel = useCallback((next: Panel) => {
     setPanelState(next);
     try {
@@ -539,6 +543,9 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
 
       <div className="flex flex-1 min-h-0">
         <div className="relative flex-1 min-w-0">
+          {storyBoard && table.story && (
+            <TableBoard campaignId={campaign.id} view={table.story} role="dm" className="absolute inset-0 z-20 bg-ink-0" />
+          )}
           <MapView
             terrain={doc.terrain}
             seed={doc.seed}
@@ -641,7 +648,7 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
           {library && <SoundLibrary campaignId={campaign.id} category={library} onCategory={setLibrary} onClose={() => setLibrary(null)} />}
         </div>
 
-        <aside aria-label={panel === 'sound' ? 'Jukebox' : isLocal ? 'Battle' : 'Travel planner'} className="t-panel w-[360px] shrink-0 border-y-0 border-r-0 flex flex-col">
+        <aside aria-label={panel === 'sound' ? 'Jukebox' : panel === 'story' ? 'Storyboards' : isLocal ? 'Battle' : 'Travel planner'} className="t-panel w-[360px] shrink-0 border-y-0 border-r-0 flex flex-col">
           {isLocal && browsing && (
               <EntityBrowser
                 tabs={['monsters', 'props']}
@@ -659,10 +666,15 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
             <button type="button" role="tab" aria-selected={panel === 'sound'} onClick={() => setPanel('sound')}>
               Sound{isSounding(audio?.jukebox ?? null) && <Eq on />}
             </button>
+            <button type="button" role="tab" aria-selected={panel === 'story'} onClick={() => setPanel('story')}>
+              Story{table.story && <i className="t-diamond ml-1.5" style={{ background: 'var(--blood)' }} aria-label="(on screen)" />}
+            </button>
           </div>
           <div className={`flex flex-1 flex-col gap-5 p-5 overflow-y-auto ${isLocal && browsing ? 'hidden' : ''}`}>
             {panel === 'sound' ? (
               <JukeboxPanel campaignId={campaign.id} onOpenLibrary={setLibrary} />
+            ) : panel === 'story' ? (
+              <StoryPanel campaignId={campaign.id} boardOpen={storyBoard && !!table.story} onBoardOpen={setStoryBoard} />
             ) : isLocal ? (
               <BattlePanel
                 campaignId={campaign.id}

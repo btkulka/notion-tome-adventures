@@ -54,5 +54,9 @@ jobs has already forced a reboot (2026-11-11).
   three steps is a cliff. docs/quilzen-quest-plan.md ("Battle maps") says what's built.
   The entity browser (src/features/maps/EntityBrowser.tsx, battle/entities.ts) searches props and the
   bestiary (the `bestiary` function, worker/notion/handlers/bestiary.ts) to click or drag onto a battle map.
+- Storyboards (DM-authored boards with a JRPG-style dialogue stage and live widgets, run at the
+  table, and players' own pages): **read docs/storyboards-plan.md first** for Ben's calls and what's
+  built. The code is src/features/storyboard (story.ts and board.ts are the pure rules), worker/api/storyboards.ts
+  and the `story` messages in worker/table.ts. `npm run storyboard:check` plays it end to end on a scratch database.
 - Other Claude sessions edit this repo at the same time. Use Edit on files you've
   read; don't rewrite whole files from a stale copy.

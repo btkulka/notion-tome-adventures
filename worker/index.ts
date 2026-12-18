@@ -12,6 +12,7 @@ import { discordRoutes } from './discord/routes';
 import { notionRoutes } from './notion/routes';
 import { settingsRoutes } from './api/settings';
 import { soundRoutes } from './api/sounds';
+import { storyboardRoutes } from './api/storyboards';
 import type { AppEnv } from './types';
 
 const app = new Hono<AppEnv>();
@@ -39,6 +40,7 @@ app.route('/api', settingsRoutes);
 app.route('/api', soundRoutes);
 app.route('/api', contentRoutes);
 app.route('/api', dressRoutes);
+app.route('/api', storyboardRoutes);
 
 app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404));
 app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw));

@@ -1,9 +1,15 @@
 // One Durable Object per campaign: the live table. It holds every connected
 // browser's WebSocket and fans out messages by audience, so a DM-only update
 // never reaches a player's socket. Game state lives in D1 and this only relays
-// it, except for the jukebox: what is playing right now is kept here, in the
-// object's own storage, and every socket gets it on connecting.
+// it, except for the jukebox and the storyboard on screen: what is playing and
+// which line of which scene is showing are kept here, in the object's own
+// storage, and every socket gets them on connecting. The DM gets the whole
+// storyboard; players only the stage as it stands, never the script.
 import { clampVolume, cleanRef, normalizeJukebox, reduce, type JukeboxCommand, type JukeboxState } from '../src/features/sound/jukebox';
+import { normalizeStory, reduce as reduceStory, viewOf, type StoryCommand, type StoryState } from '../src/features/storyboard/story';
+
+/** Durable Object storage holds 128 KiB a value, so the presented storyboard is kept in pieces. */
+const DOC_CHUNK = 100_000;
 import type { Env } from './env';
 
 export type Audience = 'all' | 'dm' | 'players';
@@ -18,6 +24,7 @@ interface Seat {
 export class TableRoom implements DurableObject {
   /** Loaded from storage on first use after the object wakes. */
   private jukebox: JukeboxState | null = null;
+  private story: StoryState | null = null;
 
   constructor(private state: DurableObjectState, private env: Env) {}
 
@@ -28,6 +35,50 @@ export class TableRoom implements DurableObject {
 
   private jukeboxMessage(state: JukeboxState) {
     return { type: 'jukebox', state, now: Date.now() };
+  }
+
+  private async loadStory(): Promise<StoryState> {
+    if (this.story) return this.story;
+    const saved = (await this.state.storage.get<Record<string, unknown>>('story')) ?? {};
+    const board = saved.board as { id: string; title: string; chunks: number } | null | undefined;
+    if (board?.chunks) {
+      const parts = await this.state.storage.get<string>(Array.from({ length: board.chunks }, (_, i) => `storyDoc:${i}`));
+      let doc: unknown = null;
+      try {
+        doc = JSON.parse(Array.from({ length: board.chunks }, (_, i) => parts.get(`storyDoc:${i}`) ?? '').join(''));
+      } catch {
+        // A torn write: the storyboard is dropped and the DM presents it again.
+      }
+      saved.board = doc ? { id: board.id, title: board.title, doc } : null;
+    }
+    this.story = normalizeStory(saved);
+    return this.story;
+  }
+
+  /** The storyboard document only when it changed (a new one presented); the rest every time. */
+  private async saveStory(before: StoryState, after: StoryState): Promise<void> {
+    const docChanged = after.board?.doc !== before.board?.doc;
+    let chunks = 0;
+    if (after.board && docChanged) {
+      const json = JSON.stringify(after.board.doc);
+      const entries: Record<string, string> = {};
+      for (let i = 0; i * DOC_CHUNK < json.length; i++) entries[`storyDoc:${i}`] = json.slice(i * DOC_CHUNK, (i + 1) * DOC_CHUNK);
+      chunks = Object.keys(entries).length;
+      await this.state.storage.put(entries);
+    } else if (after.board) {
+      chunks = ((await this.state.storage.get<{ board?: { chunks?: number } }>('story'))?.board?.chunks) ?? 0;
+    }
+    await this.state.storage.put('story', { ...after, board: after.board ? { id: after.board.id, title: after.board.title, chunks } : null });
+  }
+
+  /** The DM's copy carries the script and every widget; the players' only what is on screen for them. */
+  private storyMessage(state: StoryState, role: 'dm' | 'player') {
+    return { type: 'story', view: viewOf(state, role) };
+  }
+
+  private sendStory(state: StoryState) {
+    this.send('dm', this.storyMessage(state, 'dm'));
+    this.send('players', this.storyMessage(state, 'player'));
   }
 
   async fetch(req: Request): Promise<Response> {
@@ -46,6 +97,7 @@ export class TableRoom implements DurableObject {
       this.state.acceptWebSocket(server, [seat.role]);
       server.serializeAttachment(seat);
       server.send(JSON.stringify(this.jukeboxMessage(await this.loadJukebox())));
+      server.send(JSON.stringify(this.storyMessage(await this.loadStory(), seat.role)));
       this.sendPresence();
       return new Response(null, { status: 101, webSocket: client });
     }
@@ -89,6 +141,18 @@ export class TableRoom implements DurableObject {
         this.jukebox = after;
         await this.state.storage.put('jukebox', after);
         this.send('all', this.jukeboxMessage(after));
+        break;
+      }
+      case 'story': {
+        // The DM runs a storyboard. reduce() hands back the same state when nothing changed.
+        // Players send a few (votes, rolls, moving their own token); reduce() checks each against the sender's role.
+        if (!msg.command || typeof msg.command !== 'object') break;
+        const before = await this.loadStory();
+        const after = reduceStory(before, msg.command as StoryCommand, { userId: seat.userId, name: seat.name, role: seat.role }, { now: Date.now(), rand: Math.random });
+        if (after === before) break;
+        this.story = after;
+        await this.saveStory(before, after);
+        this.sendStory(after);
         break;
       }
       case 'sfx': {

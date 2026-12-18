@@ -14,6 +14,7 @@ const TABLE = { to: '/table', label: 'Table', icon: 'M12 3l9 9-9 9-9-9z M12 8l4 
 
 const SECTIONS = [
   { to: '/maps', label: 'Maps', icon: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14' },
+  { to: '/storyboards', label: 'Storyboards', icon: 'M3 4h18v12H3z M7 20h10 M6 12h5 M6 9h8' },
   { to: '/database', label: 'Database', icon: 'M4 4h16v4.5H4z M4 9.75h16v4.5H4z M4 15.5h16v4.5H4z' },
   { to: '/campaign', label: 'Campaign and setup', icon: 'M5 3h11l3 3v15H5z M9 8h6 M9 12h6 M9 16h4' },
 ];
