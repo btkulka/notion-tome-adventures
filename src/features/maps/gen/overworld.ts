@@ -12,12 +12,11 @@ import { Biome, type BiomeId } from '../terrain/biomes';
 import { createTerrain } from '../terrain/codec';
 import { clampLandElevation, landStepOf } from '../terrain/elevation';
 import type { LandShape, OverworldGenParams, PinType, TerrainGrid, TilePoint } from '../types';
-import { MinHeap } from './heap';
 import { labelRegions, labelSpot } from '../terrain/regions';
 import { placeName, regionName, riverName } from './names';
 import { NEIGHBORS_8 } from './pathfind';
 import { layRoads } from './roadNetwork';
-import { mulberry32 } from './prng';
+import { IdHeap, mulberry32 } from '@btkulka/map-engine/core';
 
 export interface GeneratedSettlement {
   x: number;
@@ -207,7 +206,7 @@ export function generateOverworld(params: OverworldGenParams): GeneratedOverworl
   const filled = Float32Array.from(h);
   const downstream = new Int32Array(size).fill(-1);
   const visited = new Uint8Array(size);
-  const heap = new MinHeap();
+  const heap = new IdHeap();
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = y * W + x;
@@ -459,7 +458,7 @@ export function limitSlopes(terrain: TerrainGrid, isWaterTile: (i: number) => bo
   const { width: W, height: H, heights, biomes } = terrain;
   const fine = terrain.elevation!;
   allowed ??= (i: number) => (biomes[i] === Biome.Mountain || biomes[i] === Biome.Snow ? 2 : 1) * ELEVATION_PER_STEP;
-  const heap = new MinHeap();
+  const heap = new IdHeap();
   const done = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) heap.push(i, fine[i]);
   while (heap.size > 0) {

@@ -8,7 +8,7 @@
 // tick() tries it again.
 import { gatherPost, isFight, pollPost, redraw, reminderPost, resultPost, sitePost, summaryPost, type InteractionResponse, type PollView, type SiteOutcome, type SiteView } from '../discord/posts';
 import { DiscordError, type DiscordApi } from '../discord/rest';
-import { randomSeed } from '../../src/features/maps/gen/prng';
+import { randomSeed } from '@btkulka/map-engine/core';
 import { cast, MAX_POLL_OPTIONS, pollDice, reminderTimes, remindersDue, resolve, settled, tally, type Counts, type PollOption, type PollResult } from '../../src/features/quest/polls';
 import { buildRoad, contractWords, offerContracts, questDice, siteWords, STAGES, type Contract, type Difficulty, type SiteKind } from '../../src/features/quest/road';
 import { DEFAULT_TURN_HOURS, isOpen, PARTY_MAX, QUEST_START, TURN_HOURS, type QuestStatus } from '../../src/features/quest/rules';

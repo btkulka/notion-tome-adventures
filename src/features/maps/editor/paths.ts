@@ -3,7 +3,7 @@
  * routes them, a river that finds its own way downhill to water, and an
  * eraser that cuts paths into pieces.
  */
-import { MinHeap } from '../gen/heap';
+import { IdHeap } from '@btkulka/map-engine/core';
 import { ROAD_COST } from '../gen/overworld';
 import { aStar } from '../gen/pathfind';
 import { isWater, type BiomeId } from '../terrain/biomes';
@@ -48,7 +48,7 @@ export function flowRiver(terrain: TerrainGrid, source: TilePoint, ctx: PathCont
   const start = source[1] * W + source[0];
   if (source[0] < 0 || source[1] < 0 || source[0] >= W || source[1] >= H || isWater(biomes[start])) return null;
   const came = new Int32Array(W * H).fill(-2);
-  const heap = new MinHeap();
+  const heap = new IdHeap();
   let order = 0;
   came[start] = -1;
   heap.push(start, heights[start] * 1e7);

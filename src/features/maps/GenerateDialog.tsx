@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Slider } from '@/components/ui/slider';
 import { DEFAULT_GEN_PARAMS, generateOverworld, LOWLAND_BIOMES, PICKABLE_BIOMES } from './gen/overworld';
 import { placeName } from './gen/names';
-import { mulberry32, randomSeed } from './gen/prng';
+import { mulberry32, randomSeed } from '@btkulka/map-engine/core';
 import { mapsApi } from './api';
 import { Minimap } from './Minimap';
 import { BIOMES, type BiomeId } from './terrain/biomes';

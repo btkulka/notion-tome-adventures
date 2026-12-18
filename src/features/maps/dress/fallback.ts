@@ -3,7 +3,7 @@
  * used. It clusters props round anchors, as the model is asked to, and checks every placement the
  * same way. Seeded, so the same map dresses the same way.
  */
-import { mulberry32 } from '../gen/prng';
+import { mulberry32 } from '@btkulka/map-engine/core';
 import type { PropObject } from '../types';
 import type { Board } from './board';
 import { shortlist } from './catalog';

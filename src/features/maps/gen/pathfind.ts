@@ -1,10 +1,7 @@
+import { gridAStar, NEIGHBORS_8 } from '@btkulka/map-engine/core';
 import type { TilePoint } from '../types';
-import { MinHeap } from './heap';
 
-export const NEIGHBORS_8: TilePoint[] = [
-  [1, 0], [-1, 0], [0, 1], [0, -1],
-  [1, 1], [1, -1], [-1, 1], [-1, -1],
-];
+export { NEIGHBORS_8 };
 
 export interface AStarOptions {
   width: number;
@@ -27,76 +24,23 @@ export interface PathResult {
   cost: number;
 }
 
-/** A* over a tile grid with octile distance. Returns null when the goal is unreachable. */
+/**
+ * A* over a tile grid with octile distance (the map engine's `gridAStar`, which gives
+ * identical paths and costs). Returns null when the goal is unreachable.
+ */
 export function aStar(opts: AStarOptions): PathResult | null {
   const { width, height, start, goal, stepCost, minStepCost } = opts;
-  const diagonals = opts.diagonals ?? true;
-  const size = width * height;
-  const startIdx = start[1] * width + start[0];
-  const goalIdx = goal[1] * width + goal[0];
-  if (!inBounds(start, width, height) || !inBounds(goal, width, height)) return null;
-  if (startIdx === goalIdx) return { path: [start], cost: 0 };
-
-  const g = new Float64Array(size).fill(Infinity);
-  const came = new Int32Array(size).fill(-1);
-  const closed = new Uint8Array(size);
-  const heap = new MinHeap();
-  const gx = goal[0];
-  const gy = goal[1];
-
-  const heuristic = (idx: number) => {
-    const dx = Math.abs((idx % width) - gx);
-    const dy = Math.abs(Math.floor(idx / width) - gy);
-    return minStepCost * (Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy));
-  };
-
-  g[startIdx] = 0;
-  heap.push(startIdx, heuristic(startIdx));
-
-  while (heap.size > 0) {
-    const current = heap.pop()!;
-    if (current === goalIdx) break;
-    if (closed[current]) continue;
-    closed[current] = 1;
-    const cx = current % width;
-    const cy = Math.floor(current / width);
-
-    for (let n = 0; n < (diagonals ? 8 : 4); n++) {
-      const [dx, dy] = NEIGHBORS_8[n];
-      const nx = cx + dx;
-      const ny = cy + dy;
-      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
-      const next = ny * width + nx;
-      if (closed[next]) continue;
-      const diagonal = dx !== 0 && dy !== 0;
-      if (diagonal) {
-        // No squeezing between two impassable orthogonal tiles.
-        const a = cy * width + nx;
-        const b = ny * width + cx;
-        if (!Number.isFinite(stepCost(current, a, false)) && !Number.isFinite(stepCost(current, b, false))) continue;
-      }
-      const cost = stepCost(current, next, diagonal);
-      if (!Number.isFinite(cost)) continue;
-      const tentative = g[current] + cost;
-      if (tentative < g[next]) {
-        g[next] = tentative;
-        came[next] = current;
-        heap.push(next, tentative + heuristic(next));
-      }
-    }
-  }
-
-  if (!Number.isFinite(g[goalIdx])) return null;
-  const path: TilePoint[] = [];
-  for (let idx = goalIdx; idx !== -1; idx = came[idx]) {
-    path.push([idx % width, Math.floor(idx / width)]);
-  }
-  path.reverse();
-  return { path, cost: g[goalIdx] };
-}
-
-function inBounds([x, y]: TilePoint, width: number, height: number): boolean {
-  return x >= 0 && y >= 0 && x < width && y < height;
+  const found = gridAStar({
+    start: { x: start[0], y: start[1] },
+    goal: { x: goal[0], y: goal[1] },
+    bounds: { minX: 0, minY: 0, maxX: width - 1, maxY: height - 1 },
+    neighbors: opts.diagonals === false ? 4 : 8,
+    heuristic: 'octile',
+    minStepCost,
+    cost: (fx, fy, tx, ty, diagonal) => stepCost(fy * width + fx, ty * width + tx, diagonal),
+  });
+  if (!found) return null;
+  return { path: found.path.map((s): TilePoint => [s.x, s.y]), cost: found.cost };
 }
 
 /** Undirected key for the edge between two adjacent tile indices. */

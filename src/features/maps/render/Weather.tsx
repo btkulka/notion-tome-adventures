@@ -3,7 +3,7 @@ import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { MAX_STEP, STEP_HEIGHT } from '../constants';
-import { mulberry32 } from '../gen/prng';
+import { mulberry32 } from '@btkulka/map-engine/core';
 import type { TerrainGrid, Weather as WeatherKind } from '../types';
 import { mistFade, mistMaterial, MIST_HEIGHTS, WEATHER_CLOUDS, weatherUniforms, type MistUniforms } from './clouds';
 

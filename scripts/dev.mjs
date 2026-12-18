@@ -1,7 +1,8 @@
 // Runs the app (vite, :1974) and the Worker (wrangler dev, :8787) together, so one
 // command starts everything: `npm start`, and what Benhäus runs for Tome.
 // If either stops, the other is stopped too and this exits with its code.
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
+import { killTree } from "@btkulka/proc-kit";
 
 const parts = [
   { tag: "web", script: "dev" },
@@ -26,8 +27,7 @@ const stopAll = (code) => {
   // kill() would only stop the shell on Windows, leaving npm and vite/wrangler behind.
   for (const c of children) {
     if (c.exitCode !== null) continue;
-    if (process.platform === "win32") spawnSync("taskkill", ["/PID", String(c.pid), "/T", "/F"], { stdio: "ignore" });
-    else c.kill();
+    void killTree(c.pid);
   }
   process.exitCode = code;
 };

@@ -3,7 +3,7 @@
  * props that stand on it. Pure helpers; the editor wires them to its undo.
  */
 import { kitEntry, kitModels, kitOf, type KitEntry } from './kit';
-import { hash2 } from '../gen/prng';
+import { hash2 } from '@btkulka/map-engine/core';
 import type { PropObject, TerrainGrid, TilePoint } from '../types';
 import { libraryPropOf, snapLibraryProp } from './libraryProps';
 

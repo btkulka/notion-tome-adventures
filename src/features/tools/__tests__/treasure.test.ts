@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { NotionMagicItem } from '@/hooks/useNotionService';
 import { rollDice } from '@/lib/coin-rolls';
 import { selectWeightedItem } from '@/lib/treasure-generator';
-import { mulberry32 } from '@/features/maps/gen/prng';
+import { mulberry32 } from '@btkulka/map-engine/core';
 import { rarityTier, rollCarried, rollHoard, sortRarities } from '../treasure';
 
 const item = (id: string, value: number, rarity = 'Common'): NotionMagicItem => ({

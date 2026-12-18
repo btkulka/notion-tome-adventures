@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createNoise4D } from 'simplex-noise';
-import { mulberry32 } from '../../src/features/maps/gen/prng';
+import { mulberry32 } from '@btkulka/map-engine/core';
 import { encodePng } from './png';
 
 /** Pattern pixels per side; the gutter wraps each pattern's own edges around it. */

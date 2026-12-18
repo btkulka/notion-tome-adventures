@@ -2,7 +2,7 @@
 // result can't change, settling a tie with a die, and when to remind those who
 // haven't chosen. Times are unix seconds. Pure: imported by both the Worker and
 // the app.
-import { mulberry32 } from '../maps/gen/prng';
+import { mulberry32 } from '@btkulka/map-engine/core';
 
 export interface PollOption {
   id: string;

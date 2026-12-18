@@ -3,7 +3,7 @@
 // the quest's seed, so the same quest always lays the same road. What a site
 // holds (creatures, treasure, wares) is decided when the party gets there, from
 // the content store. Pure: imported by both the Worker and the app.
-import { mulberry32 } from '../maps/gen/prng';
+import { mulberry32, pick } from '@btkulka/map-engine/core';
 
 export type SiteKind = 'fight' | 'elite' | 'event' | 'camp' | 'cache' | 'trader' | 'objective';
 export const DIFFICULTIES = ['easy', 'medium', 'hard', 'deadly'] as const;
@@ -52,7 +52,6 @@ const WEIGHTS: [SiteKind, number][] = [
 /** A stream of dice for one purpose in a quest (1 the contracts, 2 the road), apart from the votes' own. */
 export const questDice = (questSeed: number, purpose: number): (() => number) => mulberry32((questSeed ^ Math.imul(purpose, 0x85ebca6b)) >>> 0);
 
-const pick = <T>(rand: () => number, from: T[]): T => from[Math.floor(rand() * from.length)];
 const ladder = (step: number): Difficulty => DIFFICULTIES[Math.min(step, DIFFICULTIES.length - 1)];
 
 /** The contracts posted in Quilzen: each in different country where there is enough of it, no two alike. */

@@ -2,6 +2,7 @@
  * Seeded name generators for places, regions and rivers. The DM renames
  * anything freely, and linking a pin to a Notion Location uses that name.
  */
+import { pick } from '@btkulka/map-engine/core';
 import { Biome, type BiomeId } from '../terrain/biomes';
 import type { PinType } from '../types';
 
@@ -74,13 +75,13 @@ const PIN_FORMS: Partial<Record<PinType, ((n: string) => string)[]>> = {
 
 export function placeName(rand: () => number, taken: Set<string>): string {
   for (let attempt = 0; attempt < 20; attempt++) {
-    const name = pick(STARTS, rand) + pick(MIDDLES, rand) + pick(ENDS, rand);
+    const name = pick(rand, STARTS) + pick(rand, MIDDLES) + pick(rand, ENDS);
     if (!taken.has(name)) {
       taken.add(name);
       return name;
     }
   }
-  const numbered = `${pick(STARTS, rand)}${pick(ENDS, rand)} ${taken.size + 1}`;
+  const numbered = `${pick(rand, STARTS)}${pick(rand, ENDS)} ${taken.size + 1}`;
   taken.add(numbered);
   return numbered;
 }
@@ -90,7 +91,7 @@ export function pinName(pinType: PinType, rand: () => number, taken: Set<string>
   const forms = PIN_FORMS[pinType];
   const base = placeName(rand, taken);
   if (!forms) return base;
-  const name = pick(forms, rand)(base);
+  const name = pick(rand, forms)(base);
   taken.add(name);
   return name;
 }
@@ -111,14 +112,10 @@ export function roadName(rand: () => number, taken: Set<string>): string {
 function fromForms(forms: Form[], rand: () => number, taken: Set<string>): string {
   let name = '';
   for (let attempt = 0; attempt < 20; attempt++) {
-    const n = pick(STARTS, rand) + pick(MIDDLES, rand) + pick(ENDS, rand);
-    name = pick(forms, rand)(pick(COMPOUND, rand), pick(ADJECTIVES, rand), n);
+    const n = pick(rand, STARTS) + pick(rand, MIDDLES) + pick(rand, ENDS);
+    name = pick(rand, forms)(pick(rand, COMPOUND), pick(rand, ADJECTIVES), n);
     if (!taken.has(name)) break;
   }
   taken.add(name);
   return name;
-}
-
-function pick<T>(list: T[], rand: () => number): T {
-  return list[Math.floor(rand() * list.length)];
 }

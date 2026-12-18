@@ -5,7 +5,7 @@
  * client scatters the same, and kept off water and anything too steep to
  * stand on. Pure; GroundDetail.tsx draws it.
  */
-import { hash2 } from '../gen/prng';
+import { hash2 } from '@btkulka/map-engine/core';
 import { Biome, isWater } from '../terrain/biomes';
 import type { TerrainGrid } from '../types';
 import { groundHeight } from './geometry';
