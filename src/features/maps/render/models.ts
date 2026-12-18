@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { MODEL_URLS, modelsUrl } from './catalog';
+import { glowBoost } from './grade';
 import minisIndex from './minis.json';
 import propMaterials from './prop-materials.json';
 import { readModelDetail, useModelDetail } from './quality';
@@ -44,6 +45,7 @@ export const propUniforms = {
   uPatternScale: { value: PROP_MATERIALS.map((m) => m.scale) },
   uPatternStrength: { value: PROP_MATERIALS.map((m) => m.strength) },
   uNightGlow: { value: 0 },
+  uGlowBoost: glowBoost,
 };
 
 const N = PROP_MATERIALS.length;
@@ -61,6 +63,7 @@ uniform sampler2D uPatterns;
 uniform float uPatternScale[${N}];
 uniform float uPatternStrength[${N}];
 uniform float uNightGlow;
+uniform float uGlowBoost;
 varying float vTomeMat;
 varying vec3 vTomeObj;
 `;
@@ -96,6 +99,7 @@ int tomeGlow = int(vTomeMat + 0.5);
 if (tomeGlow == ${WINDOW}) totalEmissiveRadiance += vec3(1.0, 0.58, 0.24) * 1.6 * uNightGlow;
 // Runes and arcane light: always faintly lit, bright after dark.
 if (tomeGlow == ${ARCANE}) totalEmissiveRadiance += vec3(0.42, 0.78, 1.0) * (0.45 + 1.35 * uNightGlow);
+totalEmissiveRadiance *= uGlowBoost;
 `;
 
 /**

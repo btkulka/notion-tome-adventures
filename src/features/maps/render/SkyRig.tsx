@@ -23,6 +23,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { SkySettings, TerrainGrid, TilePoint, Weather } from '../types';
 import { MINUTES_PER_DAY } from '../travel/travel';
+import { skyNow } from './grade';
 import { groundHeight } from './geometry';
 import { propUniforms } from './models';
 import { celestial, resolveSky, skyState, type RGB, type SkyState, type Vec3 } from './sky';
@@ -435,6 +436,8 @@ export function SkyRig({
       c.sky = goal.sky;
     }
     const s = c.state;
+    skyNow.state = s;
+    skyNow.weather = a.weatherTo;
 
     // Lightning: now and then a double flicker in a storm.
     const time = state.clock.elapsedTime;

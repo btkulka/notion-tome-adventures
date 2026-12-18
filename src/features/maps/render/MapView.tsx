@@ -20,6 +20,7 @@ import { PlacedProps, Props3D } from './Props3D';
 import { LibraryProps } from './LibraryModels';
 import { GroundDetail } from './GroundDetail';
 import { BattleLights, type HeroLight } from './BattleLights';
+import { Effects } from './Effects';
 import { isLibraryModel, useLibrary } from './library';
 import { MapAmbience } from './MapAmbience';
 import { Tokens } from './Tokens';
@@ -298,7 +299,7 @@ export function MapView(props: MapViewProps) {
   }, [overlay, highlight, marks, battleMarked]);
 
   // High quality steps down for this map if the frame rate can't hold it: first the
-  // supersampling (1), then the sun's shadows (2).
+  // supersampling (1), then the sun's shadows and the contact shade (2). Glow and grade stay.
   const [throttle, setThrottle] = useState(0);
   const dpr = dprFor(quality === 'high' && throttle === 0 ? 'high' : 'standard');
   const shadows = quality === 'high' && throttle < 2;
@@ -432,6 +433,7 @@ export function MapView(props: MapViewProps) {
         <CameraRig width={terrain.width} height={terrain.height} panButton={panButton} apiRef={cameraRef} initial={initialCamera} onPoseChange={onCameraChange} onGrab={setGrab} />
         <TilePicker terrain={terrain} pickRef={ownPick} pointer={pointer} onRepick={repick} />
         <SkyRig minutes={worldMinutes} weather={weather} settings={sky} terrain={terrain} party={party} shadows={shadows} />
+        {quality === 'high' && <Effects terrain={terrain} ao={throttle < 2} />}
         {terrain.local && <BattleLights terrain={terrain} objects={objects} heroes={heroLights ?? NO_LIGHTS} minutes={worldMinutes} />}
         <Suspense fallback={null}>
           <Terrain terrain={terrain} extras={extras} fade={fade} fogMode={fogMode} overlay={overlay} />

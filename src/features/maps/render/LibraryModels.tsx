@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { PropObject, TerrainGrid } from '../types';
 import { groundHeight } from './geometry';
 import { libraryModelUrl, useLibrary, type LibraryModel } from './library';
+import { glowBoost } from './grade';
 import { fogTint, type FogMode } from './tint';
 
 const DRACO_PATH = '/draco/';
@@ -42,6 +43,14 @@ function asKit(source: THREE.Material, tint: [number, number, number]): THREE.Ma
     vertexColors: m.vertexColors,
   });
   out.name = source.name;
+  // Lit parts (flames, lanterns, runes) brighten under bloom, as the kit's windows do.
+  out.onBeforeCompile = (shader) => {
+    shader.uniforms.uGlowBoost = glowBoost;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uGlowBoost;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= uGlowBoost;');
+  };
+  out.customProgramCacheKey = () => 'tome-library-kit';
   return out;
 }
 
