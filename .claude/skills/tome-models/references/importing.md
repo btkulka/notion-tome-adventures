@@ -6,10 +6,10 @@ through conform.py and the same review as hand-built props.
 
 ## Local TRELLIS.2
 
-- Install: a dedicated ComfyUI 0.45+ at `D:/tools/comfyui-3d` with its own
+- Install: a dedicated ComfyUI 0.45+ at `D:/AI/comfyui-3d` with its own
   venv (Python 3.12, torch cu130). TRELLIS.2 is built into ComfyUI core; it
   needs no custom nodes and nothing compiled. It's kept separate from the main
-  ComfyUI (D:/source/comfyui) so that install's custom nodes and workflows are
+  ComfyUI (D:/AI/comfyui) so that install's custom nodes and workflows are
   untouched. `extra_model_paths.yaml` shares the main install's checkpoints
   (SDXL for concept images).
 - Weights (about 9 GB): `node scripts/models/trellis/setup.mjs` downloads
@@ -39,7 +39,7 @@ through conform.py and the same review as hand-built props.
   Trellis2UpsampleStage (target_resolution 1024 on 8 GB, not 1536) →
   Trellis2TextureStage → VaeDecode{Shape,Texture}Trellis → mesh post-process
   (DecimateMesh, UnwrapMesh, BakeTextureFromVoxel) → SaveGLB. Output lands in
-  `D:/tools/comfyui-3d/output/3d/`.
+  `D:/AI/comfyui-3d/output/3d/`.
 - Hardware: an RTX 3070 with 8 GB and 16 GB of system RAM is the floor. Expect
   minutes per model and heavy paging if other apps hold memory. One generation
   at a time; nothing else heavy alongside.

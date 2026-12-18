@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const COMFY = process.env.COMFY3D_DIR ?? 'D:/tools/comfyui-3d';
-const SHARED = process.env.COMFY_MODELS ?? 'D:/source/comfyui/models';
+const SHARED = process.env.COMFY_MODELS ?? 'D:/AI/comfyui/models';
 
 /** [folder under models/, file, Hugging Face repo, path in repo, approximate bytes] */
 const FILES = [

@@ -21,7 +21,7 @@ const opt = (n, d) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1
 const dry = flag("dry");
 const limit = Number(opt("limit", Infinity));
 const tiers = new Set(opt("tiers", "exact,close,loose").split(","));
-const LIB = opt("out", "D:/source/dnd/monster-library");
+const LIB = opt("out", "D:/source/games/dnd/monster-library");
 const LINKS = opt("links") ?? new URL("../../docs/minis/monster-model-links.json", import.meta.url);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

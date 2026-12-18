@@ -2,13 +2,13 @@
 //   node scripts/library/jobs.mjs          write %TEMP%/tome-library/jobs.json + entries.json for normalize.py
 //   node scripts/library/jobs.mjs --index  merge the normalised models' sizes into public/models/library/index.json
 //
-// Sources: the Sketchfab downloads (D:/source/dnd/{monster,adventurer}-library, prop-library/sketchfab)
+// Sources: the Sketchfab downloads (D:/source/games/dnd/{monster,adventurer}-library, prop-library/sketchfab)
 // and the CC0 KayKit packs (prop-library/kaykit). Each source's own manifest keeps the credits.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const ROOT = "D:/source/dnd";
+const ROOT = "D:/source/games/dnd";
 const WORK = path.join(os.tmpdir(), "tome-library");
 const OUT = new URL("../../public/models/library/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
