@@ -12,13 +12,17 @@ export default function JournalPage() {
 
 const blank: DmEntry = { id: '', name: '', type: 'Location', summary: '', playerText: '', species: '', notes: '', hidden: true, relations: [] };
 
+function isDmEntry(entry: Entry): entry is DmEntry {
+  return 'hidden' in entry && 'notes' in entry;
+}
+
 function Journal({ campaign, dm }: { campaign: string; dm: boolean }) {
   const { entries, loading, error, save, remove } = useJournal(campaign, dm);
   const [params, select] = useSearchParams();
   const id = params.get('entry');
   const [search, setSearch] = useState('');
   const [type, setType] = useState('');
-  const entry = dm && id === 'new' ? blank : entries.find(e => e.id === id);
+  const entry: Entry | DmEntry = dm && id === 'new' ? blank : entries.find(e => e.id === id);
   const filtered = entries.filter(e => (!type || e.type === type) && e.name.toLowerCase().includes(search.trim().toLowerCase()));
   const types = [...new Set(entries.map(e => e.type))].sort();
 
@@ -53,8 +57,11 @@ function Journal({ campaign, dm }: { campaign: string; dm: boolean }) {
           <article key={id} className={`t-frame p-5 md:p-7 min-w-0 break-words ${id ? '' : 'hidden md:block'}`}>
             <Link className="md:hidden inline-block mb-4" to="?">← All entries</Link>
             {!entry ? (id ? loading ? 'Reading…' : 'Entry unavailable.' : 'Choose an entry to read.') :
-              dm && 'notes' in entry ? <Editor entry={entry} entries={entries} busy={save.isPending || remove.isPending}
-                onSave={draft => save.mutate(draft, { onSuccess: next => select({ entry: next }, { replace: true }) })}
+              dm && isDmEntry(entry) ? <Editor entry={entry} entries={entries} busy={save.isPending || remove.isPending}
+                onSave={(draft, saved) => save.mutate(draft, { onSuccess: next => {
+                  saved();
+                  if (!entry.id) select({ entry: next }, { replace: true });
+                } })}
                 onDelete={() => remove.mutate(entry.id, { onSuccess: () => select({}, { replace: true }) })} />
               : <div className="flex flex-col gap-4">
                 <span className="t-label text-gilt">{[entry.type, entry.species].filter(Boolean).join(' · ')}</span>
@@ -79,45 +86,56 @@ function Related({ entry, entries }: { entry: Entry; entries: Entry[] }) {
 }
 
 function Editor({ entry, entries, busy, onSave, onDelete }: {
-  entry: DmEntry; entries: Entry[]; busy: boolean; onSave: (draft: DmEntry) => void; onDelete: () => void;
+  entry: DmEntry; entries: Entry[]; busy: boolean; onSave: (draft: Partial<DmEntry>, saved: () => void) => void; onDelete: () => void;
 }) {
   const [changes, setChanges] = useState<Partial<DmEntry>>({});
+  const [saved, setSaved] = useState(false);
+  const dirty = Object.keys(changes).length > 0;
   const draft = { ...entry, ...changes };
   const fields = { name: 'Name', species: 'Species', summary: 'Summary · shared when known', playerText: 'Player text', notes: 'Notes · DM only' };
   return (
-    <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); onSave(draft); }}>
-      <label className="flex gap-3 items-center">
-        <input type="checkbox" checked={!draft.hidden} onChange={e => setChanges({ ...changes, hidden: !e.target.checked })} />
-        Known to players
-      </label>
-      <label className="t-field"><span className="t-label">Type</span>
-        <select className="t-input" value={draft.type} onChange={e => setChanges({ ...changes, type: e.target.value })}>
-          {JOURNAL_TYPES.map(t => <option key={t}>{t}</option>)}
-        </select>
-      </label>
-      {Object.entries(fields).map(([key, label]) => {
-        const props = { className: 't-input', value: draft[key as keyof typeof fields],
-          onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setChanges({ ...changes, [key]: e.target.value }) };
-        return <label className="t-field" key={key}><span className="t-label">{label}</span>
-          {key === 'name' || key === 'species' ? <input {...props} maxLength={200} required={key === 'name'} />
-            : <textarea {...props} style={{ height: 'auto' }} rows={key === 'notes' ? 9 : 3} />}
-        </label>;
-      })}
-      <Related entry={draft} entries={entries} />
-      <details><summary className="cursor-pointer">Choose related entries</summary>
-        <div className="max-h-48 overflow-auto">
-          {entries.filter(e => e.id !== entry.id).map(e => <label key={e.id} className="flex gap-2 py-2">
-            <input type="checkbox" checked={draft.relations.includes(e.id)} onChange={ev => setChanges({ ...changes,
-              relations: ev.target.checked ? [...draft.relations, e.id] : draft.relations.filter(id => id !== e.id) })} />
-            {e.name}
-          </label>)}
+    <form className="flex flex-col gap-4" onSubmit={e => {
+      e.preventDefault();
+      onSave(entry.id ? { id: entry.id, ...changes } : draft, () => {
+        setChanges({});
+        setSaved(true);
+      });
+    }}>
+      <fieldset className="contents" disabled={busy}>
+        <label className="flex gap-3 items-center">
+          <input type="checkbox" checked={!draft.hidden} onChange={e => setChanges({ ...changes, hidden: !e.target.checked })} />
+          Known to players
+        </label>
+        <label className="t-field"><span className="t-label">Type</span>
+          <select className="t-input" value={draft.type} onChange={e => setChanges({ ...changes, type: e.target.value })}>
+            {JOURNAL_TYPES.map(t => <option key={t}>{t}</option>)}
+          </select>
+        </label>
+        {Object.entries(fields).map(([key, label]) => {
+          const props = { className: 't-input', value: draft[key as keyof typeof fields],
+            onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setChanges({ ...changes, [key]: e.target.value }) };
+          return <label className="t-field" key={key}><span className="t-label">{label}</span>
+            {key === 'name' || key === 'species' ? <input {...props} maxLength={200} required={key === 'name'} />
+              : <textarea {...props} style={{ height: 'auto' }} rows={key === 'notes' ? 9 : 3} />}
+          </label>;
+        })}
+        <Related entry={draft} entries={entries} />
+        <details><summary className="cursor-pointer">Choose related entries</summary>
+          <div className="max-h-48 overflow-auto">
+            {entries.filter(e => e.id !== entry.id).map(e => <label key={e.id} className="flex gap-2 py-2">
+              <input type="checkbox" checked={draft.relations.includes(e.id)} onChange={ev => setChanges({ ...changes,
+                relations: ev.target.checked ? [...draft.relations, e.id] : draft.relations.filter(id => id !== e.id) })} />
+              {e.name}
+            </label>)}
+          </div>
+        </details>
+        <div className="flex justify-between gap-2">
+          <button className="t-btn" disabled={busy || !dirty || !draft.name.trim()}>Save entry</button>
+          {entry.id && <button type="button" className="t-btn t-btn--danger" disabled={busy}
+            onClick={() => { if (window.confirm('Delete ' + entry.name + ' from the journal?')) onDelete(); }}>Delete</button>}
         </div>
-      </details>
-      <div className="flex justify-between gap-2">
-        <button className="t-btn" disabled={busy || !draft.name.trim()}>Save entry</button>
-        {entry.id && <button type="button" className="t-btn t-btn--danger" disabled={busy}
-          onClick={() => { if (window.confirm('Delete ' + entry.name + ' from the journal?')) onDelete(); }}>Delete</button>}
-      </div>
+        {saved && !dirty && <span role="status" className="text-gilt">Entry saved</span>}
+      </fieldset>
     </form>
   );
 }

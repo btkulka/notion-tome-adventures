@@ -8,6 +8,9 @@ import type { DmEntry, Entry } from './entries';
 export function useJournal(campaign: string, dm: boolean, pin?: string) {
   const { profile } = useAuth();
   const url = `/api/campaigns/${encodeURIComponent(campaign)}/journal`;
+  const params = new URLSearchParams();
+  if (!dm) params.set('view', 'player');
+  if (pin) params.set('pin', pin);
   const client = useQueryClient();
   const queryKey = ['journal', campaign, profile?.id, dm, pin];
   const refresh = () => client.invalidateQueries({ queryKey: ['journal', campaign] });
@@ -16,7 +19,7 @@ export function useJournal(campaign: string, dm: boolean, pin?: string) {
   });
   const query = useQuery({
     queryKey, staleTime: 0, gcTime: 0,
-    queryFn: async ({ signal }) => (await api<{ entries: (Entry | DmEntry)[] }>(pin ? url + '?pin=' + encodeURIComponent(pin) : url, { signal })).entries,
+    queryFn: async ({ signal }) => (await api<{ entries: (Entry | DmEntry)[] }>(params.size ? url + '?' + params : url, { signal })).entries,
   });
   const { refetch } = query;
   useEffect(() => {

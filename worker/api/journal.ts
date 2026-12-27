@@ -9,7 +9,6 @@ import { titleOf } from '../content/write';
 import { NotionError } from '../notion/client';
 import type { AppEnv } from '../types';
 
-
 export interface JournalInput {
   /** An entry made earlier, to change rather than add. */
   id?: string;
@@ -68,19 +67,20 @@ async function campaignEntries(store: ContentClient, campaignId: string): Promis
 
 async function view(c: Context<AppEnv>, id: string) {
   const { role } = await requireMember(c, id);
-  return journalView(await campaignEntries(new ContentClient(c.env.DB), id), role === 'dm');
+  return journalView(await campaignEntries(new ContentClient(c.env.DB), id), role === 'dm' && c.req.query('view') !== 'player');
 }
 
 async function save(c: Context<AppEnv>, campaignId: string, entryId?: string) {
   await requireCampaignDm(c, campaignId);
   const body = await c.req.json().catch(() => null);
+  if (entryId && (!body || typeof body !== 'object' || Array.isArray(body))) throw new HttpError(400, 'Entry fields required');
   const entries: JournalInput[] = entryId ? [{ ...body, id: entryId }] : Array.isArray(body?.entries) ? body.entries : [];
   const store = new ContentClient(c.env.DB);
   const known = new Map((await campaignEntries(store, campaignId)).map(e => [e.id, e]));
   if (entryId) {
     const before = known.get(entryId);
     if (!before) throw new HttpError(404, 'Entry not found');
-    entries[0] = { ...before, ...entries[0] } as JournalInput;
+    entries[0] = { name: before.name, type: before.type, ...entries[0] } as JournalInput;
   }
   if (!entries.length) throw new HttpError(400, 'entries is required');
   if (entries.length > MAX_ENTRIES) throw new HttpError(400, `At most ${MAX_ENTRIES} entries a call`);
@@ -102,6 +102,10 @@ async function save(c: Context<AppEnv>, campaignId: string, entryId?: string) {
     for (const e of entries) {
       const props = properties(campaignId, e.id ? e : { hidden: true, ...e }, schema);
       if (e.id) {
+        // A reveal must leave formatted Notion fields and other campaign links intact.
+        delete props.Campaign;
+        if (entryId && body?.name === undefined) delete props.Name;
+        if (entryId && body?.type === undefined) delete props['Entry Type'];
         const page = await store.pages.update({ page_id: e.id, properties: props });
         saved.push({ id: page.id, name: titleOf(page), created: false });
       } else {

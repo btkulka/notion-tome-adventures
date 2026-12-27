@@ -22,9 +22,11 @@ async function main() {
   const ws = new WebSocket(`${base.replace('http', 'ws')}/api/campaigns/c1/table`, { headers: { cookie: player.cookie } });
   try {
     const changed = Promise.withResolvers();
+    const pinUpdate = Promise.withResolvers();
     ws.onmessage = e => {
       const msg = JSON.parse(String(e.data));
       if (msg.type === 'journal') changed.resolve(msg);
+      if (msg.type === 'objects' && msg.upsert?.length) pinUpdate.resolve(msg);
     };
     await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
     const created = await dm.call('POST', path, { entries: [
@@ -44,6 +46,7 @@ async function main() {
     const url = path + '/' + a.id;
     check((await player.call('GET', path)).json.entries.length === 0, 'hidden by default');
     check((await player.call('GET', url)).status === 404, 'hidden detail is missing');
+    check((await dm.call('GET', path + '?view=player')).json.entries.length === 0, 'DM can preview the player journal');
     for (const method of ['POST', 'PUT', 'DELETE']) {
       check((await player.call(method, method === 'POST' ? path : url, {})).status === 403, 'player cannot ' + method);
     }
@@ -72,6 +75,9 @@ async function main() {
     check(chapel.data.journalEntryId === journalId && chapel.data.childMapId === built.sites['chapel-crypt'],
       'import keeps both the dungeon and the journal on the chapel pin', chapel.data);
     await dm.call('PUT', region, { objects: [{ ...chapel, hidden: false }] });
+    const pushed = await Promise.race([pinUpdate.promise, new Promise(resolve => setTimeout(resolve, 3000))]);
+    check(pushed?.upsert[0]?.data.journalEntryId === null && !JSON.stringify(pushed).includes(journalId),
+      'live pin updates omit hidden journal ids');
     const card = path + '?pin=' + chapel.id;
     check((await player.call('GET', card)).json.entries.length === 0, 'import starts unknown');
     await dm.call('PUT', path + '/' + journalId, { hidden: false });
