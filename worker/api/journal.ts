@@ -118,7 +118,18 @@ async function save(c: Context<AppEnv>, campaignId: string, entryId?: string) {
 }
 
 export const journalRoutes = new Hono<AppEnv>()
-  .get(path, async c => c.json({ entries: await view(c, c.req.param('id')) }))
+  .get(path, async c => {
+    const id = c.req.param('id');
+    const entries = await view(c, id);
+    const pin = c.req.query('pin');
+    if (!pin) return c.json({ entries });
+    const linked = await c.env.DB.prepare(
+      `SELECT json_extract(o.data, '$.journalEntryId') AS entryId
+         FROM map_objects o JOIN maps m ON m.id = o.map_id
+        WHERE o.id = ? AND o.type = 'pin' AND o.hidden = 0 AND m.campaign_id = ?`
+    ).bind(pin, id).first<{ entryId: string }>();
+    return c.json({ entries: entries.filter(e => e.id === linked?.entryId) });
+  })
   .get(detail, async c => {
     const entry = (await view(c, c.req.param('id'))).find(e => e.id === c.req.param('entryId'));
     if (!entry) throw new HttpError(404, 'Entry not found');

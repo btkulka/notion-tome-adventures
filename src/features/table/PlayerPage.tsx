@@ -24,6 +24,7 @@ import type { LiveSession, MapDoc, MapObject, PinObject, TilePoint } from '@/fea
 import { PlayerSoundPrompt, PlayerSoundRow } from '@/features/sound/PlayerSound';
 import { TableAudioProvider } from '@/features/sound/TableAudio';
 import { PlayerStory } from '@/features/storyboard/TableStory';
+import { useJournal } from '@/features/journal/useJournal';
 import hero from '@/assets/dnd-hero-banner.jpg';
 
 const PING_COLORS = ['#557FBF', '#5A9A6A', '#8D6FBF', '#C27838', '#D6CFBE'];
@@ -306,7 +307,10 @@ function PlayerTable({ campaignId }: { campaignId: string }) {
 
       <PlayerSoundPrompt className={`absolute left-1/2 -translate-x-1/2 z-40 ${pulled || marking ? 'top-[160px]' : 'top-[104px]'}`} />
 
-      <Link to={`/play/${encodeURIComponent(campaignId)}/pages`} className="t-btn t-overlay absolute right-3.5 bottom-6 sm:right-5 h-11 z-10">Pages</Link>
+      <nav className="absolute right-3.5 bottom-6 sm:right-5 flex md:flex-col gap-2 z-10">
+        <Link to={`/play/${encodeURIComponent(campaignId)}/journal`} className="t-btn t-overlay h-11">Journal</Link>
+        <Link to={`/play/${encodeURIComponent(campaignId)}/pages`} className="t-btn t-overlay h-11">Pages</Link>
+      </nav>
 
       {table.story && <PlayerStory campaignId={campaignId} view={table.story} userId={profile?.id ?? null} />}
 
@@ -384,9 +388,12 @@ function PlayerTable({ campaignId }: { campaignId: string }) {
 
 function LocationCard({ location, onClose }: { location: ShownLocation; onClose: () => void }) {
   const { pin, info, here, loading } = location;
+  const { campaignId = '' } = useParams();
+  const { entries, loading: reading } = useJournal(campaignId, false, pin.id);
+  const entry = entries[0];
   const kind = info?.type?.toLowerCase() || pin.data.pinType;
   return (
-    <aside aria-label="Location" className="t-frame absolute flex flex-col shadow-[0_30px_60px_-24px_rgba(0,0,0,0.95)] left-0 right-0 bottom-0 md:left-auto md:bottom-auto md:right-5 md:top-[104px] md:w-[350px] max-h-[60svh] md:max-h-[calc(100svh-200px)] overflow-y-auto">
+    <aside aria-label="Location" className="t-frame absolute z-30 flex flex-col shadow-[0_30px_60px_-24px_rgba(0,0,0,0.95)] left-0 right-0 bottom-0 md:left-auto md:bottom-auto md:right-5 md:top-[104px] md:w-[350px] max-h-[60svh] md:max-h-[calc(100svh-200px)] overflow-y-auto">
       {loading ? (
         <Shimmer className="hidden md:block w-full h-[150px] border-b border-gilt-deep" />
       ) : (
@@ -397,8 +404,14 @@ function LocationCard({ location, onClose }: { location: ShownLocation; onClose:
           <span className="t-label text-gilt">{here ? 'The company is here' : 'On the map'} · {kind}</span>
           <button type="button" aria-label="Close" className="t-btn t-btn--quiet t-btn--icon h-7 w-7 -mt-1" onClick={onClose}>×</button>
         </div>
-        <h2 className="t-h1 text-[26px]">{info?.name ?? pin.data.name}</h2>
-        {loading ? (
+        <h2 className="t-h1 text-[26px]">{entry?.name ?? info?.name ?? pin.data.name}</h2>
+        {entry ? (
+          <>
+            <p className="t-lore whitespace-pre-wrap">{entry.summary}</p>
+            <p className="whitespace-pre-wrap">{entry.playerText}</p>
+            <Link className="t-btn" to={`/play/${campaignId}/journal?entry=${entry.id}`}>Open in journal</Link>
+          </>
+        ) : loading || reading ? (
           <div className="flex flex-col gap-2.5">
             <Loading label="Reading about this place…" />
             <Shimmer className="h-4 w-full" />

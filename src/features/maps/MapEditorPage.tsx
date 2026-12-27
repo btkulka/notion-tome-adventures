@@ -989,7 +989,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
                 }}
               />
             ) : selectedPin ? (
-              <PinInspector
+              <PinInspector key={selectedPin.id}
                 pin={selectedPin}
                 campaignId={campaign.id}
                 onChange={(patch) => commit(`Edit ${selectedPin.data.name}`, [selectedPin], [{ ...selectedPin, hidden: patch.hidden ?? selectedPin.hidden, data: { ...selectedPin.data, ...patch.data } }])}

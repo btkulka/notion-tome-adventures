@@ -30,6 +30,14 @@ async function main() {
     ] });
     check(created.status === 200, 'DM creates entries', created.text);
     const [a, b] = created.json.entries;
+    const map = await dm.call('POST', '/api/campaigns/c1/maps', {
+      name: 'Marsh', kind: 'overworld', width: 64, height: 64, terrain: {},
+      objects: [{ id: 'chapel', type: 'pin', data: { journalEntryId: a.id } }],
+    });
+    const objects = '/api/maps/' + map.json.id + '/objects';
+    check((await player.call('GET', objects)).json.objects[0].data.journalEntryId === null, 'map protects hidden journal ids');
+    const pin = path + '?pin=chapel';
+    check((await player.call('GET', pin)).json.entries.length === 0, 'pin cannot open hidden entry');
     const url = path + '/' + a.id;
     check((await player.call('GET', path)).json.entries.length === 0, 'hidden by default');
     check((await player.call('GET', url)).status === 404, 'hidden detail is missing');
@@ -39,7 +47,7 @@ async function main() {
     check((await dm.call('PUT', url, { hidden: false, relations: [b.id] })).status === 200, 'DM reveals');
     const update = await Promise.race([changed.promise, new Promise(resolve => setTimeout(resolve, 3000))]);
     check(JSON.stringify(update) === '{"type":"journal"}', 'table refresh contains no DM data', update);
-    for (const endpoint of [path, url]) {
+    for (const endpoint of [path, url, pin]) {
       const res = await player.call('GET', endpoint);
       const entry = res.json.entry ?? res.json.entries[0];
       check(entry?.playerText === 'A bell rings.' && entry.summary === 'Marsh' && !/notes|secret|hidden|Watcher/i.test(res.text)

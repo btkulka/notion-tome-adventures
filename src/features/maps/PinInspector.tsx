@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loading, Shimmer } from '@/components/ui/tome-loading';
+import { useJournal } from '@/features/journal/useJournal';
 import { locationsApi, type NotionLocation } from '@/features/suite/campaign';
 import type { PinData, PinObject, PinType } from './types';
 
@@ -23,10 +24,11 @@ export function PinInspector({
 }) {
   const [name, setName] = useState(pin.data.name);
   const [location, setLocation] = useState<NotionLocation | null>(null);
-  const [choices, setChoices] = useState<NotionLocation[] | null>(null);
+  const { entries, save, error } = useJournal(campaignId, true);
+  const [search, setSearch] = useState('');
+  const linked = entries.find(e => e.id === pin.data.journalEntryId);
   const [notionError, setNotionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [listing, setListing] = useState(false);
   const [removing, setRemoving] = useState(false);
 
   useEffect(() => setName(pin.data.name), [pin.id, pin.data.name]);
@@ -41,17 +43,6 @@ export function PinInspector({
       .catch((err) => setNotionError(err instanceof Error ? err.message : 'Could not load the location'));
   }, [campaignId, pin.data.notionLocationId]);
 
-  const loadChoices = async () => {
-    setListing(true);
-    try {
-      setChoices(await locationsApi.list(campaignId));
-    } catch (err) {
-      setNotionError(err instanceof Error ? err.message : 'Could not list the locations');
-    } finally {
-      setListing(false);
-    }
-  };
-
   const remove = async () => {
     setRemoving(true);
     try {
@@ -61,14 +52,17 @@ export function PinInspector({
     }
   };
 
-  const createLocation = async () => {
+  const link = async (id?: string | null) => {
     setBusy(true);
     setNotionError(null);
     try {
-      const created = await locationsApi.create(campaignId, { name: pin.data.name, type: titleCase(pin.data.pinType) });
-      await onChange({ data: { notionLocationId: created.id } });
+      const journalEntryId = id === undefined
+        ? await save.mutateAsync({ name: pin.data.name, type: 'Location', hidden: true })
+        : id;
+      await onChange({ data: { journalEntryId } });
+      setSearch('');
     } catch (err) {
-      setNotionError(err instanceof Error ? err.message : 'Could not create the location');
+      setNotionError(err instanceof Error ? err.message : 'Could not link the entry');
     } finally {
       setBusy(false);
     }
@@ -105,10 +99,24 @@ export function PinInspector({
       </div>
 
       <div className="t-raised p-4 flex flex-col gap-2.5">
-        <div className="flex justify-between items-baseline">
+        <span className="t-label">Journal</span>
+        {pin.data.journalEntryId ? <>
+          {linked ? <Link className="underline" to={'/journal?entry=' + linked.id}>{linked.name}</Link> : 'Entry unavailable'}
+          <button className="t-btn" disabled={busy} onClick={() => link(null)}>Unlink entry</button>
+        </> : <>
+          <input type="search" className="t-input" aria-label="Search journal" placeholder="Find by name"
+            value={search} onChange={e => setSearch(e.target.value)} />
+          <div className="max-h-40 overflow-y-auto">
+            {entries.filter(e => e.name.toLowerCase().includes(search.trim().toLowerCase())).map(e =>
+              <button type="button" key={e.id} disabled={busy} className="block py-2 text-left" onClick={() => link(e.id)}>{e.name} · {e.type}</button>)}
+          </div>
+          <button type="button" className="t-btn" disabled={busy} onClick={() => link()}>Create entry for {pin.data.name}</button>
+        </>}
+        {error && <span role="alert">{error.message}</span>}
+        {pin.data.notionLocationId && <div className="flex justify-between items-baseline">
           <span className="t-label">Location</span>
           {location?.url && <a href={location.url} target="_blank" rel="noreferrer" className="text-[14px]">Open in Notion</a>}
-        </div>
+        </div>}
         {pin.data.notionLocationId && !location && !notionError && (
           <>
             <Loading label="Reading the location…" />
@@ -123,19 +131,6 @@ export function PinInspector({
             <span className="t-small text-[13px]">Players read this once the pin is revealed.</span>
             <button type="button" className="t-btn t-btn--quiet self-start h-9 px-0" onClick={() => onChange({ data: { notionLocationId: null } })}>Unlink</button>
           </>
-        )}
-        {!pin.data.notionLocationId && (
-          <div className="flex flex-col gap-2.5">
-            <button type="button" className="t-btn" disabled={busy} onClick={createLocation}>{busy ? 'Creating…' : `Make “${pin.data.name}” a location`}</button>
-            {choices === null ? (
-              <button type="button" className="t-btn t-btn--quiet" disabled={listing} onClick={loadChoices}>{listing ? 'Reading locations…' : 'Link an existing location'}</button>
-            ) : (
-              <select className="t-input" defaultValue="" onChange={(e) => e.target.value && onChange({ data: { notionLocationId: e.target.value } })} aria-label="Existing locations">
-                <option value="" disabled>{choices.length ? 'Choose a location' : 'No locations in this campaign yet'}</option>
-                {choices.map((l) => <option key={l.id} value={l.id}>{l.name}{l.type ? ` · ${l.type}` : ''}</option>)}
-              </select>
-            )}
-          </div>
         )}
         {notionError && <span className="text-blood-text text-[14px]">{notionError}</span>}
       </div>

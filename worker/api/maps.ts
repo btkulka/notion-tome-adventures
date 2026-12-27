@@ -109,6 +109,11 @@ const object = (r: ObjectRow) => ({
   data: parse(r.data, {}),
 });
 
+// Resolve journal links through the member-filtered journal, even for a visible pin.
+function playerObject<T extends { type: string; data: unknown }>(o: T) {
+  return o.type === 'pin' ? { ...o, data: { ...(o.data as object), journalEntryId: null } } : o;
+}
+
 async function mapCampaign(c: Context<AppEnv>, mapId: string): Promise<string> {
   const row = await c.env.DB.prepare('SELECT campaign_id FROM maps WHERE id = ?').bind(mapId).first<{ campaign_id: string }>();
   if (!row) throw new HttpError(404, 'That map does not exist');
@@ -230,7 +235,7 @@ export const mapRoutes = new Hono<AppEnv>()
     const { role } = await requireMember(c, await mapCampaign(c, c.req.param('id')));
     const sql = role === 'dm' ? 'SELECT * FROM map_objects WHERE map_id = ?' : 'SELECT * FROM map_objects WHERE map_id = ? AND hidden = 0';
     const { results } = await c.env.DB.prepare(sql).bind(c.req.param('id')).all<ObjectRow>();
-    return c.json({ objects: results.map(object) });
+    return c.json({ objects: results.map(object).map(o => role === 'dm' ? o : playerObject(o)) });
   })
 
   .put('/maps/:id/objects', async (c) => {
@@ -246,7 +251,7 @@ export const mapRoutes = new Hono<AppEnv>()
       broadcast(c.env, campaignId, 'players', {
         type: 'objects',
         mapId,
-        upsert: saved.filter((o) => !o.hidden),
+        upsert: saved.filter((o) => !o.hidden).map(playerObject),
         remove: saved.filter((o) => o.hidden).map((o) => o.id),
       }),
     ]);

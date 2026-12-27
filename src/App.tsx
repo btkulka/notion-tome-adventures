@@ -61,6 +61,7 @@ const PlayerPage = lazyRoute(() => import("@/features/table/PlayerPage"));
 const CharactersPage = lazyRoute(() => import("@/features/characters/CharactersPage"));
 const CampaignPage = lazyRoute(() => import("@/features/suite/CampaignPage"));
 const SettingsPage = lazyRoute(() => import("@/features/settings/SettingsPage"));
+const JournalPage = lazyRoute(() => import("@/features/journal/JournalPage"));
 const DatabasePage = lazyRoute(() => import("@/features/database/DatabasePage"));
 const TreasurePage = lazyRoute(() => import("@/features/tools/TreasurePage"));
 const StoryboardsPage = lazyRoute(() => import("@/features/storyboard/StoryboardsPage"));
@@ -70,7 +71,7 @@ const PagesPage = lazyRoute(() => import("@/features/storyboard/PagesPage"));
 function firstScreen(path: string) {
   if (path === "/login") return [LoginPage];
   if (path.startsWith("/join/")) return [JoinPage];
-  if (path.startsWith("/play/")) return path.endsWith("/characters") ? [CharactersPage] : path.endsWith("/pages") ? [PagesPage] : [PlayerPage];
+  if (path.startsWith("/play/")) return path.endsWith("/journal") ? [JournalPage] : path.endsWith("/characters") ? [CharactersPage] : path.endsWith("/pages") ? [PagesPage] : [PlayerPage];
   const suite: [string, { preload: () => Promise<unknown> }][] = [
     ["/table", DmTablePage],
     ["/storyboards", StoryboardsPage],
@@ -79,6 +80,7 @@ function firstScreen(path: string) {
     ["/tools/treasure", TreasurePage],
     ["/maps/", MapEditorPage],
     ["/maps", MapLibraryPage],
+    ["/journal", JournalPage],
     ["/database", DatabasePage],
     ["/campaign", CampaignPage],
     ["/settings", SettingsPage],
@@ -90,7 +92,7 @@ function firstScreen(path: string) {
 
 const ALL_ROUTES = [
   Index, LoginPage, JoinPage, HomeRedirect, SuiteShell, MapLibraryPage, MapEditorPage, DmTablePage,
-  PlayerPage, CharactersPage, CampaignPage, SettingsPage, DatabasePage, TreasurePage, StoryboardsPage, PagesPage,
+  PlayerPage, CharactersPage, CampaignPage, SettingsPage, JournalPage, DatabasePage, TreasurePage, StoryboardsPage, PagesPage,
 ];
 
 const ignore = () => undefined;
@@ -151,6 +153,7 @@ const App = () => {
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/join/:code" element={<RequireAuth><JoinPage /></RequireAuth>} />
                   <Route path="/" element={<RequireAuth><HomeRedirect /></RequireAuth>} />
+                  <Route path="/play/:campaignId/journal" element={<RequireAuth><JournalPage /></RequireAuth>} />
                   <Route path="/play/:campaignId" element={<RequireAuth><PlayerPage /></RequireAuth>} />
                   <Route path="/play/:campaignId/characters" element={<RequireAuth><CharactersPage /></RequireAuth>} />
                   <Route path="/play/:campaignId/pages" element={<RequireAuth><PagesPage /></RequireAuth>} />
@@ -163,6 +166,7 @@ const App = () => {
                     <Route path="/maps" element={<MapLibraryPage />} />
                     <Route path="/maps/models" element={<ModelsPage />} />
                     <Route path="/maps/:mapId" element={<MapEditorPage />} />
+                    <Route path="/journal" element={<JournalPage />} />
                     <Route path="/database" element={<DatabasePage />} />
                     <Route path="/database/:tableKey" element={<DatabasePage />} />
                     <Route path="/campaign" element={<CampaignPage />} />

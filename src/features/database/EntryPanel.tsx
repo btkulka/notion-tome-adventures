@@ -188,7 +188,7 @@ export function EntryPanel({ id, onClose }: { id: string; onClose: () => void })
 
           {entry && (
             <footer className="mt-auto pt-4 border-t border-rule flex flex-wrap items-center justify-between gap-3 t-small">
-              <span>Imported from Notion · edited there {formatDay(entry.editedAt)}</span>
+              <span>{entry.notionUrl ? 'Imported from Notion · edited there' : 'Edited in Tome'} {formatDay(entry.editedAt)}</span>
             </footer>
           )}
         </div>

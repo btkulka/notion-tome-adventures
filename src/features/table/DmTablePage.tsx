@@ -7,6 +7,7 @@ import type { SelectedCampaign } from '@/features/suite/campaign';
 import { SessionSelect } from '@/components/ui/session-select';
 import { mapsApi } from '@/features/maps/api';
 import { collectEdges, edgeKey } from '@/features/maps/gen/pathfind';
+import { DmPinCard } from '@/features/journal/DmPinCard';
 import { MapView } from '@/features/maps/render/MapView';
 import { GraphicsMenu } from '@/features/maps/GraphicsSettings';
 import type { CameraApi } from '@/features/maps/render/CameraRig';
@@ -156,6 +157,7 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
   const live = liveQuery.data ?? null;
   const setLive = liveQuery.set;
   const doc = boardQuery.data?.doc ?? null;
+  const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const objects = boardQuery.data?.objects ?? NO_OBJECTS;
   const explored = boardQuery.data?.explored ?? null;
   const exploredRef = useRef<Uint8Array | null>(null);
@@ -226,6 +228,7 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
   const route = trip?.route ?? planned;
   const schedule = trip?.schedule ?? plannedSchedule;
 
+  const selectedPin = objects.find((o): o is PinObject => o.type === 'pin' && o.id === selectedPinId);
   const pinAt = (tile: TilePoint | null) => (tile ? objects.find((o): o is PinObject => o.type === 'pin' && Math.floor(o.x) === tile[0] && Math.floor(o.y) === tile[1]) : undefined);
 
   const breakdown = useMemo(() => {
@@ -546,7 +549,10 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
           {storyBoard && table.story && (
             <TableBoard campaignId={campaign.id} view={table.story} role="dm" className="absolute inset-0 z-20 bg-ink-0" />
           )}
+          {selectedPin && <DmPinCard key={selectedPin.id} campaign={campaign.id} pin={selectedPin} close={() => setSelectedPinId(null)} />}
           <MapView
+            selectedPinId={selectedPinId}
+            onPinSelect={pin => setSelectedPinId(pin.id)}
             terrain={doc.terrain}
             seed={doc.seed}
             objects={objects}
