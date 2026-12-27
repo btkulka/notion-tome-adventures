@@ -14,6 +14,7 @@ export interface Seat {
 
 /** Messages the live table relays (worker/table.ts, worker/api/maps.ts). */
 export type TableMessage =
+  | { type: 'journal' }
   | { type: 'presence'; people: Seat[] }
   | { type: 'ping'; x: number; y: number; by: string; userId: string }
   | { type: 'pull'; camera: CameraPose }

@@ -1,0 +1,58 @@
+import fs from 'node:fs';
+import { base, check, passed, seedCampaign, sql, startWorker, signIn, cleanup } from '../scratch-worker.mjs';
+
+async function main() {
+  await seedCampaign();
+  // The journal table normally comes from the Notion import, after base migrations.
+  const columns = { Name: 'title', 'Entry Type': 'select', Campaign: 'relation', Summary: 'rich_text',
+    Notes: 'rich_text', Hidden: 'checkbox', Species: 'select', Relations: 'relation' };
+  const schema = Object.fromEntries(Object.entries(columns).map(([name, type]) => [
+    name, { id: name, name, type, [type]: type === 'select' ? { options: [] } : {} },
+  ]));
+  sql(`INSERT INTO content_tables (key, notion_database_id, name, schema, owned)
+       VALUES ('journal_entries', 'journal', 'Journal', '${JSON.stringify(schema)}', 1);
+       ${fs.readFileSync('migrations/0011_journal.sql', 'utf8')}`);
+  await startWorker();
+  const dm = await signIn('dm');
+  const player = await signIn('p1');
+  const path = '/api/campaigns/c1/journal';
+  const ws = new WebSocket(`${base.replace('http', 'ws')}/api/campaigns/c1/table`, { headers: { cookie: player.cookie } });
+  try {
+    const changed = Promise.withResolvers();
+    ws.onmessage = e => {
+      const msg = JSON.parse(String(e.data));
+      if (msg.type === 'journal') changed.resolve(msg);
+    };
+    await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
+    const created = await dm.call('POST', path, { entries: [
+      { name: 'Chapel', type: 'Location', summary: 'Marsh', notes: 'secret', playerText: 'A bell rings.' },
+      { name: 'Watcher', type: 'NPC', hidden: true },
+    ] });
+    check(created.status === 200, 'DM creates entries', created.text);
+    const [a, b] = created.json.entries;
+    const url = path + '/' + a.id;
+    check((await player.call('GET', path)).json.entries.length === 0, 'hidden by default');
+    check((await player.call('GET', url)).status === 404, 'hidden detail is missing');
+    for (const method of ['POST', 'PUT', 'DELETE']) {
+      check((await player.call(method, method === 'POST' ? path : url, {})).status === 403, 'player cannot ' + method);
+    }
+    check((await dm.call('PUT', url, { hidden: false, relations: [b.id] })).status === 200, 'DM reveals');
+    const update = await Promise.race([changed.promise, new Promise(resolve => setTimeout(resolve, 3000))]);
+    check(JSON.stringify(update) === '{"type":"journal"}', 'table refresh contains no DM data', update);
+    for (const endpoint of [path, url]) {
+      const res = await player.call('GET', endpoint);
+      const entry = res.json.entry ?? res.json.entries[0];
+      check(entry?.playerText === 'A bell rings.' && entry.summary === 'Marsh' && !/notes|secret|hidden|Watcher/i.test(res.text)
+        && !res.text.includes(b.id), 'player sees only known content at ' + endpoint, res.text);
+    }
+    check((await dm.call('GET', url)).json.entry.notes === 'secret', 'DM retains notes');
+    await dm.call('PUT', url, { hidden: true });
+    check((await player.call('GET', path)).json.entries.length === 0 && (await player.call('GET', url)).status === 404, 'hidden again');
+    check((await dm.call('DELETE', url)).status === 200 && (await dm.call('GET', url)).status === 404, 'DM deletes');
+    console.log(`All ${passed} checks passed.`);
+  } finally {
+    ws.close();
+  }
+}
+
+main().catch(err => { console.error(err); process.exitCode = 1; }).finally(cleanup);

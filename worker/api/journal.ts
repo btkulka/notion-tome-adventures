@@ -1,16 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Notion-shaped properties are untyped JSON, as in worker/content. */
-// Writing the campaign journal (the `journal_entries` content table): the one
-// thing the module import (scripts/module, docs in .claude/skills/tome-module)
-// couldn't do through an existing route. DM only. An entry with an `id` is
-// updated in place, so building a module twice doesn't write it twice.
+import type { Context } from 'hono';
+import { JOURNAL_TYPES, journalView, type DmEntry } from '../../src/features/journal/entries';
+import { broadcast } from '../table';
 import { Hono } from 'hono';
-import { HttpError, requireCampaignDm } from '../access';
+import { HttpError, requireCampaignDm, requireMember } from '../access';
 import { ContentClient } from '../content/client';
 import { titleOf } from '../content/write';
 import { NotionError } from '../notion/client';
 import type { AppEnv } from '../types';
 
-export const JOURNAL_TYPES = ['NPC', 'Location', 'Faction', 'Character', 'Ship', 'Document'] as const;
 
 export interface JournalInput {
   /** An entry made earlier, to change rather than add. */
@@ -18,6 +16,7 @@ export interface JournalInput {
   name: string;
   type: (typeof JOURNAL_TYPES)[number];
   summary?: string;
+  playerText?: string;
   notes?: string;
   species?: string;
   /** Kept from players. A module's entries start hidden: they are the DM's reading. */
@@ -39,57 +38,105 @@ function properties(campaignId: string, e: JournalInput, schema: Record<string, 
     Campaign: { relation: [{ id: campaignId }] },
   };
   if (e.summary !== undefined) out.Summary = richText(e.summary);
+  if (e.playerText !== undefined) out['Player Text'] = richText(e.playerText);
   if (e.notes !== undefined) out.Notes = richText(e.notes);
-  if (e.hidden !== undefined && schema.Hidden) out.Hidden = { checkbox: e.hidden };
-  if (e.species && schema.Species) out.Species = { select: { name: e.species.replace(/,/g, ' ') } };
+  if (e.hidden !== undefined) out.Hidden = { checkbox: e.hidden };
+  if (e.species !== undefined && schema.Species) out.Species = { select: e.species ? { name: e.species.replace(/,/g, ' ') } : null };
   if (e.relations && schema.Relations) out.Relations = { relation: e.relations.map((id) => ({ id })) };
   return out;
 }
 
-export const journalRoutes = new Hono<AppEnv>()
-  /** The campaign's entries, by name: what a re-run matches against. */
-  .get('/campaigns/:id/journal', async (c) => {
-    const campaignId = c.req.param('id');
-    await requireCampaignDm(c, campaignId);
-    const { results } = await new ContentClient(c.env.DB).databases.queryAll({
-      database_id: 'journal_entries',
-      filter: { property: 'Campaign', relation: { contains: campaignId } },
-    });
-    return c.json({ entries: results.map((p: any) => ({ id: p.id, name: titleOf(p), type: p.properties?.['Entry Type']?.select?.name ?? null })) });
-  })
+const path = '/campaigns/:id/journal';
+const detail = `${path}/:entryId`;
 
-  .post('/campaigns/:id/journal', async (c) => {
-    const campaignId = c.req.param('id');
-    await requireCampaignDm(c, campaignId);
-    const body = await c.req.json<{ entries?: JournalInput[] }>().catch(() => ({} as { entries?: JournalInput[] }));
-    const entries = Array.isArray(body.entries) ? body.entries : [];
-    if (!entries.length) throw new HttpError(400, 'entries is required');
-    if (entries.length > MAX_ENTRIES) throw new HttpError(400, `At most ${MAX_ENTRIES} entries a call`);
+async function campaignEntries(store: ContentClient, campaignId: string): Promise<DmEntry[]> {
+  const { results } = await store.databases.queryAll({
+    database_id: 'journal_entries',
+    filter: { property: 'Campaign', relation: { contains: campaignId } },
+  });
+  const text = (field: any) => (field?.rich_text ?? []).map((t: any) => t.plain_text ?? t.text?.content ?? '').join('');
+  return results.map((page: any) => {
+    const p = page.properties;
+    return {
+      id: page.id, name: titleOf(page), type: p['Entry Type']?.select?.name ?? 'Document',
+      summary: text(p.Summary), notes: text(p.Notes), playerText: text(p['Player Text']),
+      species: p.Species?.select?.name ?? '', hidden: p.Hidden?.checkbox !== false,
+      relations: (p.Relations?.relation ?? []).map((r: any) => r.id),
+    };
+  });
+}
+
+async function view(c: Context<AppEnv>, id: string) {
+  const { role } = await requireMember(c, id);
+  return journalView(await campaignEntries(new ContentClient(c.env.DB), id), role === 'dm');
+}
+
+async function save(c: Context<AppEnv>, campaignId: string, entryId?: string) {
+  await requireCampaignDm(c, campaignId);
+  const body = await c.req.json().catch(() => null);
+  const entries: JournalInput[] = entryId ? [{ ...body, id: entryId }] : Array.isArray(body?.entries) ? body.entries : [];
+  const store = new ContentClient(c.env.DB);
+  const known = new Map((await campaignEntries(store, campaignId)).map(e => [e.id, e]));
+  if (entryId) {
+    const before = known.get(entryId);
+    if (!before) throw new HttpError(404, 'Entry not found');
+    entries[0] = { ...before, ...entries[0] } as JournalInput;
+  }
+  if (!entries.length) throw new HttpError(400, 'entries is required');
+  if (entries.length > MAX_ENTRIES) throw new HttpError(400, `At most ${MAX_ENTRIES} entries a call`);
+  for (const e of entries) {
+    if (e?.id !== undefined && !known.has(e.id)) throw new HttpError(404, 'Entry not found');
+    if (e?.relations !== undefined && (!Array.isArray(e.relations) || e.relations.some(id => !known.has(id) || id === e.id))) {
+      throw new HttpError(400, 'Choose other entries in this campaign');
+    }
+    if ([e?.summary, e?.playerText, e?.notes, e?.species].some(v => v !== undefined && typeof v !== 'string')
+      || (e?.hidden !== undefined && typeof e.hidden !== 'boolean')) throw new HttpError(400, 'Invalid journal fields');
+    if (typeof e?.name !== 'string' || !e.name.trim()) throw new HttpError(400, 'Every entry needs a name');
+    if (!JOURNAL_TYPES.includes(e.type)) throw new HttpError(400, `${e.name}: type is one of ${JOURNAL_TYPES.join(', ')}`);
+  }
+
+  try {
+    const schema = (await store.databases.retrieve({ database_id: 'journal_entries' })).properties as Record<string, any>;
+    const saved: { id: string; name: string; created: boolean }[] = [];
+    // One at a time: each write may add a select option to the table's schema.
     for (const e of entries) {
-      if (typeof e?.name !== 'string' || !e.name.trim()) throw new HttpError(400, 'Every entry needs a name');
-      if (!JOURNAL_TYPES.includes(e.type)) throw new HttpError(400, `${e.name}: type is one of ${JOURNAL_TYPES.join(', ')}`);
-    }
-    const store = new ContentClient(c.env.DB);
-    try {
-      const schema = (await store.databases.retrieve({ database_id: 'journal_entries' })).properties as Record<string, any>;
-      const saved: { id: string; name: string; created: boolean }[] = [];
-      // One at a time: each write may add a select option to the table's schema.
-      for (const e of entries) {
-        const props = properties(campaignId, e, schema);
-        if (e.id) {
-          const existing = await store.pages.retrieve({ page_id: e.id });
-          const theirs = (existing.properties?.Campaign?.relation ?? []).some((r: any) => String(r.id).replace(/-/g, '') === campaignId.replace(/-/g, ''));
-          if (!theirs) throw new HttpError(404, `${e.name}: that entry is not in this campaign's journal`);
-          const page = await store.pages.update({ page_id: e.id, properties: props });
-          saved.push({ id: page.id, name: titleOf(page), created: false });
-        } else {
-          const page = await store.pages.create({ parent: { database_id: 'journal_entries' }, properties: props });
-          saved.push({ id: page.id, name: titleOf(page), created: true });
-        }
+      const props = properties(campaignId, e.id ? e : { hidden: true, ...e }, schema);
+      if (e.id) {
+        const page = await store.pages.update({ page_id: e.id, properties: props });
+        saved.push({ id: page.id, name: titleOf(page), created: false });
+      } else {
+        const page = await store.pages.create({ parent: { database_id: 'journal_entries' }, properties: props });
+        saved.push({ id: page.id, name: titleOf(page), created: true });
       }
-      return c.json({ entries: saved });
-    } catch (err) {
-      if (err instanceof NotionError) throw new HttpError(err.status === 404 ? 404 : 400, err.message);
-      throw err;
     }
+    await broadcast(c.env, campaignId, 'all', { type: 'journal' });
+    return c.json({ entries: saved });
+  } catch (err) {
+    if (err instanceof NotionError) throw new HttpError(err.status === 404 ? 404 : 400, err.message);
+    throw err;
+  }
+}
+
+export const journalRoutes = new Hono<AppEnv>()
+  .get(path, async c => c.json({ entries: await view(c, c.req.param('id')) }))
+  .get(detail, async c => {
+    const entry = (await view(c, c.req.param('id'))).find(e => e.id === c.req.param('entryId'));
+    if (!entry) throw new HttpError(404, 'Entry not found');
+    return c.json({ entry });
+  })
+  .post(path, c => save(c, c.req.param('id')))
+  .put(detail, c => save(c, c.req.param('id'), c.req.param('entryId')))
+  .delete(detail, async c => {
+    const { id, entryId } = c.req.param();
+    await requireCampaignDm(c, id);
+    const store = new ContentClient(c.env.DB);
+    const entries = await campaignEntries(store, id);
+    if (!entries.some(e => e.id === entryId)) throw new HttpError(404, 'Entry not found');
+    for (const entry of entries.filter(e => e.relations.includes(entryId))) {
+      const relation = entry.relations.filter(ref => ref !== entryId).map(id => ({ id }));
+      await store.pages.update({ page_id: entry.id, properties: { Relations: { relation } } });
+    }
+    await c.env.DB.prepare("DELETE FROM content_rows WHERE table_key = 'journal_entries' AND id = ?").bind(entryId).run();
+    await broadcast(c.env, id, 'all', { type: 'journal' });
+    return c.json({ deleted: true });
   });
