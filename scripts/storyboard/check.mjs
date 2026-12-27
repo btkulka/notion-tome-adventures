@@ -175,6 +175,8 @@ async function main() {
   ashWs.send({ op: 'move', nodeId: 'guard', x: 999, y: 999 });
   ashWs.send({ op: 'move', nodeId: 'ash', x: 40, y: 400 });
   ashWs.send({ op: 'set', nodeId: 'alarm', patch: { value: 5 } });
+  // Bo's socket can deliver the roll before Ash's move has been processed.
+  await ashWs.next(v => v?.nodes.find(n => n.id === 'ash')?.x === 40, a, 'Ash moves');
   boWs.send({ op: 'roll', nodeId: 'luck' });
   view = await ashWs.next((v) => v?.nodes.find((n) => n.id === 'luck')?.data.last, a, 'the dice');
   check(view.nodes.find((n) => n.id === 'ash').x === 40 && view.nodes.find((n) => n.id === 'guard').x === 120, 'a player moves the token they may, not the other', view.nodes.filter((n) => n.kind === 'token'));
