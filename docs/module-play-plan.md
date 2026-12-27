@@ -321,7 +321,7 @@ fight start to finish at the table with a player on a phone.
 | Phase | State |
 |---|---|
 | Module import (before this plan) | Built 2026-12-26: outline, build, `npm run module`, dungeon generator, journal upsert route. Tested end to end on a scratch copy with a made-up module; no real PDF read yet |
-| 1 Journal | not started |
+| 1 Journal | Built 2026-12-26 on `module-play`. Migration 0011 applied locally. 398 unit tests, 21 `journal:check` checks including the sample plan and build, and 32 `storyboard:check` checks passed. Six baseline app type errors remain. **Awaiting Ben** to read an imported entry in Chrome, reveal it and check the player view on his phone. |
 | 2 Modules, prep, map picker | not started |
 | 3 Dungeons | not started |
 | 4 Importer follow-ups | not started |
@@ -332,4 +332,7 @@ fight start to finish at the table with a player on a phone.
 
 ## Found along the way
 
-(Write surprises, things the audit got wrong, and questions for Ben here, dated.)
+- 2026-12-26 — A visible pin can point at an unknown entry. Player map responses and live updates omit the journal ID. The card resolves the visible pin through the campaign journal with `?pin=`. The player route also requests `view=player` so a DM can preview it.
+- 2026-12-26 — Attaching the dungeon rewrites the pin after region generation. Both steps now set the journal ID. The shared sample in `src/features/module/__tests__/sample.mjs` exercises this against a scratch Worker with an empty bestiary. Existing maps are kept on re-import. Link older pins in the inspector.
+- 2026-12-26 — The storyboard check could receive Bo's roll before Ash's move on another socket. It now waits for Ash's move first.
+- 2026-12-26 — Another process committed and pushed through `41a2185` on `module-play` during Phase 1. Check the branch before continuing.
