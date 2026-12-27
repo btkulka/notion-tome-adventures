@@ -27,6 +27,7 @@
     "discord:register": "vite-node scripts/discord/register.ts --",
     "quest:check": "node scripts/quest/check-spine.mjs",
     "storyboard:check": "node scripts/storyboard/check.mjs",
+    "module": "vite-node scripts/module/build.ts --",
     "test": "vitest run",
     "test:watch": "vitest",
     "fix:alignments": "node scripts/debug/debug-fix-alignments.js",

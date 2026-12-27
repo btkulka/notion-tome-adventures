@@ -44,3 +44,6 @@ scripts/models/clouds/
 
 # Marmadas training exports (scripts/dress/export.mjs)
 .dress-training
+
+# Adventure modules being imported (scripts/module): the PDFs' pages, outlines and what was built. The books are not ours to publish.
+.modules/
