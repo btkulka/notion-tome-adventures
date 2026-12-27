@@ -296,7 +296,7 @@ export function checkOutline(raw: unknown): Checked {
     const loose = rooms.filter((r) => rooms.length > 1 && !linked.has(r.id)).map((r) => r.id);
     if (loose.length) notes.push(`site "${key}": no way into room${loose.length > 1 ? 's' : ''} ${loose.join(', ')} (no link)`);
     const placed = rooms.filter((r) => r.at).length;
-    if (placed && placed < rooms.length) notes.push(`site "${key}": ${rooms.length - placed} of ${rooms.length} rooms have no position, so they're laid out beside the ones that do`);
+    if (placed && placed < rooms.length) notes.push(`site "${key}": ${rooms.length - placed} of ${rooms.length} rooms have no position, so the whole site is laid out automatically`);
     const entrance = str(s.entrance, 20);
     if (entrance && !seen.has(entrance)) problems.push(`site "${key}": the entrance "${entrance}" isn't a room`);
     const place = placeOf(`site "${key}"`, s.place);

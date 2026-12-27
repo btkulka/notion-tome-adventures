@@ -58,5 +58,13 @@ jobs has already forced a reboot (2026-11-11).
   table, and players' own pages): **read docs/storyboards-plan.md first** for Ben's calls and what's
   built. The code is src/features/storyboard (story.ts and board.ts are the pure rules), worker/api/storyboards.ts
   and the `story` messages in worker/table.ts. `npm run storyboard:check` plays it end to end on a scratch database.
+- Module import (an adventure module's PDF into a campaign: journal, region, dungeons, fights,
+  storyboards): the `tome-module` skill (.claude/skills/tome-module/SKILL.md) is the process and
+  Ben's calls. The outline's shape is src/features/module/outline.ts, what it becomes build.ts,
+  the sending scripts/module/build.ts (`npm run module`), dungeons src/features/maps/gen/dungeon.ts
+  (rooms cut from rock four steps high), journal writing worker/api/journal.ts. `.modules/` is
+  gitignored: never commit a book's pages or outline. What the app still needs to play an
+  imported module (journal, prep, dungeons, production, combat last): **read
+  docs/module-play-plan.md first** and keep its "Where the build stands" true.
 - Other Claude sessions edit this repo at the same time. Use Edit on files you've
   read; don't rewrite whole files from a stale copy.
