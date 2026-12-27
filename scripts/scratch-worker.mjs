@@ -106,7 +106,7 @@ async function seedCampaign() {
   `);
 }
 
-export { base, sleep, check, passed, seedCampaign, sql, startWorker, stopWorker, signIn, cleanup };
+export { scratch, base, sleep, check, passed, seedCampaign, sql, startWorker, stopWorker, signIn, cleanup };
 
 async function cleanup() {
   stopWorker();

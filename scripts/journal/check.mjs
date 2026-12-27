@@ -1,5 +1,7 @@
 import fs from 'node:fs';
-import { base, check, passed, seedCampaign, sql, startWorker, signIn, cleanup } from '../scratch-worker.mjs';
+import { execFileSync } from 'node:child_process';
+import { RAW } from '../../src/features/module/__tests__/sample.mjs';
+import { scratch, base, check, passed, seedCampaign, sql, startWorker, signIn, cleanup } from '../scratch-worker.mjs';
 
 async function main() {
   await seedCampaign();
@@ -9,7 +11,8 @@ async function main() {
   const schema = Object.fromEntries(Object.entries(columns).map(([name, type]) => [
     name, { id: name, name, type, [type]: type === 'select' ? { options: [] } : {} },
   ]));
-  sql(`INSERT INTO content_tables (key, notion_database_id, name, schema, owned)
+  sql(`INSERT INTO content_tables (key, notion_database_id, name, schema) VALUES ('monsters', 'monsters', 'Monsters', '{}');
+       INSERT INTO content_tables (key, notion_database_id, name, schema, owned)
        VALUES ('journal_entries', 'journal', 'Journal', '${JSON.stringify(schema)}', 1);
        ${fs.readFileSync('migrations/0011_journal.sql', 'utf8')}`);
   await startWorker();
@@ -57,6 +60,24 @@ async function main() {
     await dm.call('PUT', url, { hidden: true });
     check((await player.call('GET', path)).json.entries.length === 0 && (await player.call('GET', url)).status === 404, 'hidden again');
     check((await dm.call('DELETE', url)).status === 200 && (await dm.call('GET', url)).status === 404, 'DM deletes');
+    const outline = scratch + '/outline.json';
+    fs.writeFileSync(outline, JSON.stringify(RAW));
+    const args = ['node_modules/vite-node/vite-node.mjs', 'scripts/module/build.ts', '--', outline, '--base', base, '--campaign', 'c1'];
+    execFileSync(process.execPath, [...args, '--plan'], { stdio: 'inherit' });
+    execFileSync(process.execPath, args, { stdio: 'inherit' });
+    const built = JSON.parse(fs.readFileSync(scratch + '/built.json', 'utf8'));
+    const region = '/api/maps/' + built.region + '/objects';
+    const chapel = (await dm.call('GET', region)).json.objects.find(o => o.id === built.pins.chapel.id);
+    const journalId = built.journal['the-chapel'];
+    check(chapel.data.journalEntryId === journalId && chapel.data.childMapId === built.sites['chapel-crypt'],
+      'import keeps both the dungeon and the journal on the chapel pin', chapel.data);
+    await dm.call('PUT', region, { objects: [{ ...chapel, hidden: false }] });
+    const card = path + '?pin=' + chapel.id;
+    check((await player.call('GET', card)).json.entries.length === 0, 'import starts unknown');
+    await dm.call('PUT', path + '/' + journalId, { hidden: false });
+    const shared = await player.call('GET', card);
+    check(shared.json.entries[0]?.playerText === 'A bell rings.' && !shared.text.includes('xxxx'),
+      'revealed sample pin opens its player text without long DM notes');
     console.log(`All ${passed} checks passed.`);
   } finally {
     ws.close();

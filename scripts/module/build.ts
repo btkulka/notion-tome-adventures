@@ -223,8 +223,10 @@ async function main() {
   const linkPin = async (place: string | undefined, name: string, pinType: string, mapId: string) => {
     const pin = place ? built.pins[place] : undefined;
     if (!pin || !built.region) return;
+    const key = placeOf(place)?.journal;
+    const journalEntryId = key ? built.journal[key] ?? null : null;
     await dm.call('PUT', `/api/maps/${built.region}/objects`, {
-      objects: [{ id: pin.id, type: 'pin', x: pin.x, y: pin.y, z: 0, rot: 0, hidden: true, data: { pinType, name, notionLocationId: null, childMapId: mapId, autoReveal: true } }],
+      objects: [{ id: pin.id, type: 'pin', x: pin.x, y: pin.y, z: 0, rot: 0, hidden: true, data: { pinType, name, journalEntryId, notionLocationId: null, childMapId: mapId, autoReveal: true } }],
     });
   };
   const placeOf = (key?: string) => outline.region?.places.find((p) => p.key === key);
