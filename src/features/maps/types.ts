@@ -94,6 +94,41 @@ export interface BattleGenParams {
   density: number;
 }
 
+/** A room of a dungeon, as an adventure module gives it (gen/dungeon.ts). */
+export interface DungeonRoom {
+  /** The module's key: "1", "A3", "crypt". */
+  id: string;
+  name?: string;
+  /** Cells (5 ft each), each 1..40. */
+  w: number;
+  h: number;
+  /** Top-left cell on the module's own map, when known. */
+  at?: [number, number];
+  /** A cave has a rough, noise-eaten edge inside its w×h box; still one connected floor. */
+  shape?: 'rect' | 'cave';
+  /** Steps above (+) or below (-) the dungeon's floor, -2..2; corridors ramp to meet it. */
+  level?: number;
+}
+
+/** A way between two rooms, by their ids. */
+export interface DungeonLink {
+  from: string;
+  to: string;
+  width?: 1 | 2;
+}
+
+/** A dungeon battle map: rooms and corridors carved out of solid rock (gen/dungeon.ts). */
+export interface DungeonGenParams {
+  seed: number;
+  layout: 'dungeon';
+  rooms: DungeonRoom[];
+  links: DungeonLink[];
+  /** The room the party comes in by; the first room if absent. */
+  entrance?: string;
+  /** BiomeId of the rock; Mountain if absent. */
+  biome?: number;
+}
+
 /** Where each side starts, as cell indices. */
 export interface BattleZones {
   party: number[];
@@ -159,7 +194,7 @@ export interface MapDoc {
   /** Miles per tile (overworld) or feet per cell (local). */
   scale: number;
   seed: number;
-  genParams: OverworldGenParams | BattleGenParams | null;
+  genParams: OverworldGenParams | BattleGenParams | DungeonGenParams | null;
   terrain: TerrainGrid;
   settings: MapSettings;
   version: number;

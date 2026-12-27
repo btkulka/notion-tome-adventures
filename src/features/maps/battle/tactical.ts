@@ -17,7 +17,7 @@ export interface Tactical {
   width: number;
   height: number;
   cover: Uint8Array;
-  /** Difficult terrain: undergrowth, wading water, steep ground. */
+  /** Difficult terrain: undergrowth, wading water, steep ground (but not paved floor at the foot of a wall of rock). */
   rough: Uint8Array;
   /** Can't be entered: trunks, great rocks, ruins' walls, deep water. */
   blocked: Uint8Array;
@@ -101,7 +101,7 @@ const GREAT_ROCK = 7;
 const PIECE_REACH = 0.24;
 
 export function tacticalOf(terrain: TerrainGrid, props: PropLike[]): Tactical {
-  const { width: W, height: H, heights, biomes } = terrain;
+  const { width: W, height: H, heights, biomes, paving } = terrain;
   const size = W * H;
   const cover = new Uint8Array(size);
   const rough = new Uint8Array(size);
@@ -144,7 +144,9 @@ export function tacticalOf(terrain: TerrainGrid, props: PropLike[]): Tactical {
       const n = cell(x + dx, y + dy);
       if (n < 0) continue;
       const drop = heights[i] - heights[n];
-      if (Math.abs(drop) >= 2) rough[i] = 1;
+      // A climb or more of rock standing over a paved cell is a wall, not a slope: a dungeon's floor is level going right up to it.
+      const wall = drop <= -CLIMB && !!paving?.[i];
+      if (Math.abs(drop) >= 2 && !wall) rough[i] = 1;
       if (drop >= CLIMB && !isWater(biomes[n])) ledge[i] = 1;
     }
   }
