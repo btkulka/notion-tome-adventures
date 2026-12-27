@@ -325,7 +325,7 @@ function Table({ campaign }: { campaign: SelectedCampaign }) {
             encounterNote = { atIndex: step, biome: rolled.biome, summary: rolled.creatures.map((c) => `${c.quantity}× ${c.name}`).join(', ') };
             await mapsApi.saveObjects(doc.id, [{
               type: 'pin', x: tile[0], y: tile[1], hidden: true,
-              data: { pinType: 'encounter', name: rolled.creatures[0]?.name ?? 'Encounter', notionLocationId: null, childMapId: null, autoReveal: false },
+              data: { pinType: 'encounter', name: rolled.creatures[0]?.name ?? 'Encounter', journalEntryId: null, notionLocationId: null, childMapId: null, autoReveal: false },
             }]).then((saved) => {
               setObjects((prev) => [...prev, ...saved]);
               if (saved[0]?.type === 'pin') setHalted({ pin: saved[0], encounter: rolled });

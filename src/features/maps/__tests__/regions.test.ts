@@ -18,7 +18,7 @@ function grid(rows: string[]) {
 
 const base = { mapId: 'm', z: 0, rot: 0, hidden: false };
 const pin = (id: string, x: number, y: number, name: string): PinObject => ({
-  ...base, id, type: 'pin', x, y, data: { pinType: 'village', name, notionLocationId: null, childMapId: null, autoReveal: true },
+  ...base, id, type: 'pin', x, y, data: { pinType: 'village', name, journalEntryId: null, notionLocationId: null, childMapId: null, autoReveal: true },
 });
 const road = (id: string, points: [number, number][], name?: string): PathObject => ({ ...base, id, type: 'path', x: points[0][0], y: points[0][1], data: { kind: 'road', points, name } });
 const label = (id: string, x: number, y: number, text: string, hidden = false): LabelObject => ({ ...base, id, type: 'label', x, y, hidden, data: { text, size: 1 } });

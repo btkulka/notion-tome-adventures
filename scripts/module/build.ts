@@ -193,7 +193,7 @@ async function main() {
     const alive = new Set(existing.map((e) => e.id));
     for (const [key, id] of Object.entries(built.journal)) if (!alive.has(id)) delete built.journal[key];
     const { entries } = await dm.call<{ entries: { id: string; created: boolean }[] }>('POST', `${campaign}/journal`, {
-      entries: rows.map((r) => ({ id: built.journal[r.key], name: r.name, type: r.type, summary: r.summary, notes: r.notes, species: r.species, hidden: r.hidden })),
+      entries: rows.map((r) => ({ id: built.journal[r.key], name: r.name, type: r.type, summary: r.summary, playerText: r.playerText, notes: r.notes, species: r.species, hidden: r.hidden })),
     });
     rows.forEach((r, i) => (built.journal[r.key] = entries[i].id));
     save();
@@ -208,7 +208,7 @@ async function main() {
   }
 
   if (a.only.includes('region') && outline.region) {
-    const region = buildRegion(outline.region, slug, () => crypto.randomUUID());
+    const region = buildRegion(outline.region, slug, () => crypto.randomUUID(), built.journal);
     const { id, made } = await makeMap(`region  ${outline.region.name} (${region.map.width} × ${region.map.height}, ${Object.keys(region.pins).length} places)`, built.region, () => region.map);
     if (made) {
       built.region = id;

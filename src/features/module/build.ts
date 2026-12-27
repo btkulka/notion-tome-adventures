@@ -58,6 +58,7 @@ export interface JournalRow {
   name: string;
   type: JournalDraft['type'];
   summary: string;
+  playerText?: string;
   notes: string;
   species?: string;
   hidden: true;
@@ -78,7 +79,7 @@ export function journalRows(outline: ModuleOutline): JournalRow[] {
     ...outline.journal
       .filter((j) => j.key !== 'module')
       .map((j): JournalRow => ({
-        key: j.key, name: j.name, type: j.type, summary: j.summary, hidden: true, related: j.related,
+        key: j.key, name: j.name, type: j.type, summary: j.summary, playerText: j.playerText, hidden: true, related: j.related,
         notes: [j.notes, from(j.page)].filter(Boolean).join('\n\n'),
         ...(j.species ? { species: j.species } : {}),
       })),
@@ -130,7 +131,7 @@ function landNear(terrain: TerrainGrid, x: number, y: number, taken: ReadonlySet
  * places pinned where its map has them (moved to the nearest dry ground) and
  * joined by roads. The land itself is Tome's, not a tracing of the module's map.
  */
-export function buildRegion(region: RegionDraft, slug: string, newId: () => string): BuiltRegion {
+export function buildRegion(region: RegionDraft, slug: string, newId: () => string, journal: Record<string, string> = {}): BuiltRegion {
   const side = Math.min(REGION_MAX, Math.max(REGION_MIN, Math.round(region.milesAcross / 0.25)));
   const biomes = region.biomes.map(biomeByKey).filter((b): b is NonNullable<typeof b> => b !== undefined);
   const params: OverworldGenParams = {
@@ -162,7 +163,7 @@ export function buildRegion(region: RegionDraft, slug: string, newId: () => stri
     pins[place.key] = { id, x: spot[0], y: spot[1] };
     pinObjects.push({
       id, type: 'pin', x: spot[0], y: spot[1], z: 0, rot: 0, hidden: true,
-      data: { pinType: place.pinType, name: place.name, notionLocationId: null, childMapId: null, autoReveal: true },
+      data: { pinType: place.pinType, name: place.name, journalEntryId: place.journal ? journal[place.journal] ?? null : null, notionLocationId: null, childMapId: null, autoReveal: true },
     });
   }
   const sites = region.places.flatMap((p) => (pins[p.key] ? [{ x: pins[p.key].x, y: pins[p.key].y, pinType: p.pinType }] : []));

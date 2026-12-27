@@ -57,7 +57,7 @@ export const mapsApi = {
       ...region.roads.map((points) => ({ type: 'path' as const, x: points[0][0], y: points[0][1], z: 0, rot: 0, hidden: false, data: { kind: 'road' as const, points } })),
       ...region.settlements.map((s) => ({
         type: 'pin' as const, x: s.x, y: s.y, z: 0, rot: 0, hidden: true,
-        data: { pinType: s.pinType, name: s.name, notionLocationId: null, childMapId: null, autoReveal: true },
+        data: { pinType: s.pinType, name: s.name, journalEntryId: null, notionLocationId: null, childMapId: null, autoReveal: true },
       })),
     ];
     const { id } = await api<{ id: string }>(`${campaign(campaignId)}/maps`, {

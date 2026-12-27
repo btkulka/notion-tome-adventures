@@ -452,7 +452,7 @@ function Editor({ campaign }: { campaign: SelectedCampaign }) {
   const createPin = (type: PinType, tile: TilePoint) => {
     const pin: PinObject = {
       id: newId(), mapId, type: 'pin', x: tile[0], y: tile[1], z: 0, rot: 0, hidden: true,
-      data: { pinType: type, name: pinName(type, freshRand(), new Set(pins.map((p) => p.data.name))), notionLocationId: null, childMapId: null, autoReveal: true },
+      data: { pinType: type, name: pinName(type, freshRand(), new Set(pins.map((p) => p.data.name))), journalEntryId: null, notionLocationId: null, childMapId: null, autoReveal: true },
     };
     commit(`Place a ${type}`, [], [pin]);
     setSelection({ kind: 'pin', id: pin.id });

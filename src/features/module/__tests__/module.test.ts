@@ -13,7 +13,7 @@ const RAW = {
   module: { title: 'The Drowned Chapel', levels: '1-3', summary: 'A chapel sinks into the marsh; something under it is ringing the bell.' },
   journal: [
     { key: 'sister-orla', name: 'Sister Orla', type: 'NPC', species: 'Human', summary: 'The last of the chapel\'s keepers.', notes: 'She rang the bell herself, once.', related: ['the-chapel'], page: 4 },
-    { key: 'the-chapel', name: 'The Drowned Chapel', type: 'Location', summary: 'Half under black water.', notes: 'x'.repeat(5000) },
+    { key: 'the-chapel', name: 'The Drowned Chapel', type: 'Location', summary: 'Half under black water.', playerText: 'A bell rings.', notes: 'x'.repeat(5000) },
     { name: 'The Bellringers', type: 'Faction', summary: 'Marsh folk who answer the bell.', notes: '' },
   ],
   region: {
@@ -96,12 +96,13 @@ describe('the build', () => {
     expect(rows[0]).toMatchObject({ key: 'module', type: 'Document', name: 'The Drowned Chapel' });
     expect(rows.find((r) => r.key === 'sister-orla')!.notes).toContain('p. 4');
     expect(rows.find((r) => r.key === 'the-chapel')!.notes.length).toBeGreaterThan(5000);
+    expect(rows.find(r => r.key === 'the-chapel')?.playerText).toBe('A bell rings.');
     expect(rows.every((r) => r.hidden)).toBe(true);
   });
 
   it('pins every place on dry ground and joins them by road, the same each time', () => {
     let n = 0;
-    const region = buildRegion(outline.region!, slug, () => `pin-${++n}`);
+    const region = buildRegion(outline.region!, slug, () => `pin-${++n}`, { 'the-chapel': 'entry-id' });
     const again = buildRegion(outline.region!, slug, () => 'x');
     expect(region.map.terrain).toEqual(again.map.terrain);
     expect(region.map.width).toBe(80);
@@ -110,6 +111,8 @@ describe('the build', () => {
     expect(Object.keys(region.pins)).toEqual(['hollin', 'chapel', 'ford']);
     for (const pin of Object.values(region.pins)) expect(isWater(terrain.biomes[pin.y * terrain.width + pin.x])).toBe(false);
     const pins = region.map.objects.filter((o) => o.type === 'pin');
+    expect(pins[0].data).toMatchObject({ journalEntryId: 'entry-id' });
+    expect(pins[1].data).toMatchObject({ journalEntryId: null });
     expect(pins.map((p) => p.id)).toEqual(['pin-1', 'pin-2', 'pin-3']);
     expect(pins.every((p) => p.hidden)).toBe(true);
     expect(region.map.objects.some((o) => o.type === 'path' && (o.data as { kind?: string }).kind === 'road')).toBe(true);

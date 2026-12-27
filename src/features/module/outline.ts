@@ -23,6 +23,7 @@ export interface JournalDraft {
   type: JournalType;
   /** A line or two: who or what this is. */
   summary: string;
+  playerText?: string;
   /** The DM's reading: motives, secrets, what they know, what's there. Plain text, blank lines between parts. */
   notes: string;
   /** NPCs only. */
@@ -223,7 +224,7 @@ export function checkOutline(raw: unknown): Checked {
     const page = typeof r.page === 'number' ? Math.round(r.page) : undefined;
     const species = str(r.species, 40);
     return {
-      key, name, type: pick(r.type, JOURNAL_TYPES, 'Document'), summary: long(r.summary, 1200), notes: long(r.notes),
+      key, name, type: pick(r.type, JOURNAL_TYPES, 'Document'), summary: long(r.summary, 1200), notes: long(r.notes), playerText: long(r.playerText),
       related: list(r.related).map((k) => slugOf(str(k))).filter(Boolean), ...(species ? { species } : {}), ...(page ? { page } : {}),
     };
   });

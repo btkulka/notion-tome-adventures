@@ -226,6 +226,7 @@ export type PinType =
 export interface PinData {
   pinType: PinType;
   name: string;
+  journalEntryId: string | null;
   notionLocationId: string | null;
   childMapId: string | null;
   /** Reveal to players automatically once the party has seen its tile. */

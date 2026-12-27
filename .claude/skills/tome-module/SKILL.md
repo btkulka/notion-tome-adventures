@@ -39,12 +39,15 @@ One JSON file, `.modules/<slug>/outline.json`. Every list item has a `key`
 (kebab-case); keys are how a re-run finds what it made, so don't rename them later.
 
 - **journal**: one entry per NPC, place, faction and handout or letter (`Document`).
-  `summary` is a line or two; `notes` is the DM's reading in plain text: motive,
+  Keep `summary` safe to share. Optional `playerText` describes what the party learns
+  on arrival. Players see both when the DM marks the entry known.
+  Use `notes` for the DM’s reading in plain text, including motive,
   secret, what they know, what's there. Add `page`. Tie entries with `related`.
   Everything is made hidden from players.
 - **region** (if the module has an overland map): `milesAcross`, the climate
   (`landShape`, `mountains`, `moisture`, `temperature` 0..1, `rivers`, `biomes`), and
-  `places` with `at: [across, down]` as fractions of the module's map. Tome grows
+  `places` with `at: [across, down]` as fractions of the module's map. Set each
+  place's `journal` to its Location entry key when available. Tome grows
   its own land from the climate and pins the places where the map has them; it is
   not a tracing, so say that to Ben rather than promise the book's coastline.
 - **sites**: one per dungeon or building. `squareFeet` is the map's scale (5 or 10).
@@ -108,5 +111,4 @@ in a hidden note for when he wants them.
 - The region's land is generated, not traced from the book's map.
 - Dungeons are rectangles and caves cut from rock under an open sky: no doors as
   objects, no secret doors, traps or lights. Note them in the room's journal entry.
-- Pins don't link to journal entries (pins link to the separate `locations` table).
 - No portraits, backdrops or handout images are made or lifted from the PDF.
