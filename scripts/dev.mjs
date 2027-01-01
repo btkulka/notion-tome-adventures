@@ -2,7 +2,12 @@
 // command starts everything: `npm start`, and what Benhäus runs for Tome.
 // If either stops, the other is stopped too and this exits with its code.
 import { spawn } from "node:child_process";
+import { mkdirSync } from "node:fs";
 import { killTree } from "@btkulka/proc-kit";
+
+// wrangler.toml serves ./dist as the Worker's assets and wrangler dev refuses to start
+// without it, so a fresh clone that was never built would have no API (and no login).
+mkdirSync("dist", { recursive: true });
 
 const parts = [
   { tag: "web", script: "dev" },
